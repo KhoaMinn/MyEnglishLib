@@ -3,10 +3,43 @@
    ========================================================================== */
 
 .scramble-wrapper {
-  width: 100%;
+  width: 70%;
   max-width: 100%;
   margin: 0 auto;
-  padding-bottom: 120px; /* Space for bottom action bar */
+  padding-bottom: 24px;
+}
+
+/* Header Progress Row (Aligned in single row) */
+.scramble-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.scramble-progress-count {
+  font-weight: 700;
+  color: var(--secondary-blue);
+  font-size: 15px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.scramble-progress-row .flashcard-progress-bar {
+  flex: 1;
+  margin: 0;
+  max-width: none;
+}
+
+.scramble-progress-percent {
+  font-weight: 700;
+  color: var(--text-muted);
+  font-size: 14px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 38px;
+  text-align: right;
 }
 
 /* Prompt Card */
@@ -22,36 +55,17 @@
 .scramble-mode-badge-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   margin-bottom: 16px;
   flex-wrap: wrap;
   gap: 10px;
 }
 
-.scramble-direction-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--bg-light-blue);
-  color: var(--primary-blue);
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
-  font-size: 13.5px;
-  font-weight: 700;
-  border: 1px solid #d0e4ff;
-}
-
-.scramble-question-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--secondary-blue);
-  margin-bottom: 14px;
-}
-
-/* Duolingo Speech Bubble Prompt */
+/* Speech Bubble Prompt */
 .scramble-bubble-container {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
   gap: 16px;
   margin-top: 12px;
 }
@@ -60,49 +74,69 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: #FFF4D0;
-  border: 2.5px solid var(--accent-gold);
+  background: var(--theme-subtle-bg);
+  border: 2.5px solid var(--primary-blue);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.scramble-user-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+.scramble-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-blue);
 }
 
 .scramble-speech-bubble {
   position: relative;
-  background: #f7f9fd;
-  border: 2px solid #dce6f2;
+  background: var(--theme-subtle-bg);
+  border: 2px solid var(--theme-subtle-border);
   border-radius: 18px;
-  padding: 16px 20px;
+  padding: 16px 24px;
   flex-grow: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
+  text-align: center;
 }
 
 .scramble-speech-bubble::before {
   content: '';
   position: absolute;
   left: -10px;
-  top: 16px;
+  top: calc(50% - 8px);
   width: 0;
   height: 0;
   border-top: 8px solid transparent;
   border-bottom: 8px solid transparent;
-  border-right: 10px solid #dce6f2;
+  border-right: 10px solid var(--theme-subtle-border);
 }
 
 .scramble-speech-bubble::after {
   content: '';
   position: absolute;
   left: -7px;
-  top: 17px;
+  top: calc(50% - 7px);
   width: 0;
   height: 0;
   border-top: 7px solid transparent;
   border-bottom: 7px solid transparent;
-  border-right: 9px solid #f7f9fd;
+  border-right: 9px solid var(--theme-subtle-bg);
 }
 
 .scramble-source-sentence {
@@ -110,59 +144,92 @@
   font-weight: 700;
   color: #1a2530;
   line-height: 1.4;
-}
-
-.scramble-audio-btn {
-  background: var(--white);
-  border: 2px solid #dce6f2;
-  border-radius: 50%;
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--primary-blue);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-  transition: all 0.2s ease;
-  flex-shrink: 0;
-}
-
-.scramble-audio-btn:hover {
-  background: var(--bg-light-blue);
-  border-color: var(--primary-blue);
-  transform: scale(1.06);
+  text-align: center;
 }
 
 /* ==========================================================================
-   ANSWER TRAY (Ngăn chứa từ đã chọn)
+   ANSWER TRAY & SLOTS (Ngăn chứa & Khung vị trí từ)
    ========================================================================== */
 .scramble-answer-tray {
   min-height: 90px;
-  border-bottom: 3px dashed #d0dce8;
-  border-top: 3px dashed #d0dce8;
+  border-bottom: 3px dashed var(--theme-card-border);
+  border-top: 3px dashed var(--theme-card-border);
   padding: 16px 14px;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
+  justify-content: center;
   margin-bottom: 32px;
-  background: rgba(247, 250, 254, 0.6);
-  border-radius: 12px;
+  background: var(--theme-subtle-bg);
+  border-radius: 14px;
   transition: all 0.2s ease;
 }
 
-.scramble-answer-tray.empty {
+/* Slots inside Answer Tray: Đồng đều kích thước, tránh lộ đáp án */
+.scramble-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
+  height: 48px;
+  width: 110px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.scramble-tray-placeholder {
-  color: #94a3b8;
-  font-size: 15px;
-  font-weight: 600;
-  font-style: italic;
+/* Empty placeholder slot */
+.scramble-slot.is-empty {
+  border: 2px dashed var(--theme-card-border, #cbd5e1);
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.scramble-slot.is-empty:hover {
+  border-color: var(--primary-blue);
+  background: var(--bg-light-blue, rgba(74, 144, 226, 0.08));
+}
+
+/* Static, clean highlight for drag target without shaking/scaling */
+.scramble-slot.slot-drag-target,
+.scramble-slot.is-empty.slot-drag-target {
+  border: 2px solid var(--primary-blue, #1cb0f6) !important;
+  background: var(--bg-light-blue, rgba(74, 144, 226, 0.12)) !important;
+}
+
+/* Ghost target slot when existing chip is pushed aside */
+.scramble-slot.ghost-target-open {
+  border: 2px dashed var(--primary-blue, #1cb0f6) !important;
+  background: var(--bg-light-blue, rgba(74, 144, 226, 0.08)) !important;
+}
+
+/* Ghost shift preview on existing chips when being pushed/swapped */
+.scramble-slot .word-chip.ghost-pushed {
+  transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease !important;
+  opacity: 0.55 !important;
   pointer-events: none;
-  user-select: none;
+  z-index: 5;
+}
+
+/* Filled slot container */
+.scramble-slot.is-filled {
+  border: none;
+  background: transparent;
+}
+
+.scramble-slot .word-chip {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+  border-radius: 12px;
 }
 
 /* ==========================================================================
@@ -176,45 +243,75 @@
   padding: 10px 0 30px;
 }
 
-/* 3D TACTILE WORD CHIP (Duolingo Style) */
 .word-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 10px 18px;
   background: var(--white);
-  border: 2px solid #d5e0eb;
-  border-bottom: 4px solid #b8cadb;
+  border: 2px solid var(--theme-subtle-border);
+  border-bottom: 4px solid var(--theme-interactive-shadow);
   border-radius: 14px;
   font-family: var(--font-family-base);
   font-size: 17px;
   font-weight: 700;
   color: #2c3e50;
-  cursor: pointer;
+  cursor: grab;
   user-select: none;
+  touch-action: manipulation;
   transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
 }
 
-.word-chip:hover:not(.is-used) {
-  border-color: #4786E3;
-  color: #0950AE;
-  background: #f4f8ff;
-}
-
 .word-chip:active:not(.is-used) {
+  cursor: grabbing;
   transform: translateY(2px);
   border-bottom-width: 2px;
+}
+
+.word-chip.is-dragging {
+  opacity: 0.35;
+  transform: scale(0.94);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.scramble-word-bank.drag-over {
+  background: rgba(0, 0, 0, 0.02);
+  border-radius: 14px;
+}
+
+/* Floating touch drag ghost */
+.touch-drag-ghost {
+  position: fixed;
+  z-index: 999999;
+  pointer-events: none;
+  opacity: 0.92;
+  transform: translate(-50%, -50%) scale(1.08);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+  transition: none;
+}
+
+.word-chip:hover:not(.is-used) {
+  border-color: var(--primary-blue);
+  color: var(--primary-shadow-blue);
+  background: var(--bg-light-blue);
 }
 
 /* Word chip placed in Answer Tray */
 .scramble-answer-tray .word-chip {
   background: #ffffff;
-  border-color: #4786E3;
-  border-bottom-color: #1765c9;
-  color: #0950AE;
+  border-color: var(--primary-blue);
+  border-bottom-color: var(--primary-shadow-blue);
+  color: var(--primary-shadow-blue);
+  position: relative;
+  transition: margin 0.22s cubic-bezier(0.2, 0, 0, 1), transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.scramble-answer-tray .word-chip.chip-pop-in {
   animation: popIn 0.2s ease;
 }
+
+
 
 .scramble-answer-tray .word-chip:hover {
   background: #fff0f0;
@@ -241,35 +338,43 @@
 }
 
 /* ==========================================================================
-   BOTTOM FLOATING ACTION DRAWER (Duolingo Style)
+   ACTION SECTION (Centered In Normal Document Flow)
    ========================================================================== */
 .scramble-action-bar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: var(--white);
-  border-top: 2px solid #e5eaf0;
-  padding: 18px 24px;
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.07);
-  z-index: 1000;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: static;
+  width: 100%;
+  margin-top: 12px;
+  margin-bottom: 20px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  z-index: 10;
+  transition: all 0.25s ease;
+  display: flex;
+  justify-content: center;
 }
 
 .scramble-action-content {
-  max-width: 860px;
+  width: 100%;
+  max-width: 680px;
   margin: 0 auto;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  justify-content: center;
+  gap: 16px;
 }
 
 .scramble-feedback-info {
   display: flex;
   align-items: center;
   gap: 14px;
-  flex-grow: 1;
+  width: 100%;
+  padding: 16px 20px;
+  border-radius: 16px;
+  box-sizing: border-box;
+  animation: popIn 0.25s ease;
 }
 
 .scramble-feedback-icon {
@@ -282,8 +387,12 @@
   flex-shrink: 0;
 }
 
+.scramble-feedback-text {
+  flex-grow: 1;
+}
+
 .scramble-feedback-text h4 {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   margin-bottom: 4px;
 }
@@ -293,10 +402,11 @@
   color: #4b5563;
 }
 
-/* Correct Banner */
-.scramble-action-bar.is-correct {
+/* Correct Feedback Banner */
+.scramble-action-bar.is-correct .scramble-feedback-info {
   background: #d7ffb8;
-  border-top-color: #9ee562;
+  border: 1.5px solid #9ee562;
+  box-shadow: 0 4px 14px rgba(88, 204, 2, 0.12);
 }
 
 .scramble-action-bar.is-correct .scramble-feedback-icon {
@@ -308,10 +418,15 @@
   color: #2b6100;
 }
 
-/* Incorrect Banner */
-.scramble-action-bar.is-incorrect {
+.scramble-action-bar.is-correct .scramble-feedback-text p {
+  color: #2b6100;
+}
+
+/* Incorrect Feedback Banner */
+.scramble-action-bar.is-incorrect .scramble-feedback-info {
   background: #ffdfe0;
-  border-top-color: #ff9da1;
+  border: 1.5px solid #ff9da1;
+  box-shadow: 0 4px 14px rgba(234, 43, 43, 0.1);
 }
 
 .scramble-action-bar.is-incorrect .scramble-feedback-icon {
@@ -323,14 +438,18 @@
   color: #9e1414;
 }
 
+.scramble-action-bar.is-incorrect .scramble-feedback-text p {
+  color: #7f1d1d;
+}
+
 /* Check / Next 3D Buttons */
 .btn-duo-check {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-width: 150px;
-  padding: 13px 32px;
+  min-width: 180px;
+  padding: 13px 36px;
   font-family: var(--font-family-base);
   font-size: 16px;
   font-weight: 700;
@@ -343,6 +462,7 @@
   transition: all 0.12s ease;
   user-select: none;
   flex-shrink: 0;
+  margin: 0 auto;
 }
 
 .btn-duo-check:hover:not(:disabled) {
@@ -379,11 +499,81 @@
 }
 
 @media (max-width: 640px) {
+  /* Khay trả lời trên mobile 4 slot / hàng, text to rõ ràng */
+  .scramble-answer-tray {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding: 12px 6px;
+    justify-items: center;
+  }
+
+  .scramble-slot {
+    width: 100%;
+    max-width: 100%;
+    height: 46px;
+    border-radius: 12px;
+  }
+
+  .scramble-slot.is-empty {
+    border-radius: 12px;
+  }
+
+  .scramble-slot .word-chip {
+    font-size: clamp(13.5px, 3.8vw, 16px);
+    font-weight: 700;
+    padding: 0 4px;
+    border-radius: 12px;
+    border-bottom-width: 3px;
+  }
+
+  .scramble-word-bank {
+    gap: 8px;
+    padding: 10px 0 20px;
+  }
+
+  .scramble-word-bank .word-chip {
+    padding: 9px 15px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 12px;
+    border-bottom-width: 3px;
+  }
+
   .scramble-action-content {
     flex-direction: column;
-    align-items: stretch;
+    align-items: center;
+  }
+  .scramble-feedback-info {
+    flex-direction: row;
+    align-items: flex-start;
   }
   .btn-duo-check {
     width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+}
+
+#scrambleExerciseView .exercise-top-bar,
+#testExerciseView .exercise-top-bar {
+  width: 70%;
+  margin: 0 auto 16px;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .scramble-wrapper {
+    width: 100% !important;
+  }
+
+  .scramble-prompt-card {
+    padding: 24px 18px;
+  }
+
+  #scrambleExerciseView .exercise-top-bar,
+  #testExerciseView .exercise-top-bar {
+    width: 100% !important;
   }
 }

@@ -1,0 +1,19 @@
+  <!-- Google Font: Quicksand (style.md) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23FFCB08'/><circle cx='36' cy='42' r='6' fill='%230F1114'/><circle cx='64' cy='42' r='6' fill='%230F1114'/><path d='M38 60 Q50 72 62 60' stroke='%230F1114' stroke-width='5' fill='none' stroke-linecap='round'/></svg>">
+  <script>
+    // Set data-theme before first paint (no flash of the wrong theme).
+    // Must match normalizeThemeId() in js/components/theme.js.
+    (function () {
+      try {
+        var t = localStorage.getItem('myenglishlib_theme');
+        if (!t || t === 'default') t = 'dusty-rose';
+        else if (t === 'yellowish' || t === 'apricot') t = 'chamomile';
+        else if (t === 'blue') t = 'ocean';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>

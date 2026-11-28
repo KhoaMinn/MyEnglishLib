@@ -1,14 +1,14 @@
-# BỘ TỪ VỰNG TIẾNG ANH CHUẨN CAMBRIDGE A1 (MOVERS) & A2 (FLYERS)
+# BỘ TỪ VỰNG TIẾNG ANH CHUẨN CAMBRIDGE A1 & A2
 
 > **Mục đích:** Nguồn dữ liệu từ vựng chuẩn hóa để import vào website học tiếng Anh. Được phân loại chi tiết theo cấp độ A1 & A2, từ loại, định nghĩa Anh - Việt, ví dụ và chủ đề.
 
 - **Tổng số từ:** 880
-- **Cấp độ A1 (Movers):** 384 từ
-- **Cấp độ A2 (Flyers):** 496 từ
+- **Cấp độ A1:** 384 từ
+- **Cấp độ A2:** 496 từ
 
 ---
 
-## 1. TỪ VỰNG CẤP ĐỘ A1 (CAMBRIDGE MOVERS)
+## 1. TỪ VỰNG CẤP ĐỘ A1
 
 | STT | Từ vựng | Từ loại | Nghĩa tiếng Việt | Định nghĩa tiếng Anh | Ví dụ tiếng Anh | Dịch nghĩa ví dụ | Chủ đề |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -399,7 +399,7 @@
 
 ---
 
-## 2. TỪ VỰNG CẤP ĐỘ A2 (CAMBRIDGE FLYERS)
+## 2. TỪ VỰNG CẤP ĐỘ A2
 
 | STT | Từ vựng | Từ loại | Nghĩa tiếng Việt | Định nghĩa tiếng Anh | Ví dụ tiếng Anh | Dịch nghĩa ví dụ | Chủ đề |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |

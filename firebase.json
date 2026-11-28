@@ -1,0 +1,29 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "*.md",
+      ".firebaserc",
+      ".git",
+      "**/node_modules/**",
+      "tests/**",
+      "scripts/**",
+      "partials/**",
+      "firebase-debug.log",
+      "package.json",
+      "package-lock.json",
+      "firestore.rules",
+      "*.ps1"
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(html|js|mjs|css|json)",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ]
+  }
+}

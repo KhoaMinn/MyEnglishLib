@@ -1,0 +1,338 @@
+// ==========================================================================
+// MYENGLISHLIB - 3D INTERACTIVE FLASHCARD CONTROLLER
+// Handles 3D flipping, keyboard navigation, and roadmap flow to tests
+// ==========================================================================
+
+import { audioPlayer } from '../shared/audio.js';
+import { escapeHtml } from '../utils/sanitize.js';
+import { storage } from '../core/storage.js';
+
+export class FlashcardController {
+  constructor(containerElement, onProgressChange) {
+    this.container = containerElement;
+    this.onProgressChange = onProgressChange;
+    this.wordsList = [];
+    this.currentIndex = 0;
+    this.isFlipped = false;
+    this.isCompleted = false;
+    this.currentStage = '1';
+    this._keyHandler = null;
+    this.bindKeyboardShortcuts();
+  }
+
+  destroy() {
+    if (this._keyHandler) {
+      document.removeEventListener('keydown', this._keyHandler);
+      this._keyHandler = null;
+    }
+  }
+
+  setWords(words, stage = '1', initialIndex = 0, isCompleted = false) {
+    this.wordsList = words || [];
+    this.currentStage = String(stage);
+    this.isFlipped = false;
+
+    const parsedIdx = parseInt(initialIndex, 10);
+    const validIdx = (!isNaN(parsedIdx) && parsedIdx >= 0 && parsedIdx < this.wordsList.length)
+      ? parsedIdx
+      : 0;
+
+    this.currentIndex = validIdx;
+    this.isCompleted = !!isCompleted;
+
+    if (this.isCompleted && this.wordsList.length > 0) {
+      this.currentIndex = this.wordsList.length - 1;
+      this.showStageCompletion();
+    } else {
+      this.render();
+    }
+  }
+
+  notifyProgress() {
+    if (typeof this.onProgressChange === 'function') {
+      this.onProgressChange({
+        stage: this.currentStage,
+        currentIndex: this.currentIndex,
+        isCompleted: this.isCompleted
+      });
+    }
+  }
+
+  resetProgress() {
+    this.currentIndex = 0;
+    this.isFlipped = false;
+    this.isCompleted = false;
+    this.render();
+    this.notifyProgress();
+  }
+
+  getCurrentWord() {
+    return this.wordsList[this.currentIndex] || null;
+  }
+
+  flipCard() {
+    this.isFlipped = !this.isFlipped;
+    const flipper = this.container.querySelector('.card-flipper');
+    if (flipper) {
+      if (this.isFlipped) {
+        flipper.classList.add('flipped');
+      } else {
+        flipper.classList.remove('flipped');
+      }
+    }
+  }
+
+  nextCard() {
+    if (this.currentIndex < this.wordsList.length - 1) {
+      this.currentIndex++;
+      this.isFlipped = false;
+      this.isCompleted = false;
+      this.render();
+      this.notifyProgress();
+    } else {
+      this.isCompleted = true;
+      this.showStageCompletion();
+      this.notifyProgress();
+    }
+  }
+
+  prevCard() {
+    if (this.currentIndex > 0) {
+      this.currentIndex--;
+      this.isFlipped = false;
+      this.isCompleted = false;
+      this.render();
+      this.notifyProgress();
+    }
+  }
+
+  bindKeyboardShortcuts() {
+    // Remove previous handler to prevent leaks on re-instantiation
+    if (this._keyHandler) {
+      document.removeEventListener('keydown', this._keyHandler);
+    }
+
+    this._keyHandler = (e) => {
+      // Only active if flashcard tab is visible
+      if (this.container.offsetParent === null) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        this.flipCard();
+      } else if (e.code === 'ArrowRight') {
+        this.nextCard();
+      } else if (e.code === 'ArrowLeft') {
+        this.prevCard();
+      } else if (e.code === 'KeyP') {
+        const word = this.getCurrentWord();
+        if (word) audioPlayer.speak(word.word);
+      } else if (e.code === 'Digit1' || e.code === 'Numpad1') {
+        if (this.isFlipped) {
+          const word = this.getCurrentWord();
+          if (word) {
+            storage.recordWordInteraction(word.id, 'wrong', { source: 'flashcard' });
+            this.nextCard();
+          }
+        }
+      } else if (e.code === 'Digit2' || e.code === 'Numpad2') {
+        if (this.isFlipped) {
+          const word = this.getCurrentWord();
+          if (word) {
+            storage.recordWordInteraction(word.id, 'correct', { source: 'flashcard' });
+            this.nextCard();
+          }
+        }
+      }
+    };
+
+    document.addEventListener('keydown', this._keyHandler);
+  }
+
+  showStageCompletion() {
+    this.container.innerHTML = `
+      <div class="flashcard-completion-card">
+        <div class="completion-icon-wrapper">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--primary-blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+        </div>
+        <h3 class="completion-title">Tuyệt Vời! Đã Hoàn Thành Thẻ Ghi Nhớ</h3>
+        <p class="completion-desc">
+          Bạn đã học xong toàn bộ <strong>${this.wordsList.length}</strong> từ vựng của <strong>Chặng ${this.currentStage}</strong>.<br>
+          Bước tiếp theo trong lộ trình: Hãy tiến hành <strong>Bài Kiểm Tra</strong> để củng cố và đánh giá mức độ ghi nhớ!
+        </p>
+
+        <div class="completion-actions-container">
+          <a href="test.html?stage=${this.currentStage}" class="btn-3d-primary completion-btn-main">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 8px; vertical-align: -2px;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            Làm Bài Kiểm Tra
+          </a>
+
+          <div style="margin-top: 24px;">
+            <button type="button" class="btn-text-restart" id="btnRestartFlashcard">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 6px; vertical-align: -2px;"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+              Học lại thẻ chặng này từ đầu
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    this.container.querySelector('#btnRestartFlashcard')?.addEventListener('click', () => {
+      this.resetProgress();
+    });
+  }
+
+  render() {
+    const word = this.getCurrentWord();
+    if (!word) {
+      this.container.innerHTML = `
+        <div style="text-align: center; padding: 60px 20px;">
+          <h3>Không tìm thấy từ vựng nào trong danh mục này.</h3>
+        </div>
+      `;
+      return;
+    }
+
+    // Pha 1: Ghi nhận tương tác xem từ (từ mới -> learning)
+    try {
+      storage.recordWordInteraction(word.id, 'view');
+    } catch (e) {
+      console.warn('[Flashcard] Lỗi recordWordInteraction:', e);
+    }
+
+    const progressPercent = Math.round(((this.currentIndex + 1) / this.wordsList.length) * 100);
+    const isLastCard = this.currentIndex === this.wordsList.length - 1;
+
+    this.container.innerHTML = `
+      <div class="flashcard-mode-container">
+        <!-- Progress Row -->
+        <div class="flashcard-progress-row">
+          <span class="flashcard-progress-count">Thẻ số ${this.currentIndex + 1} / ${this.wordsList.length}</span>
+          <div class="flashcard-progress-bar">
+            <div class="flashcard-progress-fill" style="width: ${progressPercent}%"></div>
+          </div>
+          <span class="flashcard-progress-percent">${progressPercent}%</span>
+        </div>
+
+        <!-- 3D Card Scene -->
+        <div class="card-scene" id="flashcardElement">
+          <div class="card-flipper ${this.isFlipped ? 'flipped' : ''}">
+            
+            <!-- Mặt Trước (Front) -->
+            <div class="card-face front">
+              <div class="card-face-badge">
+                <span class="badge-level ${escapeHtml(word.level).toLowerCase()}">${escapeHtml(word.cambridge_tier)}</span>
+              </div>
+              <button class="icon-btn card-face-audio" id="btnAudioFront" title="Phát âm từ vựng">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+              </button>
+
+              <div class="flashcard-big-word">${escapeHtml(word.word)}</div>
+              <div class="flashcard-pos-text">${escapeHtml(word.part_of_speech.vi)} • ${escapeHtml(word.topic)}</div>
+
+              <div class="flashcard-flip-prompt">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 21h5v-5"></path></svg>
+                Nhấp chuột hoặc ấn phím Space để xem nghĩa
+              </div>
+            </div>
+
+            <!-- Mặt Sau (Back) -->
+            <div class="card-face back">
+              <div class="card-face-badge">
+                <span class="badge-level ${escapeHtml(word.level).toLowerCase()}">${escapeHtml(word.level)}</span>
+              </div>
+              <button class="icon-btn card-face-audio" id="btnAudioBack" title="Phát âm lại">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+              </button>
+
+              <div class="flashcard-vi-title">${escapeHtml(word.meaning_vi)}</div>
+              <div class="flashcard-en-def">${escapeHtml(word.meaning_en)}</div>
+
+              <div class="flashcard-example-quote">
+                <p>"${escapeHtml(word.example_en)}"</p>
+                <span><strong style="color: var(--secondary-blue);">Dịch:</strong> ${escapeHtml(word.example_vi)}</span>
+              </div>
+
+              <!-- Nút đánh giá ghi nhớ SRS Leitner -->
+              <div class="flashcard-srs-actions">
+                <button type="button" class="btn-srs-rate btn-srs-forgot" id="btnSrsForgot" title="Chưa thuộc - Reset về Hộp 1 (Phím 1)">
+                  Chưa Nhớ (1)
+                </button>
+                <button type="button" class="btn-srs-rate btn-srs-remembered" id="btnSrsRemembered" title="Đã thuộc - Thăng Hộp (Phím 2)">
+                  Đã Nhớ (2)
+                </button>
+              </div>
+
+              <div class="flashcard-flip-prompt" style="margin-top: 10px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                Nhấp để quay lại mặt trước
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Controls: Chỉ giữ Quay lại & Tiếp theo (hoặc Hoàn thành & Vào Kiểm Tra ở thẻ cuối) -->
+        <div class="flashcard-controls">
+          <button class="btn-3d-secondary btn-card-nav" id="btnPrevCard" ${this.currentIndex === 0 ? 'disabled' : ''} style="opacity: ${this.currentIndex === 0 ? 0.4 : 1}; cursor: ${this.currentIndex === 0 ? 'not-allowed' : 'pointer'};">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 6px; vertical-align: -2px;"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            Quay lại
+          </button>
+
+          ${isLastCard ? `
+            <button class="btn-3d-green btn-card-nav btn-finish-stage" id="btnNextCard">
+              Kiểm Tra
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left: 6px; vertical-align: -2px;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          ` : `
+            <button class="btn-3d-primary btn-card-nav" id="btnNextCard">
+              Tiếp theo
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left: 6px; vertical-align: -2px;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          `}
+        </div>
+      </div>
+    `;
+
+    // Bind events
+    const cardScene = this.container.querySelector('#flashcardElement');
+    cardScene?.addEventListener('click', (e) => {
+      if (e.target.closest('.icon-btn') || e.target.closest('.btn-srs-rate')) return;
+      this.flipCard();
+    });
+
+    this.container.querySelector('#btnSrsForgot')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      storage.recordWordInteraction(word.id, 'wrong', { source: 'flashcard' });
+      this.nextCard();
+    });
+
+    this.container.querySelector('#btnSrsRemembered')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      storage.recordWordInteraction(word.id, 'correct', { source: 'flashcard' });
+      this.nextCard();
+    });
+
+    const btnAudioFront = this.container.querySelector('#btnAudioFront');
+    if (btnAudioFront) {
+      btnAudioFront.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audioPlayer.speak(word.word);
+      });
+    }
+
+    const btnAudioBack = this.container.querySelector('#btnAudioBack');
+    if (btnAudioBack) {
+      btnAudioBack.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audioPlayer.speak(word.example_en || word.word);
+      });
+    }
+
+
+    this.container.querySelector('#btnPrevCard')?.addEventListener('click', () => this.prevCard());
+    this.container.querySelector('#btnNextCard')?.addEventListener('click', () => this.nextCard());
+  }
+}

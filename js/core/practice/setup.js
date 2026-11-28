@@ -1,0 +1,174 @@
+// Practice Setup: URL parsing, word selection, count clamp, labels. Pure — safe in plain Node.
+import { wordsInStage } from './stages.js';
+import {
+  TOTAL_STAGES,
+  CHECKPOINT_PASS_PERCENT,
+  CHECKPOINT_QUESTION_COUNT,
+  DEFAULT_QUESTION_COUNT
+} from '../progress/policy.js';
+
+export const PRACTICE_TYPES = ['quiz', 'scramble', 'fill-blank', 'word-rain'];
+export const STATUSES = ['all', 'due', 'learned', 'unlearned', 'mistakes'];
+
+const DEFAULT_MODE = 'mixed';
+
+function toPositiveInt(value) {
+  if (typeof value === 'number') return Number.isInteger(value) && value > 0 ? value : null;
+  if (typeof value === 'string' && /^\s*\d+\s*$/.test(value)) {
+    const n = Number(value);
+    return n > 0 ? n : null;
+  }
+  return null;
+}
+
+/** 'all' → 'all'; positive integer (number or numeric string) → int; else fallback. */
+export function parseCount(value, fallback = DEFAULT_QUESTION_COUNT) {
+  if (value === 'all') return 'all';
+  const n = toPositiveInt(value);
+  return n === null ? fallback : n;
+}
+
+/** 'all' | 1..TOTAL_STAGES ; invalid/missing → 'all'. */
+export function parseStage(value) {
+  const n = toPositiveInt(value);
+  return n !== null && n <= TOTAL_STAGES ? n : 'all';
+}
+
+function toParams(search) {
+  if (search instanceof URLSearchParams) return search;
+  if (typeof search === 'string') return new URLSearchParams(search);
+  return new URLSearchParams();
+}
+
+/** → { type, status, stage, count, mode, isCheckpoint } */
+export function parseSetup(search, defaults = {}) {
+  const params = toParams(search);
+  const d = defaults || {};
+
+  const typeParam = params.get('type');
+  const defaultType = PRACTICE_TYPES.includes(d.type) ? d.type : 'quiz';
+  let type = PRACTICE_TYPES.includes(typeParam) ? typeParam : defaultType;
+
+  const modeParam = params.get('mode');
+  const statusParam = params.get('status') || params.get('filter');
+  let status = STATUSES.includes(d.status) ? d.status : 'all';
+  if (STATUSES.includes(statusParam)) status = statusParam;
+  if (modeParam === 'srs') status = 'due';
+
+  const stage = params.has('stage') ? parseStage(params.get('stage')) : parseStage(d.stage ?? 'all');
+
+  const countFallback = parseCount(d.count ?? DEFAULT_QUESTION_COUNT, DEFAULT_QUESTION_COUNT);
+  let count = params.has('count') ? parseCount(params.get('count'), countFallback) : countFallback;
+
+  const mode = modeParam && modeParam !== 'checkpoint' && modeParam !== 'srs'
+    ? modeParam
+    : (d.mode || DEFAULT_MODE);
+
+  const checkpointParam = params.get('checkpoint');
+  const wantsCheckpoint = modeParam === 'checkpoint'
+    || checkpointParam === '1' || checkpointParam === 'true'
+    || d.isCheckpoint === true;
+
+  // Fix: a checkpoint needs a concrete stage — checkpoint with stage 'all' is ignored.
+  const isCheckpoint = wantsCheckpoint && typeof stage === 'number';
+  if (isCheckpoint) {
+    type = 'quiz';
+    count = CHECKPOINT_QUESTION_COUNT;
+  }
+
+  return { type, status, stage, count, mode, isCheckpoint };
+}
+
+/** Number of questions actually played: 'all' → available; else min(count, available); ≥ 0. */
+export function resolveCount(count, available) {
+  const avail = Math.max(0, Math.floor(Number(available) || 0));
+  const c = parseCount(count);
+  if (c === 'all') return avail;
+  return Math.max(0, Math.min(c, avail));
+}
+
+/**
+ * Words used by an exercise: scramble needs examples → status filter (injected) → stage range.
+ * Order from filterByStatus (e.g. 'due' overdue order) is preserved. Returns a new array.
+ */
+export function selectWords(words, { type, status, stage } = {}, { filterByStatus } = {}) {
+  let list = Array.isArray(words) ? [...words] : [];
+  if (type === 'scramble') {
+    list = list.filter(w => w && w.example_en && w.example_vi);
+  }
+  if (typeof filterByStatus === 'function') {
+    const filtered = filterByStatus(list, status);
+    list = Array.isArray(filtered) ? filtered : [];
+  }
+  return wordsInStage(list, stage);
+}
+
+const STATUS_SUFFIX = {
+  due: ' (Cần ôn SRS)',
+  learned: ' (Đã học)',
+  unlearned: ' (Chưa học)',
+  mistakes: ' (Từ sai)'
+};
+
+export function statusSuffix(status) {
+  return STATUS_SUFFIX[status] || '';
+}
+
+export function modeLabel(type, mode) {
+  switch (type) {
+    case 'quiz':
+      if (mode === 'en_to_vi') return 'Anh ➔ Việt';
+      if (mode === 'vi_to_en') return 'Việt ➔ Anh';
+      return 'Hỗn hợp';
+    case 'scramble':
+      if (mode === 'vi_to_en') return 'Việt ➔ Anh';
+      if (mode === 'en_to_vi') return 'Anh ➔ Việt';
+      return 'Xáo trộn';
+    case 'fill-blank':
+      return '4 lựa chọn';
+    case 'word-rain':
+      return 'Mưa Từ';
+    default:
+      return '';
+  }
+}
+
+/** Scope badge shown above the running exercise (same strings as test-page startTest). */
+export function scopeBadgeText(setup, countNum, { totalStages = TOTAL_STAGES } = {}) {
+  const { type, status, stage, count, mode, isCheckpoint } = setup || {};
+
+  let stageLabel = stage === 'all' || stage == null ? `Toàn bộ ${totalStages} chặng` : `Chặng ${stage}`;
+  if (isCheckpoint) stageLabel = `🎯 Checkpoint Chặng ${stage} (Vượt ải >= ${CHECKPOINT_PASS_PERCENT}%)`;
+  else stageLabel += statusSuffix(status);
+
+  const countText = count === 'all' && !isCheckpoint ? `Tất cả ${countNum} câu` : `${countNum} câu`;
+
+  if (type === 'quiz') {
+    return isCheckpoint
+      ? `🎯 Checkpoint Chặng ${stage} • ${countNum} câu trắc nghiệm (Ngưỡng đạt ${CHECKPOINT_PASS_PERCENT}%)`
+      : `${stageLabel} • Trắc nghiệm (${modeLabel('quiz', mode)}) • ${countText}`;
+  }
+  if (type === 'scramble') {
+    return `${stageLabel} • Ghép câu (${modeLabel('scramble', mode)}) • ${countText}`;
+  }
+  if (type === 'word-rain') {
+    return `${stageLabel} • Mưa Từ • ${countNum} từ`;
+  }
+  return `${stageLabel} • Điền từ 4 lựa chọn • ${countText}`;
+}
+
+/** Inverse of parseSetup (defaults omitted). Checkpoint → mode=checkpoint (count/mode implied). */
+export function setupToSearch(setup) {
+  const s = setup || {};
+  const params = new URLSearchParams();
+  params.set('type', s.isCheckpoint ? 'quiz' : (PRACTICE_TYPES.includes(s.type) ? s.type : 'quiz'));
+  if (s.status && s.status !== 'all') params.set('status', s.status);
+  if (s.stage != null && s.stage !== 'all') params.set('stage', String(s.stage));
+  if (s.isCheckpoint) {
+    params.set('mode', 'checkpoint');
+  } else {
+    if (s.count != null && s.count !== DEFAULT_QUESTION_COUNT) params.set('count', String(s.count));
+    if (s.mode && s.mode !== DEFAULT_MODE) params.set('mode', s.mode);
+  }
+  return params.toString();
+}

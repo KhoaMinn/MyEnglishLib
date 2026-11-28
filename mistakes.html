@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyEnglishLib - Từ Sai (Mistake Bank)</title>
+  <meta name="description"
+    content="Quản lý và ôn tập các từ vựng tiếng Anh Cambridge A1 & A2 bạn từng trả lời sai. Luyện tập trọng điểm để khắc phục lỗ hổng kiến thức.">
+
+  <!-- shell:head -->
+  <!-- Google Font: Quicksand (style.md) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23FFCB08'/><circle cx='36' cy='42' r='6' fill='%230F1114'/><circle cx='64' cy='42' r='6' fill='%230F1114'/><path d='M38 60 Q50 72 62 60' stroke='%230F1114' stroke-width='5' fill='none' stroke-linecap='round'/></svg>">
+  <script>
+    // Set data-theme before first paint (no flash of the wrong theme).
+    // Must match normalizeThemeId() in js/components/theme.js.
+    (function () {
+      try {
+        var t = localStorage.getItem('myenglishlib_theme');
+        if (!t || t === 'default') t = 'dusty-rose';
+        else if (t === 'yellowish' || t === 'apricot') t = 'chamomile';
+        else if (t === 'blue') t = 'ocean';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <!-- /shell:head -->
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script>
+    try {
+      if (localStorage.getItem('myenglishlib_user_cache')) document.documentElement.classList.add('has-cached-user');
+    } catch (e) {}
+  </script>
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- shell:header active="mistakes" -->
+    <header class="mochi-header">
+      <a href="index.html" class="header-brand">
+        <div class="brand-title-group">
+          <h1>MyEnglishLib</h1>
+        </div>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="header-nav">
+        <a href="index.html" class="nav-tab-btn">Tiến Trình</a>
+        <a href="dictionary.html" class="nav-tab-btn">Từ Điển</a>
+        <a href="flashcard.html" class="nav-tab-btn">Thẻ Nhớ</a>
+        <a href="test.html" class="nav-tab-btn">Kiểm Tra</a>
+        <a href="mistakes.html" class="nav-tab-btn active" aria-current="page">Từ Sai <span class="badge-mistakes-count nav-badge-auto-hide" id="statMistakesCount" style="margin-left: 4px; font-size: 11px; padding: 2px 7px; border-radius: 10px; background: #e74c3c; color: white; display: none;">0</span></a>
+      </nav>
+
+      <!-- AUTH WIDGET -->
+      <div class="header-auth">
+        <!-- Skeleton loading (hiện khi auth chưa resolve) -->
+        <div class="auth-loading-skeleton" id="auth-loading-skeleton">
+          <div class="auth-skeleton-avatar"></div>
+          <div class="auth-skeleton-text"></div>
+        </div>
+
+        <!-- Nút đăng nhập (hiện khi chưa login) -->
+        <button id="auth-login-btn" title="Đăng nhập bằng Google">
+          <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+          Đăng Nhập
+        </button>
+
+        <!-- Widget user (hiện khi đã login) -->
+        <div id="auth-user-widget" class="widget-stats">
+          <button id="auth-user-widget-btn" title="Tài khoản của bạn">
+            <img id="auth-user-avatar" src="" alt="Avatar">
+            <span id="auth-user-name"></span>
+            <span class="auth-caret"></span>
+          </button>
+          <div class="auth-dropdown-menu">
+            <div class="auth-dropdown-user-info">
+              <strong id="auth-dropdown-name"></strong>
+              <span class="auth-dropdown-email-sep">•</span>
+              <span id="auth-dropdown-email"></span>
+            </div>
+            <div class="auth-theme-section"></div>
+            <a href="leaderboard.html" id="authDropdownRankLink">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+              </svg>
+              Bảng Xếp Hạng
+            </a>
+            <button id="auth-logout-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Đăng Xuất
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <!-- /shell:header -->
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="main-container">
+
+      <!-- SECTION TITLE -->
+      <div class="mochi-section-header">
+        <h2 id="mistakesPageTitle">Danh Sách Từ Sai</h2>
+      </div>
+
+      <!-- VIEW 1: DANH SÁCH TỪ SAI (MISTAKES LIST VIEW) -->
+      <div id="mistakesListView">
+        <!-- MISTAKE BAR: CHỈ HIỂN THỊ SỐ TỪ CẦN LUYỆN, CHỌN SỐ CÂU VÀ NÚT LUYỆN LẠI -->
+        <div class="controls-panel dictionary-controls-panel" style="padding: 22px 24px; margin-bottom: 28px;">
+          <div
+            style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; width: 100%; max-width: 440px; margin: 0 auto; text-align: center;">
+            <div id="resultCountBadge"
+              style="font-size: 15px; font-weight: 700; padding: 8px 20px; background: #fcd5d8; color: #9c1f2e; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px;">
+              <span>Số từ cần luyện</span>
+              <span id="mistakeCountText"
+                style="width: 22px; height: 22px; min-width: 22px; border-radius: 50%; background: #e04438; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; line-height: 1;">0</span>
+            </div>
+
+            <!-- CHỌN SỐ LƯỢNG CÂU HỎI -->
+            <div class="setup-field"
+              style="background: var(--white); border: 1.5px solid var(--theme-subtle-border) !important; border-radius: 20px; padding: 16px 20px 18px; width: 100%; box-sizing: border-box; text-align: center; box-shadow: 0 4px 16px rgba(var(--primary-rgb), 0.05);">
+              <label class="setup-field-label"
+                style="font-size: 16px; font-weight: 700; color: var(--secondary-blue); margin-bottom: 4px; display: flex; align-items: center; justify-content: center; text-align: center;">
+                Số Lượng Câu Hỏi
+              </label>
+              <div class="chip-selector" id="mistakeCountSelector" style="display: flex; gap: 10px; width: 100%; justify-content: center;">
+                <button type="button" class="chip-btn active" data-count="10">10 câu</button>
+                <button type="button" class="chip-btn" data-count="20">20 câu</button>
+                <button type="button" class="chip-btn" data-count="30">30 câu</button>
+              </div>
+            </div>
+
+            <button type="button" class="btn-3d-primary" id="btnPracticeMistakes"
+              style="padding: 11px 34px; font-size: 15.5px;">
+              Luyện Lại
+            </button>
+          </div>
+        </div>
+
+        <!-- VOCABULARY GRID (matching dictionary.html) -->
+        <section id="sectionMistakes">
+          <div class="vocab-grid" id="mistakesGrid">
+            <!-- Injected dynamically via JS -->
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW 2: PHÒNG ÔN LUYỆN TỪ SAI RIÊNG BIỆT (MISTAKES PRACTICE VIEW) -->
+      <section id="mistakesPracticeView" style="display: none; padding-bottom: 80px;">
+        <div style="display: flex; justify-content: center; margin-bottom: 24px;">
+          <button type="button" class="btn-3d-primary" id="btnExitPractice" title="Quay lại danh sách từ sai"
+            style="padding: 11px 28px; font-size: 15px;">
+            Quay Lại Danh Sách
+          </button>
+        </div>
+
+        <!-- PRACTICE RUNNER CONTAINER -->
+        <div id="mistakesPracticeContainer"></div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Scripts -->
+  <script type="module" src="js/components/theme.js"></script>
+  <script src="js/components/navbar.js" defer></script>
+  <script type="module" src="js/core/auth.js"></script>
+  <script type="module" src="js/pages/mistakes-page.js"></script>
+</body>
+
+</html>

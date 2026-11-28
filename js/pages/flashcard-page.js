@@ -1,0 +1,200 @@
+// ==========================================================================
+// MOCHI ENGLISH - FLASHCARD PAGE CONTROLLER
+// Manages flashcard.html: Stage selection, 3D flipping, Audio, Progress, State persistence
+// ==========================================================================
+
+import { audioPlayer } from '../shared/audio.js';
+import { storage, updateHeaderStats } from '../core/storage.js';
+import { FlashcardController } from '../engines/flashcard.js';
+import { getStage, getStages, wordsInStage, stageWordCounts } from '../core/practice/stages.js';
+import { getVocabularyWords } from '../utils/data-loader.js';
+import { escapeHtml } from '../utils/sanitize.js';
+import { eventBus, EVENTS } from '../utils/event-bus.js';
+import { showNotificationModal } from '../components/notification-modal.js';
+
+// Thẻ nhớ không có chế độ 'all': thiếu hoặc sai chặng → Chặng 1.
+const DEFAULT_FLASHCARD_STAGE = 1;
+
+const FLASHCARD_STORAGE_KEY = 'myenglishlib_flashcard_state';
+
+function getStoredFlashcardState() {
+  try {
+    const raw = localStorage.getItem(FLASHCARD_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') {
+      return parsed;
+    }
+  } catch (e) {
+    console.warn('Unable to load flashcard state from localStorage:', e);
+  }
+  return null;
+}
+
+function setStoredFlashcardState(state) {
+  try {
+    localStorage.setItem(FLASHCARD_STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn('Unable to save flashcard state to localStorage:', e);
+  }
+}
+
+class FlashcardPageApp {
+  constructor() {
+    this.allWords = [];
+    this.currentWords = [];
+    this.currentStage = '1'; // Mặc định Chặng 1
+    this.flashcardController = null;
+
+    this.flashcardState = getStoredFlashcardState() || {
+      version: 1,
+      lastStage: '1',
+      stages: {}
+    };
+    if (!this.flashcardState.stages || typeof this.flashcardState.stages !== 'object') {
+      this.flashcardState.stages = {};
+    }
+
+    this.init();
+  }
+
+  async init() {
+    updateHeaderStats();
+    this.checkUrlParams();
+    await this.loadData();
+    this.populateStageSelector();
+    this.initFlashcard();
+  }
+
+  checkUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('mode') === 'srs' || params.get('filter') === 'due') {
+      this.currentStage = 'srs';
+      return;
+    }
+    const paramStage = getStage(params.get('stage'));
+    if (paramStage) {
+      this.currentStage = String(paramStage.stage);
+    } else {
+      // Khôi phục chặng gần nhất nếu có trong localStorage
+      const savedStage = getStage(this.flashcardState.lastStage);
+      this.currentStage = String(savedStage ? savedStage.stage : DEFAULT_FLASHCARD_STAGE);
+    }
+  }
+
+  saveCurrentProgress(stage, currentIndex, isCompleted) {
+    const stgKey = String(stage);
+    this.flashcardState.lastStage = stgKey;
+    if (!this.flashcardState.stages) this.flashcardState.stages = {};
+
+    this.flashcardState.stages[stgKey] = {
+      currentIndex: Math.max(0, parseInt(currentIndex, 10) || 0),
+      isCompleted: !!isCompleted,
+      timestamp: Date.now()
+    };
+    this.flashcardState.timestamp = Date.now();
+    setStoredFlashcardState(this.flashcardState);
+  }
+
+  async loadData() {
+    this.allWords = await getVocabularyWords();
+    if (!this.allWords || this.allWords.length === 0) {
+      showNotificationModal({
+        title: 'Không thể tải từ vựng thẻ nhớ',
+        message: 'Không thể kết nối đến máy chủ để tải dữ liệu từ vựng. Vui lòng kiểm tra kết nối mạng và tải lại trang.',
+        type: 'error',
+        confirmText: 'Tải lại trang',
+        onConfirm: () => window.location.reload()
+      });
+    }
+  }
+
+  populateStageSelector() {
+    const select = document.getElementById('selectFlashcardStage');
+    if (!select) return;
+
+    const dueCount = storage.getDueReviewCount();
+    const srsOption = `<option value="srs">⏰ Ôn Hôm Nay (${dueCount} từ đến hạn SRS)</option>`;
+
+    const counts = stageWordCounts(this.allWords);
+    const stagesOptions = getStages().map(stg => `
+      <option value="${stg.stage}">Chặng ${stg.stage}: ${escapeHtml(stg.badge)} (${counts.get(stg.stage) ?? 0} từ)</option>
+    `).join('');
+
+    select.innerHTML = srsOption + stagesOptions;
+
+    select.value = this.currentStage;
+    select.dispatchEvent(new Event('updateCustomSelect'));
+
+    select.addEventListener('change', (e) => {
+      this.currentStage = e.target.value;
+      if (this.currentStage !== 'srs') {
+        this.flashcardState.lastStage = this.currentStage;
+        setStoredFlashcardState(this.flashcardState);
+      }
+      this.filterWordsAndReload();
+    });
+  }
+
+  filterWordsAndReload() {
+    let list = [...this.allWords];
+
+    if (this.currentStage === 'srs') {
+      list = storage.filterWordsByStatus(list, 'due');
+    } else {
+      // Lọc theo Chặng đã chọn (1..TOTAL_STAGES)
+      const stageObj = getStage(this.currentStage) ?? getStage(DEFAULT_FLASHCARD_STAGE);
+      list = wordsInStage(list, stageObj.stage);
+    }
+
+    this.currentWords = list;
+
+    // Update count badge
+    const badge = document.getElementById('flashcardStageBadge');
+    if (badge) {
+      badge.textContent = `${this.currentWords.length} từ vựng`;
+    }
+
+    if (this.flashcardController) {
+      const savedStageData = this.flashcardState.stages?.[this.currentStage];
+      const initialIndex = savedStageData?.currentIndex ?? 0;
+      const isCompleted = !!savedStageData?.isCompleted;
+
+      this.flashcardController.setWords(this.currentWords, this.currentStage, initialIndex, isCompleted);
+    }
+  }
+
+  initFlashcard() {
+    const container = document.getElementById('flashcardContainer');
+    if (!container) return;
+
+    this.flashcardController = new FlashcardController(container, (info) => {
+      this.saveCurrentProgress(info.stage, info.currentIndex, info.isCompleted);
+    });
+
+    this.filterWordsAndReload();
+  }
+}
+
+function bootFlashcardPage() {
+  const app = new FlashcardPageApp();
+
+  // Re-render sau khi auth + cloud sync xong (giữ nguyên vị trí thẻ đang học)
+  eventBus.on(EVENTS.AUTH_STATE_CHANGED, () => {
+    updateHeaderStats();
+    if (app.flashcardController && app.currentWords.length > 0) {
+      app.flashcardController.setWords(
+        app.currentWords,
+        app.currentStage,
+        app.flashcardController.currentIndex,
+        app.flashcardController.isCompleted
+      );
+    }
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootFlashcardPage);
+} else {
+  bootFlashcardPage();
+}

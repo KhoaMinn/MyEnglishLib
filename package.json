@@ -1,0 +1,12 @@
+{
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "check:data": "node scripts/validate-vocab.mjs",
+    "shell": "node scripts/sync-shell.mjs",
+    "shell:check": "node scripts/sync-shell.mjs --check"
+  },
+  "dependencies": {
+    "firebase": "^12.19.0"
+  }
+}

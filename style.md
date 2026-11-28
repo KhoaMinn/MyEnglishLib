@@ -11,7 +11,6 @@
 - **Điểm nhận diện đặc trưng:**
   - **3D Pressable Buttons:** Nút bấm dạng viên thuốc (pill-shape) có đổ bóng cứng 4px ở đáy tạo hiệu ứng xúc giác (tactile 3D click/press) tương tự phong cách Duolingo.
   - **Quicksand Rounded Font:** Toàn bộ trang web dùng font chữ tròn trịa Quicksand.
-  - **Pill Bars Tiêu Đề:** Mỗi tiêu đề mục lớn đều được kẹp giữa 2 thanh bar bo tròn màu xanh dương `#4786E3`.
   - **Bố cục so le (Z-pattern / Alternating layout):** Các khối nội dung tính năng đổi hướng xen kẽ giữa ảnh và chữ.
   - **Mascot & Minh họa đáng yêu:** Hình tượng Mochi vàng (chú sóc/bé mochi tròn màu vàng), mây uốn lượn mềm mại, ngôi sao vàng lấp lánh.
 
@@ -156,14 +155,12 @@ Tất cả màu sắc dưới đây được trích xuất trực tiếp từ m�
 
 ---
 
-### 4.2. Tiêu Đề Có Hai Thanh Bo Tròn (Pill-Bar Section Title)
+### 4.2. Tiêu Đề Section (Section Title)
 
-Đặc điểm nhận diện lớn nhất của các section:
+Đặc điểm nhận diện của các section:
 ```html
 <div class="mochi-section-header">
-  <span class="pill-bar"></span>
   <h2>Mochi IELTS giúp bạn học IELTS <br> hiệu quả như thế nào?</h2>
-  <span class="pill-bar"></span>
 </div>
 ```
 
@@ -172,7 +169,6 @@ Tất cả màu sắc dưới đây được trích xuất trực tiếp từ m�
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 30px;
   font-size: 24px;
   font-weight: 700;
   line-height: 120%;
@@ -180,23 +176,9 @@ Tất cả màu sắc dưới đây được trích xuất trực tiếp từ m�
   text-align: center;
 }
 
-.mochi-section-header .pill-bar {
-  display: block;
-  width: 95px;
-  height: 10px;
-  background-color: #4786e3;
-  border-radius: 5px;
-  flex-shrink: 0;
-}
-
 @media (max-width: 768px) {
   .mochi-section-header {
     font-size: 18px;
-    gap: 15px;
-  }
-  .mochi-section-header .pill-bar {
-    width: 35px;
-    height: 8px;
   }
 }
 ```
@@ -353,7 +335,6 @@ Mọi AI khi sinh code hoặc thiết kế giao diện Mochi IELTS phải kiểm
 - [ ] **Nút bấm 3D:** Mọi nút bấm quan trọng (CTA) phải có `border-radius: 16px` và `box-shadow: 0 4px 0 0 [màu tối hơn]`. Khi click `:active` phải có `transform: translateY(4px); box-shadow: none;`.
 - [ ] **Màu xanh nhận diện:** Nền Header, Footer và nút chính phải dùng đúng mã `#4786E3`. Bóng nút chính phải là `#0950AE`.
 - [ ] **Bo góc tròn trịa:** Tối thiểu bo góc `16px` cho header đáy, card và button. Không dùng góc nhọn `0px` hay góc bo quá vuông vức.
-- [ ] **Thanh Pill Bar kẹp tiêu đề:** Các tiêu đề section chính phải có 2 thanh bo tròn màu xanh hai bên (`width: 95px; height: 10px; background: #4786E3; border-radius: 5px;`).
 - [ ] **Hiệu ứng hover:** Hover nút bấm chỉ cần giảm nhẹ opacity (`opacity: 0.9` hoặc `0.85`), không đổi màu đột ngột gây gãy thẩm mỹ.
 - [ ] **Ngôn ngữ hình ảnh:** Minh họa phải phong cách 2D/3D cartoon đáng yêu, tròn trịa, có nhân vật hạt dẻ/mochi vàng, mây trời mềm mại. Không dùng ảnh chụp người lớn phong cách doanh nghiệp cứng nhắc (corporate/serious).
 
@@ -386,7 +367,7 @@ Hãy thiết kế giao diện tuân thủ CHÍNH XÁC 100% phong cách thiết k
 - Nút phụ (như nút Đăng nhập): background #FFFFFF, color #2C9DFF, box-shadow: 0 4px 0 0 #507FBD;
 
 4. TIÊU ĐỀ SECTION:
-- Giữa tiêu đề section luôn có 2 thanh bo tròn hai bên: span { width: 95px; height: 10px; background: #4786E3; border-radius: 5px; }
+- Tiêu đề section căn giữa, hiển thị rõ ràng, font chữ 700.
 
 5. BỐ CỤC & TONE:
 - Phong cách Gamified, vui tươi, thân thiện, bo tròn mềm mại (border-radius 16px).

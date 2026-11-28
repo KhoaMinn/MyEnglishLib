@@ -1,0 +1,912 @@
+/* ==========================================================================
+   MYENGLISHLIB - LEADERBOARD (BẢNG VÀNG THÀNH TÍCH) STYLESHEET
+   Strictly adheres to Mochi IELTS Design System Guide (style.md)
+   ========================================================================== */
+
+.leaderboard-section-wrapper {
+  margin-top: 48px;
+  margin-bottom: 48px;
+}
+
+.leaderboard-card-wrapper,
+.leaderboard-card-wrapper * {
+  font-family: var(--font-family-base, 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+}
+
+.leaderboard-card-wrapper {
+  background: #ffffff;
+  border: 2px solid var(--theme-card-border);
+  border-radius: 28px;
+  padding: 36px 32px;
+  box-shadow: 0 12px 32px rgba(var(--primary-rgb), 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Header: Căn giữa (Center layout theo style.md) */
+.leaderboard-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 20px;
+  margin-bottom: 36px;
+  padding-bottom: 24px;
+  border-bottom: 2px solid var(--theme-subtle-border);
+}
+
+.leaderboard-title-group {
+  text-align: center;
+}
+
+.leaderboard-title-group h3 {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--secondary-blue, #507fbd);
+  margin-top: 0;
+  margin-bottom: 6px;
+}
+
+.leaderboard-title-group p {
+  font-size: 15px;
+  color: #64748b;
+  font-weight: 500;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+/* Tabs Filter: Sử dụng phong cách template của .btn-3d-secondary */
+.leaderboard-tabs-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.leaderboard-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-family-base, 'Quicksand', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--action-blue, #2c9dff);
+  background-color: var(--white, #ffffff);
+  padding: 10px 24px;
+  border-radius: var(--radius-pill, 16px);
+  border: 1px solid var(--border-secondary-btn, #c8deff);
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: var(--shadow-3d-white, 0 4px 0 0 #507fbd);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  user-select: none;
+}
+
+.leaderboard-tab-btn:hover {
+  opacity: 0.95;
+  border-color: var(--primary-blue);
+}
+
+.leaderboard-tab-btn:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+/* Khi tab active: Chuyển sang diện mạo 3D Primary Button */
+.leaderboard-tab-btn.active {
+  color: #ffffff;
+  background-color: var(--primary-blue, #4786e3);
+  box-shadow: var(--shadow-3d-blue, 0 4px 0 0 #0950ae);
+  border: 1px solid var(--primary-blue);
+}
+
+.leaderboard-tab-btn.active:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+/* 3D PODIUM (TOP 3) */
+.podium-container {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 20px;
+  margin: 20px 0 40px;
+  padding: 0 10px;
+}
+
+.podium-column {
+  flex: 1;
+  max-width: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  transition: transform 0.2s ease;
+}
+
+.podium-column:hover {
+  transform: translateY(-4px);
+}
+
+.podium-crown {
+  margin-bottom: -10px;
+  z-index: 2;
+  filter: drop-shadow(0 2px 6px rgba(255, 203, 8, 0.6));
+  animation: floatCrown 2.5s ease-in-out infinite;
+}
+
+@keyframes floatCrown {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.podium-avatar-box {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.avatar-circle {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.avatar-placeholder {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--theme-rank-gradient);
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.podium-gold .avatar-circle,
+.podium-gold .avatar-placeholder {
+  width: 86px;
+  height: 86px;
+  border-color: #ffcb08;
+  box-shadow: 0 8px 24px rgba(255, 203, 8, 0.35);
+}
+
+.podium-medal-badge {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  background: #ffffff;
+  border: 2px solid var(--theme-subtle-border);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+}
+
+.podium-medal-badge.medal-gold {
+  border-color: #ffcb08;
+  background: #fffdf5;
+}
+
+.podium-medal-badge.medal-silver {
+  border-color: #b0bec5;
+  background: #f8fafc;
+}
+
+.podium-medal-badge.medal-bronze {
+  border-color: #d7ccc8;
+  background: #faf7f5;
+}
+
+.podium-user-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f1114;
+  margin-bottom: 2px;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.podium-gold .podium-user-name {
+  font-size: 18px;
+  color: var(--primary-shadow-blue);
+}
+
+.podium-user-tag {
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  margin-bottom: 8px;
+  transition: all 0.2s ease;
+}
+
+.podium-user-tag.status-online {
+  color: #15803d;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+}
+
+.podium-user-tag.status-offline {
+  color: #64748b;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+}
+
+.status-indicator-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.status-online .status-indicator-dot {
+  background: #22c55e;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+  animation: pulseDot 2s infinite;
+}
+
+.status-offline .status-indicator-dot {
+  background: #94a3b8;
+}
+
+@keyframes pulseDot {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4);
+  }
+
+  70% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0);
+  }
+
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+  }
+}
+
+.podium-main-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 10px;
+}
+
+.podium-stat-words {
+  font-size: 15px;
+  color: var(--primary-blue, #4786e3);
+}
+
+.podium-stat-words strong {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.podium-gold .podium-stat-words strong {
+  font-size: 24px;
+  color: #d97706;
+}
+
+.podium-stat-extra {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.podium-stat-extra .extra-item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.podium-stat-extra .extra-dot {
+  opacity: 0.5;
+  font-size: 11px;
+}
+
+/* Bục 3D Pedestal */
+.podium-pedestal {
+  width: 100%;
+  border-radius: 16px 16px 6px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-weight: 700;
+  font-size: 32px;
+  color: #ffffff;
+}
+
+.pedestal-rank {
+  opacity: 0.9;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.pedestal-gold {
+  height: 120px;
+  background: linear-gradient(180deg, #ffc837 0%, #ff8008 100%);
+  box-shadow: 0 6px 0 0 #d97706, 0 12px 24px rgba(255, 128, 8, 0.3);
+}
+
+.pedestal-silver {
+  height: 90px;
+  background: linear-gradient(180deg, #b0bec5 0%, #78909c 100%);
+  box-shadow: 0 6px 0 0 #546e7a, 0 10px 20px rgba(120, 144, 156, 0.2);
+}
+
+.pedestal-bronze {
+  height: 70px;
+  background: linear-gradient(180deg, #d7ccc8 0%, #a1887f 100%);
+  box-shadow: 0 6px 0 0 #8d6e63, 0 8px 16px rgba(161, 136, 127, 0.2);
+}
+
+/* TOP 4 - 10 LIST */
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.leaderboard-row {
+  display: flex;
+  align-items: center;
+  background: var(--theme-subtle-bg);
+  border: 1.5px solid var(--theme-subtle-border);
+  border-radius: 18px;
+  padding: 14px 20px;
+  transition: all 0.2s ease;
+}
+
+.leaderboard-row:hover {
+  background: #ffffff;
+  border-color: var(--theme-hover-border);
+  transform: translateX(4px);
+  box-shadow: 0 4px 14px rgba(var(--primary-rgb), 0.08);
+}
+
+.leaderboard-row.is-current-user {
+  background: var(--theme-chip-bg);
+  border-color: var(--primary-blue);
+  box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.18);
+}
+
+.row-rank {
+  font-size: 16px;
+  font-weight: 700;
+  color: #64748b;
+  width: 44px;
+}
+
+.row-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+}
+
+.avatar-circle-sm {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.avatar-placeholder-sm {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--secondary-blue);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.row-user-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.row-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f1114;
+}
+
+.tag-you {
+  color: var(--primary-blue);
+  font-size: 12px;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+.row-badge {
+  font-size: 11.5px;
+  color: #64748b;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.row-badge.status-online {
+  color: #16a34a;
+}
+
+.row-badge.status-offline {
+  color: #64748b;
+}
+
+.row-stat-primary {
+  font-size: 15px;
+  color: var(--primary-blue, #4786e3);
+  text-align: right;
+  min-width: 110px;
+}
+
+.row-stat-primary strong {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.row-sub-stats {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 500;
+  text-align: right;
+  min-width: 200px;
+  margin-left: 20px;
+}
+
+/* MY RANK STICKY BANNER - Chuẩn màu và bóng 3D style.md */
+.my-rank-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: var(--theme-rank-gradient);
+  border-radius: 20px;
+  padding: 18px 24px;
+  color: #ffffff;
+  box-shadow: 0 6px 0 0 var(--primary-shadow-blue), 0 12px 28px rgba(var(--primary-rgb), 0.25);
+  border: 2px solid var(--theme-rank-border);
+}
+
+.my-rank-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.my-rank-pos {
+  font-size: 22px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 4px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.my-rank-avatar-wrap .avatar-circle,
+.my-rank-avatar-wrap .avatar-placeholder {
+  width: 48px;
+  height: 48px;
+  border-color: #ffffff;
+}
+
+.my-rank-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+
+
+.my-rank-badge {
+  font-size: 12px;
+  opacity: 0.95;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.my-rank-stats {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stat-bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 14px;
+}
+
+.stat-label {
+  font-size: 15px;
+  opacity: 0.95;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-val {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .leaderboard-card-wrapper {
+    padding: 24px 16px;
+    border-radius: 20px;
+  }
+
+  .leaderboard-header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .leaderboard-tabs-bar {
+    width: 100%;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .leaderboard-tab-btn {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .podium-container {
+    gap: 8px;
+  }
+
+  .avatar-circle,
+  .avatar-placeholder {
+    width: 56px;
+    height: 56px;
+  }
+
+  .podium-gold .avatar-circle,
+  .podium-gold .avatar-placeholder {
+    width: 68px;
+    height: 68px;
+  }
+
+  .podium-user-name {
+    font-size: 13px;
+    max-width: 100px;
+  }
+
+  .podium-main-stat strong {
+    font-size: 16px;
+  }
+
+  .podium-gold .podium-main-stat strong {
+    font-size: 18px;
+  }
+
+  .podium-stat-extra {
+    font-size: 11px;
+    gap: 3px;
+  }
+
+  .podium-stat-extra .extra-item {
+    font-size: 11px;
+  }
+
+  .row-sub-stats {
+    display: none;
+  }
+
+  .my-rank-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .my-rank-stats {
+    justify-content: space-between;
+  }
+}
+
+/* Empty Slot in Podium */
+.podium-column.podium-empty {
+  opacity: 0.65;
+}
+
+.podium-column.podium-empty .avatar-placeholder {
+  background: #e2e8f0;
+  color: #94a3b8;
+  border: 2px dashed #cbd5e1;
+}
+
+.podium-column.podium-empty .podium-pedestal {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  box-shadow: none;
+}
+
+.podium-column.podium-empty .pedestal-rank {
+  color: #94a3b8;
+  text-shadow: none;
+}
+
+/* Empty State Card */
+.leaderboard-empty-card {
+  padding: 48px 24px;
+  text-align: center;
+  background: var(--theme-subtle-bg);
+  border: 2px dashed #cbd5e1;
+  border-radius: 20px;
+  margin: 32px 0;
+}
+
+.leaderboard-empty-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  color: var(--primary-blue, #4786e3);
+}
+
+.leaderboard-empty-card h4 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--secondary-blue, #507fbd);
+  margin: 0 0 8px;
+}
+
+.leaderboard-empty-card p {
+  font-size: 15px;
+  color: #64748b;
+  max-width: 480px;
+  margin: 0 auto 24px;
+}
+
+/* ==========================================================================
+   LEADERBOARD SKELETON LOADING
+   Bộ xương hiển thị tức thì khi tải trang hoặc chờ dữ liệu từ Firestore
+   ========================================================================== */
+.skeleton-shimmer {
+  background: linear-gradient(90deg, rgba(226, 232, 240, 0.45) 0%, rgba(203, 213, 225, 0.75) 50%, rgba(226, 232, 240, 0.45) 100%);
+  background-size: 200% 100%;
+  animation: lbShimmer 1.5s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+@keyframes lbShimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.podium-column.podium-skeleton {
+  pointer-events: none;
+}
+
+.podium-skeleton .skeleton-avatar-box {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.podium-skeleton .skeleton-avatar-circle {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.podium-skeleton.podium-gold .skeleton-avatar-circle {
+  width: 86px;
+  height: 86px;
+  border-color: rgba(255, 203, 8, 0.5);
+  box-shadow: 0 6px 16px rgba(255, 203, 8, 0.2);
+}
+
+.podium-skeleton .skeleton-user-name {
+  width: 100px;
+  height: 16px;
+  margin: 0 auto 6px;
+  border-radius: 6px;
+}
+
+.podium-skeleton.podium-gold .skeleton-user-name {
+  width: 120px;
+  height: 18px;
+}
+
+.podium-skeleton .skeleton-user-tag {
+  width: 76px;
+  height: 14px;
+  margin: 0 auto 10px;
+  border-radius: 9999px;
+}
+
+.podium-skeleton .skeleton-stat-words {
+  width: 80px;
+  height: 20px;
+  margin: 0 auto 6px;
+  border-radius: 6px;
+}
+
+.podium-skeleton .skeleton-stat-extra {
+  width: 110px;
+  height: 13px;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+
+/* Skeleton list rows */
+.leaderboard-row.skeleton-row {
+  pointer-events: none;
+}
+
+.skeleton-row .skeleton-rank-text {
+  width: 24px;
+  height: 18px;
+  border-radius: 4px;
+}
+
+.skeleton-row .skeleton-avatar-sm {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  flex-shrink: 0;
+}
+
+.skeleton-row .skeleton-line-name {
+  width: 130px;
+  height: 16px;
+  border-radius: 6px;
+}
+
+.skeleton-row .skeleton-line-badge {
+  width: 80px;
+  height: 12px;
+  margin-top: 4px;
+  border-radius: 4px;
+}
+
+.skeleton-row .skeleton-stat-primary {
+  width: 75px;
+  height: 18px;
+  margin-left: auto;
+  border-radius: 6px;
+}
+
+.skeleton-row .skeleton-stat-sub {
+  width: 120px;
+  height: 14px;
+  margin-left: auto;
+  border-radius: 6px;
+}
+
+/* Skeleton banner at bottom */
+.leaderboard-skeleton-banner {
+  pointer-events: none;
+}
+
+.leaderboard-skeleton-banner .skeleton-shimmer {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.38) 50%, rgba(255, 255, 255, 0.18) 100%);
+  background-size: 200% 100%;
+  animation: lbShimmerWhite 1.5s ease-in-out infinite;
+}
+
+@keyframes lbShimmerWhite {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.leaderboard-skeleton-banner .skeleton-banner-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  flex-shrink: 0;
+}
+
+.leaderboard-skeleton-banner .skeleton-banner-name {
+  width: 120px;
+  height: 16px;
+  border-radius: 6px;
+}
+
+.leaderboard-skeleton-banner .skeleton-banner-badge {
+  width: 80px;
+  height: 12px;
+  margin-top: 6px;
+  border-radius: 4px;
+}
+
+.leaderboard-skeleton-banner .skeleton-stat-label {
+  width: 50px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.leaderboard-skeleton-banner .skeleton-stat-val {
+  width: 40px;
+  height: 16px;
+  margin-top: 6px;
+  border-radius: 6px;
+}
+
+@media (max-width: 768px) {
+  .podium-skeleton .skeleton-avatar-circle {
+    width: 56px;
+    height: 56px;
+  }
+  .podium-skeleton.podium-gold .skeleton-avatar-circle {
+    width: 68px;
+    height: 68px;
+  }
+  .podium-skeleton .skeleton-user-name {
+    width: 70px;
+  }
+  .podium-skeleton .skeleton-stat-words {
+    width: 60px;
+  }
+  .podium-skeleton .skeleton-stat-extra {
+    width: 80px;
+  }
+  .skeleton-row .skeleton-stat-sub {
+    display: none;
+  }
+}

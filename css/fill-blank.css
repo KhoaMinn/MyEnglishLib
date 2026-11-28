@@ -3,7 +3,7 @@
    ========================================================================== */
 
 .fill-blank-wrapper {
-  width: 100%;
+  width: 70%;
   max-width: 100%;
   margin: 0 auto;
   padding-bottom: 60px;
@@ -11,11 +11,12 @@
 
 /* Question Box */
 .fill-blank-card {
+  width: 100%;
   background: var(--white);
   border-radius: var(--radius-card);
   padding: 32px 36px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-  border: 1px solid #eef2f7;
+  border: 1px solid var(--theme-subtle-border);
   margin-bottom: 24px;
   transition: all 0.2s ease;
 }
@@ -39,13 +40,13 @@
   border-radius: var(--radius-pill);
   font-size: 13.5px;
   font-weight: 700;
-  border: 1px solid #d0e4ff;
+  border: 1.5px solid var(--primary-blue);
 }
 
 /* Sentence with Blank Slot */
 .fill-blank-sentence-box {
-  background: #f8fbfe;
-  border: 2px solid #dbe6f4;
+  background: var(--bg-light-blue);
+  border: 2px solid var(--theme-card-border);
   border-radius: 20px;
   padding: 24px 28px;
   margin-bottom: 20px;
@@ -69,9 +70,9 @@
   padding: 0 16px;
   margin: 0 4px;
   background: #ffffff;
-  border: 2.5px dashed #4786E3;
+  border: 2.5px dashed var(--primary-blue);
   border-radius: 12px;
-  color: #0950AE;
+  color: var(--primary-shadow-blue);
   font-weight: 700;
   font-size: 20px;
   vertical-align: middle;
@@ -110,7 +111,7 @@
   line-height: 1.5;
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px dashed #dbe6f4;
+  border-top: 1px dashed var(--theme-subtle-border);
   animation: fadeIn 0.3s ease;
 }
 
@@ -126,7 +127,7 @@
 /* Audio button inside sentence box */
 .fill-blank-audio-btn {
   background: var(--white);
-  border: 2px solid #dbe6f4;
+  border: 2px solid var(--theme-subtle-border);
   border-radius: 50%;
   width: 40px;
   height: 40px;
@@ -167,8 +168,8 @@
   gap: 12px;
   padding: 16px 20px;
   background: var(--white);
-  border: 2px solid #d5e4f7;
-  border-bottom: 4px solid #b8cadb;
+  border: 2px solid var(--theme-subtle-border);
+  border-bottom: 4px solid var(--theme-interactive-shadow);
   border-radius: 16px;
   font-family: var(--font-family-base);
   font-size: 17px;
@@ -182,7 +183,7 @@
 
 .fill-blank-option-btn:hover:not(:disabled) {
   border-color: var(--primary-blue);
-  background: #f7faff;
+  background: var(--bg-light-blue);
   color: var(--primary-blue);
 }
 
@@ -195,7 +196,7 @@
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: #eef4fc;
+  background: var(--bg-light-blue);
   color: var(--primary-blue);
   display: flex;
   align-items: center;
@@ -294,4 +295,28 @@
 .btn-fill-next:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--primary-shadow-blue);
+}
+
+#fillBlankExerciseView .exercise-top-bar,
+#testExerciseView .exercise-top-bar {
+  width: 70%;
+  margin: 0 auto 20px;
+  justify-content: center;
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .fill-blank-wrapper {
+    width: 100%;
+  }
+
+  #fillBlankExerciseView .exercise-top-bar,
+  #testExerciseView .exercise-top-bar {
+    width: 100% !important;
+  }
+
+  .fill-blank-card {
+    width: 100%;
+    padding: 24px 18px;
+  }
 }

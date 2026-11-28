@@ -1,0 +1,761 @@
+// ==========================================================================
+// MYENGLISHLIB - TEST SETUP & EXECUTION PAGE CONTROLLER
+// Direct single-page test runner for Quiz, Scramble, and Fill-Blank
+// ==========================================================================
+
+import { storage, updateHeaderStats } from '../core/storage.js';
+import { getStages, stageWordCounts } from '../core/practice/stages.js';
+import {
+  parseSetup, parseCount, selectWords, resolveCount, scopeBadgeText, statusSuffix
+} from '../core/practice/setup.js';
+import { getVocabularyWords } from '../utils/data-loader.js';
+import { escapeHtml } from '../utils/sanitize.js';
+import { eventBus, EVENTS } from '../utils/event-bus.js';
+import { QuizController } from '../engines/quiz.js';
+import { ScrambleEngine } from '../engines/scramble.js';
+import { FillBlankEngine } from '../engines/fill-blank.js';
+import { WordRainEngine } from '../engines/word-rain.js';
+import { showNotificationModal, showToast } from '../components/notification-modal.js';
+import { TOTAL_STAGES, CHECKPOINT_QUESTION_COUNT, DEFAULT_QUESTION_COUNT } from '../core/progress/policy.js';
+
+class TestPageApp {
+  constructor() {
+    this.allWords = [];
+    this.currentType = 'quiz';      // 'quiz' | 'scramble' | 'fill-blank' | 'word-rain'
+    this.currentStatus = 'all';    // Trạng thái học: 'all', 'due', 'learned', 'unlearned', 'mistakes'
+    this.currentStage = 'all';     // Lộ trình bài học
+    this.currentCount = DEFAULT_QUESTION_COUNT; // Số lượng câu hỏi
+    this.currentSubmode = 'mixed';  // Dạng luyện phụ
+    this.isCheckpoint = false;     // Chế độ Checkpoint chặng (ngưỡng 80%)
+    this.currentEngine = null;
+
+    this.submodesConfig = {
+      quiz: {
+        desc: 'Tập trung nhận diện nghĩa hoặc từ vựng',
+        btnText: 'Bắt Đầu Làm Bài Trắc Nghiệm',
+        unit: 'câu trắc nghiệm',
+        modes: [
+          { mode: 'mixed', label: 'Hỗn hợp cả hai' },
+          { mode: 'en_to_vi', label: 'Từ Anh ➔ Nghĩa Việt' },
+          { mode: 'vi_to_en', label: 'Nghĩa Việt ➔ Từ Anh' }
+        ]
+      },
+      scramble: {
+        desc: 'Tập trung dịch xuôi, dịch ngược hoặc ngẫu nhiên',
+        btnText: 'Bắt Đầu Ghép Câu',
+        unit: 'câu ghép',
+        modes: [
+          { mode: 'mixed', label: 'Xáo trộn ngẫu nhiên' },
+          { mode: 'vi_to_en', label: 'Dịch Việt ➔ Anh' },
+          { mode: 'en_to_vi', label: 'Dịch Anh ➔ Việt' }
+        ]
+      },
+      'fill-blank': {
+        desc: 'Kiểu thử thách điền từ vào câu',
+        btnText: 'Bắt Đầu Luyện Điền Từ',
+        unit: 'câu hỏi điền từ',
+        modes: [
+          { mode: '4choices', label: 'Trắc nghiệm 4 lựa chọn (A, B, C, D)' }
+        ]
+      },
+      'word-rain': {
+        desc: 'Gõ từ tiếng Anh trước khi nghĩa tiếng Việt rơi chạm đáy',
+        btnText: 'Bắt Đầu Chơi Mưa Từ',
+        unit: 'từ',
+        modes: [
+          { mode: 'vi_to_en', label: 'Nghĩa Việt ➔ Gõ từ Anh' }
+        ]
+      }
+    };
+
+    this.init();
+  }
+
+  async init() {
+    this.updateHeaderStats();
+    this.checkUrlParams();
+    this.populateSetupControls();
+    this.renderSubmodes();
+    this.bindEvents();
+    this.updateLivePreview();
+    await this.loadData();
+    this.renderStageOptions();
+    this.updateLivePreview();
+
+    // Check if an active unfinished test session exists
+    if (this.hasActiveUnfinishedTest()) {
+      const params = new URLSearchParams(window.location.search);
+      const stageParam = params.get('stage');
+      const typeParam = params.get('type');
+      const statusParam = params.get('status') || params.get('filter');
+      const autostart = params.get('autostart') === '1' || params.get('autostart') === 'true';
+
+      const saved = this.getActiveTestData();
+      const hasMismatch = (stageParam && stageParam !== String(saved?.stage)) ||
+                          (typeParam && typeParam !== String(saved?.type)) ||
+                          (statusParam && statusParam !== String(saved?.status));
+
+      if (hasMismatch || (autostart && hasMismatch)) {
+        // Explicit request for a different test: ask confirmation before canceling active test
+        this.showConfirmModal({
+          title: 'Bắt Đầu Bài Mới?',
+          desc: 'Bạn đang có một bài kiểm tra chưa hoàn thành. Bạn có muốn hủy bài cũ để bắt đầu bài kiểm tra mới không?',
+          confirmText: 'Hủy & Bắt Đầu',
+          cancelText: 'Tiếp Tục Bài Cũ',
+          onConfirm: () => {
+            this.clearActiveTest();
+            if (autostart) {
+              this.startTest();
+            } else {
+              this.showSetupView();
+            }
+          },
+          onCancel: () => {
+            this.tryRestoreActiveTest();
+          }
+        });
+        return;
+      }
+
+      // Normal reload (F5) or matching URL: restore directly without annoying popup
+      if (this.tryRestoreActiveTest()) {
+        return;
+      }
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('autostart') === '1' || params.get('autostart') === 'true') {
+      this.startTest();
+    }
+  }
+
+  updateHeaderStats() {
+    updateHeaderStats();
+  }
+
+  checkUrlParams() {
+    // Checkpoint chỉ hợp lệ khi có chặng cụ thể (parseSetup bỏ qua checkpoint + stage 'all')
+    const setup = parseSetup(window.location.search, {
+      type: this.currentType,
+      status: this.currentStatus,
+      stage: this.currentStage,
+      count: this.currentCount,
+      mode: this.currentSubmode
+    });
+    this.currentType = setup.type;
+    this.currentStatus = setup.status;
+    this.currentStage = setup.stage;
+    this.currentCount = setup.count;
+    this.currentSubmode = setup.mode;
+    this.isCheckpoint = setup.isCheckpoint;
+  }
+
+  /** Thiết lập hiện tại theo dạng của js/core/practice/setup.js */
+  getSetup() {
+    return {
+      type: this.currentType,
+      status: this.currentStatus,
+      stage: this.currentStage,
+      count: this.currentCount,
+      mode: this.currentSubmode,
+      isCheckpoint: this.isCheckpoint
+    };
+  }
+
+  async loadData() {
+    this.allWords = await getVocabularyWords();
+  }
+
+  renderStageOptions() {
+    const stageSelect = document.getElementById('setupTestStage');
+    if (!stageSelect) return;
+
+    const prevValue = stageSelect.value || this.currentStage;
+
+    // Dữ liệu chưa tải xong → chỉ hiện tên chặng, không hiện số từ
+    const loaded = this.allWords.length > 0;
+    const baseWords = selectWords(this.allWords, {
+      type: this.currentType,
+      status: this.currentStatus,
+      stage: 'all'
+    }, {
+      filterByStatus: (list, status) => storage.filterWordsByStatus(list, status)
+    });
+    const counts = stageWordCounts(baseWords);
+
+    const unit = this.currentType === 'scramble' ? 'câu ví dụ' : 'từ vựng';
+    const totalStatusText = {
+      due: ' cần ôn SRS', learned: ' đã học', unlearned: ' chưa học', mistakes: ' trong sổ sai'
+    }[this.currentStatus] || '';
+    const stageStatusText = {
+      due: ' cần ôn', learned: ' đã học', unlearned: ' chưa học', mistakes: ' trong sổ sai'
+    }[this.currentStatus] || '';
+
+    const totalLabel = loaded
+      ? `Tất cả ${TOTAL_STAGES} chặng (${baseWords.length} ${unit}${totalStatusText})`
+      : `Tất cả ${TOTAL_STAGES} chặng`;
+
+    const optionsHtml = [`<option value="all">${totalLabel}</option>`];
+
+    getStages().forEach(stg => {
+      const count = counts.get(stg.stage) || 0;
+      const suffix = (this.currentType === 'scramble' ? `${count} câu` : `${count} từ`) + stageStatusText;
+      const countPart = loaded ? ` (${suffix})` : '';
+      optionsHtml.push(`<option value="${stg.stage}">Chặng ${stg.stage}: ${escapeHtml(stg.badge)}${countPart}</option>`);
+    });
+
+    stageSelect.innerHTML = optionsHtml.join('');
+    stageSelect.value = prevValue;
+    if (!stageSelect.value) {
+      stageSelect.value = 'all';
+      this.currentStage = 'all';
+    }
+  }
+
+  populateSetupControls() {
+    // 1. Trạng thái học (Tất cả, Đã học, Chưa học)
+    document.querySelectorAll('#setupTestStatusGroup .chip-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.status === this.currentStatus);
+    });
+
+    // 2. Lộ trình bài học (Stages)
+    this.renderStageOptions();
+  }
+
+  renderSubmodes() {
+    const cfg = this.submodesConfig[this.currentType] || this.submodesConfig.quiz;
+    const descEl = document.getElementById('setupTestSubmodeDesc');
+    const groupEl = document.getElementById('setupTestSubmodeGroup');
+
+    if (descEl) descEl.textContent = cfg.desc;
+    if (!groupEl) return;
+
+    const validModes = cfg.modes.map(m => m.mode);
+    if (!validModes.includes(this.currentSubmode)) {
+      this.currentSubmode = validModes[0];
+    }
+
+    groupEl.innerHTML = cfg.modes.map(m => `
+      <button type="button" class="chip-btn ${m.mode === this.currentSubmode ? 'active' : ''}" data-mode="${m.mode}">
+        ${escapeHtml(m.label)}
+      </button>
+    `).join('');
+
+    groupEl.querySelectorAll('.chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        groupEl.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.currentSubmode = btn.dataset.mode;
+        this.updateLivePreview();
+      });
+    });
+  }
+
+  bindEvents() {
+    // 1. Dạng luyện chính (quiz | scramble | fill-blank)
+    const typeBtns = document.querySelectorAll('#setupTestTypeGroup .chip-btn');
+    typeBtns.forEach(btn => {
+      if (btn.dataset.type === this.currentType) btn.classList.add('active');
+      else btn.classList.remove('active');
+
+      btn.addEventListener('click', () => {
+        typeBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.currentType = btn.dataset.type;
+        this.isCheckpoint = false; // đổi thiết lập thủ công -> không còn là checkpoint
+        this.renderSubmodes();
+        this.renderStageOptions();
+        this.updateLivePreview();
+      });
+    });
+
+    // 2. Trạng thái học change
+    const statusBtns = document.querySelectorAll('#setupTestStatusGroup .chip-btn');
+    statusBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        statusBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.currentStatus = btn.dataset.status;
+        this.isCheckpoint = false;
+        this.renderStageOptions();
+        this.updateLivePreview();
+      });
+    });
+
+    // 3. Lộ trình bài học change
+    const stageSelect = document.getElementById('setupTestStage');
+    stageSelect?.addEventListener('change', (e) => {
+      this.currentStage = e.target.value;
+      this.isCheckpoint = false;
+      this.updateLivePreview();
+    });
+
+    // 4. Số lượng câu hỏi
+    const countBtns = document.querySelectorAll('#setupTestCountGroup .chip-btn');
+    countBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.count === String(this.currentCount));
+      btn.addEventListener('click', () => {
+        countBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.currentCount = parseCount(btn.dataset.count);
+        this.isCheckpoint = false;
+        this.updateLivePreview();
+      });
+    });
+
+    // 4. Bắt đầu làm bài trực tiếp trên trang test.html
+    document.getElementById('btnStartTest')?.addEventListener('click', () => {
+      if (this.hasActiveUnfinishedTest()) {
+        this.showConfirmModal({
+          title: 'Hủy Bài Đang Làm?',
+          desc: 'Bạn đang có một bài kiểm tra chưa hoàn thành. Bạn có chắc chắn muốn hủy bài cũ để bắt đầu bài mới này không?',
+          confirmText: 'Hủy & Bắt Đầu',
+          cancelText: 'Tiếp Tục Bài Cũ',
+          onConfirm: () => {
+            this.clearActiveTest();
+            this.startTest();
+          },
+          onCancel: () => {
+            this.tryRestoreActiveTest();
+          }
+        });
+      } else {
+        this.startTest();
+      }
+    });
+
+    // 5. Đổi thiết lập bài
+    document.getElementById('btnReconfigTest')?.addEventListener('click', () => {
+      if (this.hasActiveUnfinishedTest()) {
+        this.showConfirmModal({
+          title: 'Đổi Thiết Lập Bài?',
+          desc: 'Bạn đang làm dở bài kiểm tra này. Bạn có chắc chắn muốn hủy bài cũ để thiết lập bài mới không?',
+          confirmText: 'Hủy & Tạo Bài Mới',
+          cancelText: 'Tiếp Tục Làm Bài',
+          onConfirm: () => {
+            this.showSetupView();
+          }
+        });
+      } else {
+        this.showSetupView();
+      }
+    });
+  }
+
+  hasActiveUnfinishedTest() {
+    try {
+      const raw = localStorage.getItem('myenglishlib_active_test');
+      if (!raw) return false;
+      const saved = JSON.parse(raw);
+      if (!saved || !saved.type || !saved.engineState) return false;
+      if (saved.timestamp && Date.now() - saved.timestamp > 24 * 60 * 60 * 1000) {
+        this.clearActiveTest();
+        return false;
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  getActiveTestData() {
+    try {
+      const raw = localStorage.getItem('myenglishlib_active_test');
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  showConfirmModal({ title, desc, confirmText, cancelText, onConfirm, onCancel }) {
+    const modal = document.getElementById('testConfirmModal');
+    const titleEl = document.getElementById('testConfirmTitle');
+    const descEl = document.getElementById('testConfirmDesc');
+    const confirmBtn = document.getElementById('btnConfirmNewTest');
+    const cancelBtn = document.getElementById('btnConfirmKeepTest');
+
+    if (!modal) {
+      if (confirm(desc || 'Bạn có chắc chắn muốn hủy bài cũ để tạo bài mới không?')) {
+        onConfirm?.();
+      } else {
+        onCancel?.();
+      }
+      return;
+    }
+
+    if (titleEl) titleEl.textContent = title || 'Hủy Bài Kiểm Tra Đang Làm?';
+    if (descEl) descEl.textContent = desc || 'Bạn đang có bài kiểm tra chưa hoàn thành. Nếu tạo bài mới, toàn bộ tiến độ bài hiện tại sẽ bị xóa.';
+    if (confirmBtn && confirmText) confirmBtn.textContent = confirmText;
+    if (cancelBtn && cancelText) cancelBtn.textContent = cancelText;
+
+    const cleanup = () => {
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden', 'true');
+      confirmBtn?.removeEventListener('click', handleConfirm);
+      cancelBtn?.removeEventListener('click', handleCancel);
+      modal.removeEventListener('click', handleBackdropClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+
+    const handleConfirm = () => {
+      cleanup();
+      onConfirm?.();
+    };
+
+    const handleCancel = () => {
+      cleanup();
+      onCancel?.();
+    };
+
+    const handleBackdropClick = (e) => {
+      if (e.target === modal) {
+        handleCancel();
+      }
+    };
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        handleCancel();
+      }
+    };
+
+    confirmBtn?.addEventListener('click', handleConfirm);
+    cancelBtn?.addEventListener('click', handleCancel);
+    modal.addEventListener('click', handleBackdropClick);
+    document.addEventListener('keydown', handleKeyDown);
+
+    modal.style.display = 'flex';
+    modal.setAttribute('aria-hidden', 'false');
+  }
+
+  getMatchingWords() {
+    // Dạng bài (scramble cần câu ví dụ) → trạng thái học → chặng
+    return selectWords(this.allWords, {
+      type: this.currentType,
+      status: this.currentStatus,
+      stage: this.currentStage
+    }, {
+      filterByStatus: (list, status) => storage.filterWordsByStatus(list, status)
+    });
+  }
+
+  updateLivePreview() {
+    const cfg = this.submodesConfig[this.currentType] || this.submodesConfig.quiz;
+
+    // Mưa Từ chơi đến khi hết tim nên không cần chọn số câu
+    const countField = document.getElementById('setupTestCountField');
+    if (countField) countField.hidden = this.currentType === 'word-rain';
+
+    const btnText = document.getElementById('btnStartTestText');
+    if (btnText) {
+      btnText.textContent = cfg.btnText;
+    }
+  }
+
+  /** Tạo engine cho dạng bài, hiện đúng khung chứa. Ba engine có cùng interface. */
+  mountEngine(type) {
+    const boxIds = { quiz: 'quizContainer', scramble: 'scrambleContainer', 'fill-blank': 'fillBlankContainer' };
+    const engines = { quiz: QuizController, scramble: ScrambleEngine, 'fill-blank': FillBlankEngine };
+    const kind = engines[type] ? type : 'quiz';
+
+    for (const [t, id] of Object.entries(boxIds)) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      el.style.display = t === kind ? 'block' : 'none';
+      el.innerHTML = '';
+    }
+
+    const topBar = document.querySelector('#testExerciseView .exercise-top-bar');
+    if (topBar) topBar.style.display = '';
+
+    const Engine = engines[kind];
+    this.currentEngine = new Engine(document.getElementById(boxIds[kind]), {
+      onComplete: () => {
+        this.clearActiveTest();
+        this.updateHeaderStats();
+        if (topBar) topBar.style.display = 'none';
+      },
+      onReconfigure: () => this.showSetupView(),
+      onStateChange: (state) => {
+        // Làm lại / ôn lại từ sai từ màn hình kết quả -> hiện lại thanh trên
+        const finished = !!state?.session?.result;
+        if (topBar) topBar.style.display = finished ? 'none' : '';
+        this.saveActiveTest();
+      }
+    });
+    return this.currentEngine;
+  }
+
+  saveActiveTest() {
+    if (!this.currentEngine || typeof this.currentEngine.getState !== 'function') return;
+    const engineState = this.currentEngine.getState();
+    if (engineState?.session?.result) {
+      this.clearActiveTest();
+      return;
+    }
+    const scopeBadge = document.getElementById('exerciseTestScopeBadge');
+    const data = {
+      version: 1,
+      timestamp: Date.now(),
+      type: this.currentType,
+      status: this.currentStatus,
+      stage: this.currentStage,
+      count: this.currentCount,
+      submode: this.currentSubmode,
+      scopeBadgeText: scopeBadge ? scopeBadge.textContent : '',
+      engineState
+    };
+    try {
+      localStorage.setItem('myenglishlib_active_test', JSON.stringify(data));
+      document.documentElement.classList.add('has-active-test');
+    } catch (e) {
+      console.warn('Unable to save active test state to localStorage:', e);
+    }
+  }
+
+  clearActiveTest() {
+    try {
+      localStorage.removeItem('myenglishlib_active_test');
+      document.documentElement.classList.remove('has-active-test');
+    } catch (e) {}
+  }
+
+  tryRestoreActiveTest() {
+    try {
+      const raw = localStorage.getItem('myenglishlib_active_test');
+      if (!raw) return false;
+      const saved = JSON.parse(raw);
+      if (!saved || !saved.type || !saved.engineState || saved.type === 'word-rain') {
+        this.clearActiveTest();
+        return false;
+      }
+
+      // Check expiry (24 hours)
+      if (saved.timestamp && Date.now() - saved.timestamp > 24 * 60 * 60 * 1000) {
+        this.clearActiveTest();
+        return false;
+      }
+
+      // Clean up URL parameters if restoring existing test
+      if (window.location.search) {
+        try {
+          window.history.replaceState({}, '', window.location.pathname);
+        } catch (e) {}
+      }
+
+      this.currentType = saved.type;
+      this.currentStatus = saved.status || 'all';
+      this.currentStage = saved.stage;
+      this.currentCount = saved.count;
+      this.currentSubmode = saved.submode;
+
+      // Synchronize setup UI inputs
+      const stageSelect = document.getElementById('setupTestStage');
+      if (stageSelect) stageSelect.value = this.currentStage;
+      document.querySelectorAll('#setupTestTypeGroup .chip-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.type === this.currentType);
+      });
+      document.querySelectorAll('#setupTestStatusGroup .chip-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.status === this.currentStatus);
+      });
+      document.querySelectorAll('#setupTestCountGroup .chip-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.count === String(this.currentCount));
+      });
+      this.renderStageOptions();
+      this.renderSubmodes();
+
+      const setupView = document.getElementById('testSetupView');
+      const exerciseView = document.getElementById('testExerciseView');
+      const scopeBadge = document.getElementById('exerciseTestScopeBadge');
+
+      if (setupView) setupView.style.display = 'none';
+      if (exerciseView) {
+        exerciseView.style.display = 'block';
+        exerciseView.dataset.testType = this.currentType;
+      }
+      if (scopeBadge && saved.scopeBadgeText) {
+        scopeBadge.textContent = saved.scopeBadgeText;
+      }
+
+      const engine = this.mountEngine(this.currentType);
+      const wordsById = new Map(this.allWords.map(w => [w.id, w]));
+      if (!engine.restore(saved.engineState, { wordsById })) {
+        throw new Error('Saved test state is missing or from an older version');
+      }
+      if (saved.engineState?.session?.result) {
+        const topBar = document.querySelector('#testExerciseView .exercise-top-bar');
+        if (topBar) topBar.style.display = 'none';
+      }
+
+      return true;
+    } catch (err) {
+      console.error('Error restoring active test:', err);
+      this.clearActiveTest();
+      this.showSetupView();
+      showToast({
+        message: 'Dữ liệu bài thi dở dang trước đó đã hết hạn hoặc bị lỗi, đã làm mới giao diện thi.',
+        type: 'warning',
+        duration: 4000
+      });
+      return false;
+    }
+  }
+
+  startTest() {
+    if (!this.allWords || this.allWords.length === 0) {
+      showNotificationModal({
+        title: 'Không thể tải dữ liệu',
+        message: 'Không thể kết nối đến máy chủ để tải dữ liệu từ vựng. Vui lòng kiểm tra kết nối mạng và thử lại.',
+        type: 'error',
+        confirmText: 'Tải lại trang',
+        onConfirm: () => window.location.reload()
+      });
+      return;
+    }
+
+    const matchingWords = this.getMatchingWords();
+    if (!matchingWords || matchingWords.length === 0) {
+      if (this.currentStatus === 'due') {
+        showNotificationModal({
+          title: 'Không có từ nào cần ôn hôm nay!',
+          message: 'Tuyệt vời! Bạn đã hoàn thành toàn bộ nhiệm vụ ôn tập lặp lại ngắt quãng (SRS) cho ngày hôm nay. Hãy học thêm từ mới hoặc ôn tập tự do nhé!',
+          type: 'success',
+          confirmText: 'Tuyệt vời'
+        });
+      } else if (this.currentStatus === 'learned') {
+        showNotificationModal({
+          title: 'Chưa có từ vựng đã học',
+          message: 'Bạn chưa có từ vựng nào được đánh dấu "Đã học" trong phạm vi này. Hãy chọn "Tất cả" hoặc đánh dấu từ trong Từ Điển để ôn tập nhé!',
+          type: 'warning',
+          confirmText: 'Đã hiểu'
+        });
+      } else if (this.currentStatus === 'unlearned') {
+        showNotificationModal({
+          title: 'Đã hoàn thành chặng này!',
+          message: 'Tuyệt vời! Bạn đã hoàn thành toàn bộ từ vựng trong phạm vi này rồi. Hãy chọn "Đã học" hoặc "Tất cả" để ôn tập lại nhé!',
+          type: 'success',
+          confirmText: 'Tuyệt vời'
+        });
+      } else if (this.currentStatus === 'mistakes') {
+        showNotificationModal({
+          title: 'Danh sách từ sai đang trống!',
+          message: 'Tuyệt vời! Bạn hiện không có từ vựng nào cần sửa trong danh sách từ sai (hoặc các chặng đã chọn). Hãy chọn phạm vi khác để luyện tập nhé!',
+          type: 'success',
+          confirmText: 'Đã hiểu'
+        });
+      } else {
+        showNotificationModal({
+          title: 'Không tìm thấy từ vựng',
+          message: 'Không tìm thấy từ vựng nào trong chặng này. Vui lòng chọn lại chặng học!',
+          type: 'warning',
+          confirmText: 'Đã hiểu'
+        });
+      }
+      return;
+    }
+
+    const setupView = document.getElementById('testSetupView');
+    const exerciseView = document.getElementById('testExerciseView');
+    const scopeBadge = document.getElementById('exerciseTestScopeBadge');
+    const wordRainBox = document.getElementById('wordRainContainer');
+
+    this.destroyEngine();
+    if (setupView) setupView.style.display = 'none';
+    if (exerciseView) {
+      exerciseView.style.display = 'block';
+      exerciseView.dataset.testType = this.currentType;
+    }
+
+    // mountEngine() lo 3 khung bài luyện; Mưa Từ có khung riêng
+    for (const id of ['quizContainer', 'scrambleContainer', 'fillBlankContainer']) {
+      const el = document.getElementById(id);
+      if (el) { el.style.display = 'none'; el.innerHTML = ''; }
+    }
+    if (wordRainBox) { wordRainBox.style.display = 'none'; wordRainBox.innerHTML = ''; }
+
+    // Nhãn phạm vi cho badge Mưa Từ (3 dạng còn lại dùng scopeBadgeText)
+    const stageLabel = (this.currentStage === 'all' ? `Toàn bộ ${TOTAL_STAGES} chặng` : `Chặng ${this.currentStage}`)
+      + statusSuffix(this.currentStatus);
+
+    const countNum = resolveCount(
+      this.isCheckpoint ? CHECKPOINT_QUESTION_COUNT : this.currentCount,
+      matchingWords.length
+    );
+
+    if (this.currentType === 'word-rain') {
+      if (wordRainBox) wordRainBox.style.display = 'block';
+      if (scopeBadge) scopeBadge.textContent = `${stageLabel} • Mưa Từ • ${matchingWords.length} từ`;
+
+      this.currentEngine = new WordRainEngine(wordRainBox, {
+        allWords: this.allWords,
+        onComplete: () => {
+          this.updateHeaderStats();
+        }
+      });
+      this.currentEngine.onReconfigure = () => {
+        this.showSetupView();
+      };
+      this.currentEngine.start(matchingWords);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return; // Game thời gian thực: không lưu để khôi phục
+    }
+
+    if (scopeBadge) {
+      scopeBadge.textContent = scopeBadgeText(this.getSetup(), countNum);
+    }
+
+    const meta = this.isCheckpoint
+      ? { isCheckpoint: true, stageId: parseInt(this.currentStage, 10) }
+      : {};
+    this.mountEngine(this.currentType).start({
+      words: matchingWords,
+      count: countNum,
+      mode: this.currentSubmode,
+      fallbackWords: this.allWords,
+      meta
+    });
+
+    this.saveActiveTest();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  destroyEngine() {
+    if (this.currentEngine && typeof this.currentEngine.destroy === 'function') {
+      this.currentEngine.destroy();
+    }
+    this.currentEngine = null;
+  }
+
+  showSetupView() {
+    this.clearActiveTest();
+    this.destroyEngine();
+    const setupView = document.getElementById('testSetupView');
+    const exerciseView = document.getElementById('testExerciseView');
+    const topBar = document.querySelector('#testExerciseView .exercise-top-bar');
+    if (topBar) topBar.style.display = '';
+    if (exerciseView) exerciseView.style.display = 'none';
+    if (setupView) setupView.style.display = 'block';
+
+    const quizBox = document.getElementById('quizContainer');
+    const scrambleBox = document.getElementById('scrambleContainer');
+    const fillBlankBox = document.getElementById('fillBlankContainer');
+    if (quizBox) quizBox.innerHTML = '';
+    if (scrambleBox) scrambleBox.innerHTML = '';
+    if (fillBlankBox) fillBlankBox.innerHTML = '';
+    const wordRainBox = document.getElementById('wordRainContainer');
+    if (wordRainBox) { wordRainBox.style.display = 'none'; wordRainBox.innerHTML = ''; }
+
+    this.updateLivePreview();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const app = new TestPageApp();
+
+  eventBus.on(EVENTS.AUTH_STATE_CHANGED, () => {
+    app.updateHeaderStats();
+    app.renderStageOptions();
+    app.updateLivePreview();
+  });
+});
