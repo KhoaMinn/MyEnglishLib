@@ -1337,33 +1337,6 @@ html.has-cached-user #auth-user-widget {
   text-overflow: ellipsis;
 }
 
-.stat-chip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(255, 255, 255, 0.2);
-  padding: 8px 14px;
-  border-radius: var(--radius-pill);
-  font-weight: 700;
-  font-size: 14px;
-}
-
-.stat-chip.streak {
-  background: #ffecd2;
-  color: #d35400;
-}
-
-.stat-chip.xp {
-  background: #fff8e1;
-  color: #b78103;
-}
-
-.stat-chip.learned {
-  background: #eafaf1;
-  color: #1b7a42;
-  border: 1px solid #b9edd1;
-}
-
 /* ==========================================================================
    3D TACTILE BUTTONS (style.md: Section 4.1)
    ========================================================================== */

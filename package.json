@@ -1,6 +1,7 @@
 {
   "type": "module",
   "scripts": {
+    "start": "node scripts/serve.mjs . 5173",
     "test": "node --test \"tests/*.test.js\"",
     "check:data": "node scripts/validate-vocab.mjs",
     "shell": "node scripts/sync-shell.mjs",

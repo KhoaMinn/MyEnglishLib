@@ -6,10 +6,10 @@
 
 import { escapeHtml } from '../utils/sanitize.js';
 import { shuffle } from '../utils/shuffle.js';
-import { EXCELLENT_PERCENT } from '../core/progress/policy.js';
 import { createPracticeSession, restorePracticeSession } from '../core/session/practice-session.js';
 import { buildFillBlankQuestions, isBlankable } from '../core/session/fill-blank-questions.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
+import { renderResultScreen } from '../components/result-screen.js';
 
 const KIND = 'fill-blank';
 const ENGINE_STATE_VERSION = 2;
@@ -415,95 +415,37 @@ export class FillBlankEngine {
   }
 
   renderCompletionScreen(result) {
-    const { score, total, percent } = result;
-    const wrong = Array.isArray(result.wrong) ? result.wrong : [];
     const config = this.session ? this.session.config : {};
-    const restartTotal = resolveCount(config.count ?? 10, this.validPool().length);
+    const meta = this.session ? this.session.meta : {};
+    const restartCount = resolveCount(config.count ?? 10, this.validPool().length);
+    const wrong = Array.isArray(result.wrong) ? result.wrong : [];
 
-    const mistakesHtml = wrong.length > 0 ? `
-      <div class="mistakes-review-card">
-        <div class="mistakes-review-header">
-          <h4 class="mistakes-review-title">
-            Từ Cần Lưu Ý (${wrong.length} từ)
-          </h4>
-          <span class="mistakes-review-badge">Đã lưu vào Sổ từ sai</span>
-        </div>
-        <div class="mistakes-review-list">
-          ${wrong.map(({ question }) => `
-            <div class="mistake-review-item">
-              <div>
-                <strong class="mistake-word-title">${escapeHtml(question.item.word)}</strong>
-                <span class="mistake-word-pos">(${escapeHtml(question.item.part_of_speech?.vi || '')})</span>
-                <div class="mistake-word-meaning">${escapeHtml(question.item.meaning_vi)}</div>
-              </div>
-              <div class="mistake-correct-answer">
-                <span>Đáp án:</span> <strong>${escapeHtml(question.answer)}</strong>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    ` : '';
+    const input = {
+      kind: KIND,
+      score: result.score,
+      total: result.total,
+      isCheckpoint: !!result.isCheckpoint,
+      isRetry: !!result.isRetry,
+      stageId: meta?.stageId ?? null,
+      checkpoint: result.checkpoint || null,
+      wrongItems: wrong.map(({ question, payload }) => ({
+        wordId: question.targetId,
+        word: question.item?.word || question.answer || '',
+        pos: question.item?.part_of_speech?.vi ?? '',
+        meaning: question.item?.meaning_vi || '',
+        picked: payload?.selectedText || '',
+        speakText: question.item?.word || ''
+      })),
+      restartCount
+    };
 
-    this.container.innerHTML = `
-      <div class="fill-blank-wrapper" style="text-align: center; padding-top: 40px;">
-        <div class="fill-blank-card" style="padding: 40px 28px;">
-          <div style="margin-bottom: 20px; color: var(--primary-blue); display: flex; justify-content: center;">
-            <svg width="68" height="68" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.82 2.67 3.32 3.19L10 19H8v2h8v-2h-2.71l-.71-2.87c1.5-.52 2.69-1.69 3.32-3.19C18.08 12.63 20 10.55 20 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
-            </svg>
-          </div>
+    const handlers = {
+      retryWrong: () => this.retryWrong(),
+      reconfigure: () => { if (typeof this.onReconfigure === 'function') this.onReconfigure(); }
+    };
+    // A restore without the original pools leaves nothing to restart from.
+    if (restartCount > 0) handlers.restart = () => this.restart();
 
-          <h2 style="font-size: 26px; color: var(--primary-blue); margin-bottom: 10px;">
-            ${percent >= EXCELLENT_PERCENT ? 'Hoàn Thành Xuất Sắc!' : 'Luyện Tập Hoàn Thành!'}
-          </h2>
-
-          <p style="font-size: 15.5px; color: var(--text-muted); margin-bottom: 20px;">
-            Bạn đã điền đúng <strong>${score}/${total}</strong> câu hỏi (${percent}%)
-          </p>
-
-          <div style="display: flex; justify-content: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap;">
-            <div class="stat-chip streak" style="font-size: 15px; padding: 10px 24px;">
-              Kết quả: ${score}/${total} câu (${percent}%)
-            </div>
-          </div>
-
-          ${mistakesHtml}
-
-          <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 24px;">
-            ${wrong.length > 0 ? `
-              <button class="btn-3d-primary" id="btnRetryWrongFillBlank">
-                Ôn lại ${wrong.length} từ vừa sai
-              </button>
-            ` : ''}
-            ${restartTotal > 0 ? `
-              <button class="${wrong.length > 0 ? 'btn-3d-secondary' : 'btn-3d-primary'}" id="btnRestartFillBlank">
-                Luyện tiếp ${restartTotal} câu mới
-              </button>
-            ` : ''}
-            <button class="btn-3d-secondary" id="btnReconfigCompletion">
-              Thiết lập bài mới
-            </button>
-            <a href="index.html" class="btn-3d-secondary">
-              Về lộ trình học
-            </a>
-          </div>
-        </div>
-      </div>
-    `;
-
-    this.container.querySelector('#btnRetryWrongFillBlank')?.addEventListener('click', () => {
-      this.retryWrong();
-    });
-
-    this.container.querySelector('#btnRestartFillBlank')?.addEventListener('click', () => {
-      this.restart();
-    });
-
-    this.container.querySelector('#btnReconfigCompletion')?.addEventListener('click', () => {
-      if (typeof this.onReconfigure === 'function') {
-        this.onReconfigure();
-      }
-    });
+    renderResultScreen(this.container, input, handlers);
   }
 }

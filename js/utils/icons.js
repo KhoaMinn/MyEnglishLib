@@ -98,5 +98,34 @@ export const ICONS = {
       <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
       <path d="M18 2H6v7a6 6 0 0 0 12 0V2z"></path>
     </svg>
+  `.trim(),
+
+  lock: (size = 18, strokeWidth = 2.5) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+    </svg>
+  `.trim(),
+
+  pencil: (size = 18, strokeWidth = 2.5) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20h9"></path>
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path>
+    </svg>
+  `.trim(),
+
+  checkCircle: (size = 18, strokeWidth = 2.5) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <polyline points="16 9 10.5 15 8 12.5"></polyline>
+    </svg>
+  `.trim(),
+
+  // Loa nhỏ một sóng — nút phát âm trong danh sách (màn kết quả)
+  speakerSmall: (size = 16, strokeWidth = 2.2) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+    </svg>
   `.trim()
 };

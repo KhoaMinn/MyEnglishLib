@@ -208,7 +208,9 @@ Chạy `npm run shell` sau khi thêm marker; `npm run shell:check` (và `npm tes
 
 Màn **Setup** (`.practice-setup-card > .setup-grid > .setup-field` chứa `.setup-field-label`, `.setup-field-desc`, `.chip-selector > .chip-btn`, `custom-select`, slider số câu; `.setup-footer` chứa nút bắt đầu) → màn **Làm bài** (`.exercise-top-bar` + `.quiz-container`, cùng `width: 70%`) → **Kết quả/hoàn thành** (card căn giữa, có confetti). Trang luyện tập mới đi theo đúng luồng và class này.
 
-**Mini-game Mưa Từ** (`test.html`, dạng `word-rain`) là ngoại lệ có chủ đích của luồng trên: chơi đến khi hết tim nên ẩn ô "Số Lượng Câu Hỏi" (`#setupTestCountField[hidden]`), không lưu/khôi phục bài dở, và màn kết quả có bảng xếp hạng riêng. Style ở [`css/word-rain.css`](../css/word-rain.css) (tiền tố `.wr-`, gồm cả override theme pastel của game); điểm lưu ở Firestore `games/{gameId}/scores/{uid}` qua [`js/core/game-scores.js`](../js/core/game-scores.js) — mini-game sau dùng lại module này với `gameId` mới và thêm `gameId` vào `firestore.rules`.
+Màn kết quả của quiz, fill-blank, scramble và luyện Sổ từ sai dùng chung [`js/components/result-screen.js`](../js/components/result-screen.js) — không tự vẽ màn kết quả riêng. Quy ước: điểm chỉ hiện một lần; danh sách từ sai phẳng (hàng nền tint xen kẽ, quá 5 hàng thì nút "Xem thêm", không thanh cuộn lồng), mỗi hàng là từ + nghĩa + lựa chọn sai của người học (`Bạn chọn` gạch ngang); đúng **1 nút chính** + tối đa **2 nút phụ** + điều hướng là **link chữ** `.rs-link`; icon/tiêu đề theo mức điểm (<50% `low`, 50–79% `mid`, ≥80% `high`; checkpoint dùng kết quả đạt/chưa đạt). Mọi chữ và nút do `resultLayout()` quyết định (có test ở `tests/result-screen.test.js`) — sửa ở đó, không sửa trong engine. Mẫu thiết kế: `mockups/result-screen.html`.
+
+**Mini-game Mưa Từ** (`test.html`, dạng `word-rain`) là ngoại lệ có chủ đích của luồng trên: chơi theo lượt 2 phút (không có tim) nên ẩn ô "Số Lượng Câu Hỏi" (`#setupTestCountField[hidden]`), không lưu/khôi phục bài dở, và màn kết quả có bảng xếp hạng riêng — chỉ lượt chơi "Tất cả 10 chặng" + trạng thái "Tất cả" mới được ghi điểm (callout `.wr-rank-unranked` báo khi không tính). Style ở [`css/word-rain.css`](../css/word-rain.css) (tiền tố `.wr-`, gồm cả override theme pastel của game); điểm lưu ở Firestore `games/{gameId}/scores/{uid}` qua [`js/core/game-scores.js`](../js/core/game-scores.js) — mini-game sau dùng lại module này với `gameId` mới và thêm `gameId` vào `firestore.rules`.
 
 ---
 
@@ -236,6 +238,7 @@ Dùng lại class có sẵn trước khi viết CSS mới.
 | Toast | `showToast({ message, type, duration })` | notification-modal.js |
 | Skeleton loading | `.skeleton-shimmer` | leaderboard.css |
 | Icon | `ICONS.<tên>(size, strokeWidth)` — thêm icon mới vào registry này | [`icons.js`](../js/utils/icons.js) |
+| Màn kết quả bài luyện tập | `renderResultScreen(container, input, handlers)` → `{ destroy() }`; logic thuần `resultLayout(input)`. Class `.rs-card`, `.rs-icon.low/.mid/.high`, `.rs-status.pass/.fail`, `.rs-list > .rs-row`, `.rs-perfect`, `.rs-actions` (1 `.btn-3d-primary`, `.rs-secondary` ≤2 `.btn-3d-secondary`, `.rs-link`) | [`result-screen.js`](../js/components/result-screen.js), components.css |
 
 - `type` của modal/toast: `warning` · `error` · `info` · `success`.
 - Hộp thoại dùng `showNotificationModal` / `showToast` (giữ đúng style và theme) thay cho `alert()` / `confirm()` của trình duyệt.

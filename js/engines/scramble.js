@@ -7,10 +7,10 @@
 import { audioPlayer } from '../shared/audio.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { shuffle } from '../utils/shuffle.js';
-import { EXCELLENT_PERCENT, CHECKPOINT_PASS_PERCENT, TOTAL_STAGES } from '../core/progress/policy.js';
 import { createPracticeSession, restorePracticeSession } from '../core/session/practice-session.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
 import { tokenizeSentence, scrambleTokens } from '../core/session/scramble-questions.js';
+import { renderResultScreen } from '../components/result-screen.js';
 
 const KIND = 'scramble';
 const ENGINE_STATE_VERSION = 2;
@@ -90,6 +90,7 @@ export class ScrambleEngine {
     this.isCorrect = false;
     this._currentDraggedUid = null;
     this._touchGhost = null;
+    this._resultScreen = null; // handle { destroy() } của màn kết quả chung
   }
 
   // ------------------------------------------------------------------------
@@ -168,6 +169,7 @@ export class ScrambleEngine {
   }
 
   _beginSession(questions, { meta, config }) {
+    this._destroyResultScreen();
     this.session = createPracticeSession({ kind: KIND, questions, meta, config, recorder: this.recorder });
     if (questions.length === 0) {
       this.renderEmptyState();
@@ -1097,85 +1099,51 @@ export class ScrambleEngine {
     this.notifyStateChange();
   }
 
+  /** Màn kết quả dùng component chung (js/components/result-screen.js). */
   renderCompletionScreen(result) {
-    const { score, total, percent, wrong = [], isRetry, isCheckpoint, checkpoint } = result;
-    const stageId = this.session?.meta?.stageId;
-    const countsAsCheckpoint = isCheckpoint && !isRetry && checkpoint;
-    const restartCount = resolveCount(this.session?.config?.count ?? total, this.poolWords.length);
+    const { score, total, wrong = [], isRetry, isCheckpoint, checkpoint } = result;
+    const rawStage = this.session?.meta?.stageId;
+    const stageId = rawStage === undefined || rawStage === null || rawStage === '' || !Number.isFinite(Number(rawStage))
+      ? null
+      : Number(rawStage);
 
-    let titleText;
-    if (countsAsCheckpoint) {
-      titleText = checkpoint.passed
-        ? `Xuất Sắc! Vượt Qua Checkpoint Chặng ${escapeHtml(stageId)}!`
-        : `Chưa Đạt Checkpoint Chặng ${escapeHtml(stageId)}`;
-    } else {
-      titleText = percent >= EXCELLENT_PERCENT ? 'Hoàn Thành Xuất Sắc!' : 'Luyện Tập Hoàn Thành!';
-    }
-
-    let checkpointNote = '';
-    if (countsAsCheckpoint) {
-      const nextStage = Number(stageId) < TOTAL_STAGES ? Number(stageId) + 1 : TOTAL_STAGES;
-      checkpointNote = checkpoint.passed
-        ? `Chặng ${nextStage} đã chính thức được mở khóa!`
-        : `Cần đạt từ ${CHECKPOINT_PASS_PERCENT}% để mở khóa chặng tiếp theo.`;
-    }
-
-    this.container.innerHTML = `
-      <div class="scramble-wrapper" style="text-align: center; padding-top: 40px;">
-        <div class="scramble-prompt-card" style="padding: 48px 32px;">
-          <div style="margin-bottom: 20px; color: var(--primary-blue); display: flex; justify-content: center;">
-            <svg width="68" height="68" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.82 2.67 3.32 3.19L10 19H8v2h8v-2h-2.71l-.71-2.87c1.5-.52 2.69-1.69 3.32-3.19C18.08 12.63 20 10.55 20 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
-            </svg>
-          </div>
-
-          <h2 style="font-size: 28px; color: var(--primary-blue); margin-bottom: 12px;">
-            ${titleText}
-          </h2>
-
-          <p style="font-size: 16px; color: var(--text-muted); margin-bottom: 28px;">
-            Bạn đã ghép đúng <strong>${score}/${total}</strong> câu (${percent}%)
-            ${checkpointNote ? `<br>${checkpointNote}` : ''}
-          </p>
-
-          <div style="display: flex; justify-content: center; gap: 16px; margin-bottom: 32px; flex-wrap: wrap;">
-            <div class="stat-chip streak" style="font-size: 16px; padding: 10px 24px;">
-              Kết quả: ${score}/${total} câu
-            </div>
-          </div>
-
-          <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
-            ${wrong.length > 0 ? `
-              <button class="btn-3d-primary" id="btnRetryWrongScramble">
-                Ôn lại ${wrong.length} câu vừa sai
-              </button>
-            ` : ''}
-            <button class="${wrong.length > 0 ? 'btn-3d-secondary' : 'btn-3d-primary'}" id="btnRestartScramble">
-              Luyện tiếp ${restartCount} câu mới
-            </button>
-            <button class="btn-3d-secondary" id="btnReconfigScrambleCompletion">
-              Thiết lập bài mới
-            </button>
-            <a href="index.html" class="btn-3d-secondary">
-              Về lộ trình học
-            </a>
-          </div>
-        </div>
-      </div>
-    `;
-
-    this.container.querySelector('#btnRetryWrongScramble')?.addEventListener('click', () => {
-      this.retryWrong();
+    // Mỗi câu sai một dòng: câu đích đúng / câu đề (ngôn ngữ còn lại) / câu người học đã xếp.
+    const wrongItems = wrong.map(({ question: q, payload }) => {
+      const isViToEn = q.type === 'vi_to_en';
+      return {
+        wordId: q.targetId,
+        word: isViToEn ? q.example_en : q.example_vi,
+        pos: '',
+        meaning: isViToEn ? q.example_vi : q.example_en,
+        picked: String(payload?.assembled ?? ''),
+        speakText: q.example_en
+      };
     });
 
-    this.container.querySelector('#btnRestartScramble')?.addEventListener('click', () => {
-      this.restart();
-    });
-
-    this.container.querySelector('#btnReconfigScrambleCompletion')?.addEventListener('click', () => {
-      if (typeof this.onReconfigure === 'function') {
-        this.onReconfigure();
+    this._destroyResultScreen();
+    this._resultScreen = renderResultScreen(this.container, {
+      kind: KIND,
+      score,
+      total,
+      isCheckpoint: !!isCheckpoint,
+      isRetry: !!isRetry,
+      stageId,
+      checkpoint: isCheckpoint && !isRetry && checkpoint ? checkpoint : null,
+      wrongItems,
+      restartCount: resolveCount(this.session?.config?.count ?? total, this.poolWords.length)
+    }, {
+      retryWrong: () => this.retryWrong(),
+      restart: () => this.restart(),
+      reconfigure: () => {
+        if (typeof this.onReconfigure === 'function') this.onReconfigure();
       }
     });
+  }
+
+  _destroyResultScreen() {
+    if (this._resultScreen && typeof this._resultScreen.destroy === 'function') {
+      this._resultScreen.destroy();
+    }
+    this._resultScreen = null;
   }
 }

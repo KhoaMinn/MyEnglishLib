@@ -1,0 +1,283 @@
+// ==========================================================================
+// MYENGLISHLIB - SHARED RESULT SCREEN
+// Màn kết quả dùng chung cho quiz, fill-blank, scramble và luyện Sổ từ sai.
+//
+//   resultLayout(input)                         → PURE, không đụng DOM: quyết định
+//                                                 mọi chữ, icon, tông màu và nút.
+//   renderResultScreen(container, input, handlers) → vẽ vào container, gắn handler,
+//                                                 trả về { destroy() }.
+//
+// Module này phải import được trong Node thuần (test): chỉ import module thuần ở
+// top level; audio được nạp lười bên trong renderResultScreen.
+// ==========================================================================
+
+import { CHECKPOINT_PASS_PERCENT, TOTAL_STAGES } from '../core/progress/policy.js';
+import { escapeHtml } from '../utils/sanitize.js';
+import { ICONS } from '../utils/icons.js';
+
+const VISIBLE_ROWS = 5;
+const MISTAKES_LINK = Object.freeze({ text: 'Sổ từ sai', href: 'mistakes.html' });
+const HOME_HREF = 'index.html';
+
+const homeLink = () => ({ id: 'home', label: 'Về lộ trình', type: 'href', href: HOME_HREF });
+const handlerAction = (id, label, handler) => ({ id, label, type: 'handler', handler });
+const hrefAction = (id, label, href) => ({ id, label, type: 'href', href });
+
+/**
+ * Quyết định toàn bộ nội dung màn kết quả.
+ * `subtitle` là câu hoàn chỉnh dạng chữ thường; nếu có `subtitleLink`, chuỗi
+ * `subtitleLink.text` (lần xuất hiện đầu tiên trong subtitle) được vẽ thành link.
+ * @returns {{ tone, icon, title, scoreText, status, subtitle, subtitleLink,
+ *   showList, listTitle, primary, secondary, link }}
+ */
+export function resultLayout(input = {}) {
+  const kind = input.kind || 'quiz';
+  const score = Number(input.score) || 0;
+  const total = Number(input.total) || 0;
+  const percent = total > 0 ? Math.round((score / total) * 100) : 0;
+  const wrongItems = Array.isArray(input.wrongItems) ? input.wrongItems : [];
+  const K = wrongItems.length;
+  const N = input.stageId == null ? null : Number(input.stageId);
+  const checkpoint = input.checkpoint || null;
+  const isCheckpoint = !!input.isCheckpoint;
+  const isRetry = !!input.isRetry;
+  const restartCount = Number(input.restartCount) || total;
+
+  const scoreText = { value: String(score), suffix: ` / ${total} đúng` };
+  const listTitle = kind === 'scramble' ? 'Câu bạn xếp sai' : 'Từ bạn trả lời sai';
+  // Scramble đếm theo câu ở nhãn nút; Sổ từ sai vẫn lưu theo từ nên câu "K từ đã vào Sổ từ sai" giữ nguyên.
+  const unit = kind === 'scramble' ? 'câu' : 'từ';
+
+  // 1. Checkpoint đạt
+  if (checkpoint && checkpoint.passed) {
+    const isLast = N != null && N >= TOTAL_STAGES;
+    let subtitle = isLast ? 'Bạn đã hoàn thành chặng cuối' : `Chặng ${N + 1} đã mở khóa`;
+    let subtitleLink = null;
+    if (K > 0) {
+      subtitle += ` · ${K} từ sai đã vào ${MISTAKES_LINK.text}`;
+      subtitleLink = { ...MISTAKES_LINK };
+    }
+    const primary = isLast
+      ? homeLink()
+      : hrefAction('next-stage', `Sang Chặng ${N + 1}`, `flashcard.html?stage=${N + 1}`);
+    const secondary = [
+      K > 0 ? handlerAction('retry-wrong', `Ôn lại ${K} ${unit} sai`, 'retryWrong') : null,
+      handlerAction('reconfigure', 'Đổi thiết lập', 'reconfigure')
+    ].filter(Boolean);
+    return {
+      tone: 'high', icon: 'trophy',
+      title: `Vượt qua Checkpoint Chặng ${N}`,
+      scoreText,
+      status: { variant: 'pass', text: `Đạt · cần từ ${CHECKPOINT_PASS_PERCENT}%` },
+      subtitle, subtitleLink,
+      showList: K > 0, listTitle,
+      primary, secondary,
+      link: isLast ? null : homeLink()
+    };
+  }
+
+  // 2. Checkpoint chưa đạt
+  if (checkpoint && !checkpoint.passed) {
+    return {
+      tone: 'low', icon: 'lock',
+      title: `Chưa qua Checkpoint Chặng ${N}`,
+      scoreText,
+      status: { variant: 'fail', text: `${percent}% · cần từ ${CHECKPOINT_PASS_PERCENT}%` },
+      subtitle: `Ôn ${K} ${unit} sai rồi làm lại để mở Chặng ${N + 1}`,
+      subtitleLink: null,
+      showList: true, listTitle,
+      primary: handlerAction('retry-wrong', `Ôn lại ${K} ${unit} sai`, 'retryWrong'),
+      secondary: [
+        handlerAction('restart', 'Làm lại Checkpoint', 'restart'),
+        hrefAction('stage-flashcards', `Học thẻ Chặng ${N}`, `flashcard.html?stage=${N}`)
+      ],
+      link: homeLink()
+    };
+  }
+
+  // 3 + 4. Luyện tập / lượt ôn / Sổ từ sai
+  let tone, icon, title;
+  if (percent >= 80) { tone = 'high'; icon = 'trophy'; title = 'Xuất sắc!'; }
+  else if (percent >= 50) { tone = 'mid'; icon = 'check'; title = 'Làm tốt lắm!'; }
+  else { tone = 'low'; icon = 'pencil'; title = 'Cần ôn thêm một chút'; }
+
+  const retryWrong = handlerAction('retry-wrong', `Ôn lại ${K} ${unit} vừa sai`, 'retryWrong');
+  let subtitle, subtitleLink = null, primary, secondary;
+
+  if (kind === 'mistakes') {
+    const resolved = Number(input.resolvedCount) || 0;
+    subtitle = resolved > 0
+      ? `Đã khắc phục ${resolved} từ`
+      : (K > 0 ? `${K} từ cần luyện thêm` : 'Không sai câu nào');
+    const newRun = handlerAction('restart', 'Luyện lượt mới', 'restart');
+    primary = K > 0 ? retryWrong : newRun;
+    secondary = [
+      K > 0 ? newRun : null,
+      handlerAction('back-to-list', 'Về Sổ từ sai', 'backToList')
+    ].filter(Boolean);
+  } else {
+    if (K > 0) {
+      subtitle = `${K} từ đã vào ${MISTAKES_LINK.text} · nhắc ôn lại vào ngày mai`;
+      subtitleLink = { ...MISTAKES_LINK };
+    } else {
+      subtitle = 'Không sai câu nào';
+    }
+    if (isCheckpoint && isRetry) subtitle += ' · lượt ôn không tính Checkpoint';
+    const restart = handlerAction('restart',
+      isCheckpoint ? 'Làm lại Checkpoint' : `Làm ${restartCount} câu khác`, 'restart');
+    const reconfigure = handlerAction('reconfigure', 'Đổi thiết lập', 'reconfigure');
+    primary = K > 0 ? retryWrong : restart;
+    secondary = K > 0
+      ? [restart, reconfigure]
+      : [reconfigure, hrefAction('new-flashcards', 'Học thẻ mới', 'flashcard.html')];
+  }
+
+  return {
+    tone, icon, title, scoreText,
+    status: null,
+    subtitle, subtitleLink,
+    showList: K > 0, listTitle,
+    primary, secondary,
+    link: homeLink()
+  };
+}
+
+// --------------------------------------------------------------------------
+// DOM
+// --------------------------------------------------------------------------
+
+const ICON_SVG = {
+  trophy: () => ICONS.trophy(32, 2.5),
+  lock: () => ICONS.lock(32, 2.5),
+  pencil: () => ICONS.pencil(32, 2.5),
+  check: () => ICONS.checkCircle(32, 2.5)
+};
+
+function subtitleHtml(layout) {
+  const text = layout.subtitle || '';
+  const link = layout.subtitleLink;
+  const at = link ? text.indexOf(link.text) : -1;
+  if (at < 0) return escapeHtml(text);
+  return escapeHtml(text.slice(0, at))
+    + `<a href="${escapeHtml(link.href)}">${escapeHtml(link.text)}</a>`
+    + escapeHtml(text.slice(at + link.text.length));
+}
+
+function rowHtml(item, index, pickedLabel) {
+  const pos = item.pos ? ` <span class="rs-pos">${escapeHtml(item.pos)}</span>` : '';
+  const speak = item.speakText
+    ? ` <button type="button" class="rs-speak" data-rs-speak="${index}" aria-label="Nghe phát âm">${ICONS.speakerSmall(16, 2.2)}</button>`
+    : '';
+  const picked = item.picked
+    ? `<span class="rs-picked">${pickedLabel}<s>${escapeHtml(item.picked)}</s></span>`
+    : '';
+  const hidden = index >= VISIBLE_ROWS ? ' hidden' : '';
+  return `<div class="rs-row"${hidden}>`
+    + `<span class="rs-word">${escapeHtml(item.word)}${pos}${speak}</span>`
+    + picked
+    + `<span class="rs-meaning">${escapeHtml(item.meaning)}</span>`
+    + `</div>`;
+}
+
+function actionHtml(action, className) {
+  if (action.type === 'href') {
+    return `<a class="${className}" href="${escapeHtml(action.href)}" data-rs-id="${escapeHtml(action.id)}">${escapeHtml(action.label)}</a>`;
+  }
+  return `<button type="button" class="${className}" data-rs-action="${escapeHtml(action.handler)}" data-rs-id="${escapeHtml(action.id)}">${escapeHtml(action.label)}</button>`;
+}
+
+/**
+ * Vẽ màn kết quả vào `container`.
+ * @param {HTMLElement} container
+ * @param {object} input   xem resultLayout
+ * @param {{ retryWrong?, restart?, reconfigure?, backToList? }} handlers
+ *   Nút kiểu handler không có hàm tương ứng sẽ bị bỏ; nếu nút chính bị bỏ, nút phụ
+ *   đầu tiên còn lại được đưa lên làm nút chính.
+ * @returns {{ destroy(): void }}
+ */
+export function renderResultScreen(container, input = {}, handlers = {}) {
+  const layout = resultLayout(input);
+  const wrongItems = Array.isArray(input.wrongItems) ? input.wrongItems : [];
+  const available = (a) => a && (a.type === 'href' || typeof handlers[a.handler] === 'function');
+
+  const actions = [layout.primary, ...layout.secondary].filter(available);
+  const primary = actions.shift() || null;
+  const secondary = actions;
+  const link = layout.link && (!primary || primary.href !== layout.link.href) ? layout.link : null;
+
+  const pickedLabel = input.kind === 'scramble' ? 'Bạn xếp' : 'Bạn chọn';
+  const perfect = !layout.status && wrongItems.length === 0;
+
+  let listHtml = '';
+  if (layout.showList && wrongItems.length > 0) {
+    const extra = wrongItems.length - VISIBLE_ROWS;
+    listHtml = `<div class="rs-list">`
+      + `<p class="rs-list-title">${escapeHtml(layout.listTitle)}</p>`
+      + wrongItems.map((it, i) => rowHtml(it || {}, i, pickedLabel)).join('')
+      + (extra > 0 ? `<button type="button" class="rs-more">Xem thêm ${extra} ${input.kind === 'scramble' ? 'câu' : 'từ'}</button>` : '')
+      + `</div>`;
+  }
+
+  const statusHtml = layout.status
+    ? `<span class="rs-status ${layout.status.variant}">${escapeHtml(layout.status.text)}</span>`
+    : '';
+  const subHtml = perfect
+    ? `<div class="rs-perfect">${subtitleHtml(layout)}</div>`
+    : `<p class="rs-sub">${subtitleHtml(layout)}</p>`;
+
+  container.innerHTML = `
+    <div class="rs-card" data-rs-kind="${escapeHtml(input.kind || '')}">
+      <div class="rs-icon ${layout.tone}" aria-hidden="true">${(ICON_SVG[layout.icon] || ICON_SVG.check)()}</div>
+      <h2 class="rs-title">${escapeHtml(layout.title)}</h2>
+      <p class="rs-score">${escapeHtml(layout.scoreText.value)}<small>${escapeHtml(layout.scoreText.suffix)}</small></p>
+      ${statusHtml}
+      ${subHtml}
+      ${listHtml}
+      <div class="rs-actions">
+        ${primary ? actionHtml(primary, 'btn-3d-primary') : ''}
+        ${secondary.length ? `<div class="rs-secondary${secondary.length === 1 ? ' single' : ''}">${secondary.map(a => actionHtml(a, 'btn-3d-secondary')).join('')}</div>` : ''}
+        ${link ? `<a class="rs-link" href="${escapeHtml(link.href)}" data-rs-id="${escapeHtml(link.id)}">${escapeHtml(link.label)}</a>` : ''}
+      </div>
+    </div>`;
+
+  const card = container.querySelector('.rs-card');
+
+  const onClick = (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const actionBtn = target.closest('[data-rs-action]');
+    if (actionBtn && card.contains(actionBtn)) {
+      const fn = handlers[actionBtn.getAttribute('data-rs-action')];
+      if (typeof fn === 'function') fn();
+      return;
+    }
+
+    const speakBtn = target.closest('[data-rs-speak]');
+    if (speakBtn && card.contains(speakBtn)) {
+      const item = wrongItems[Number(speakBtn.getAttribute('data-rs-speak'))];
+      if (item && item.speakText) {
+        import('../shared/audio.js')
+          .then(({ audioPlayer }) => audioPlayer.speak(item.speakText))
+          .catch((err) => console.warn('Result screen audio error:', err));
+      }
+      return;
+    }
+
+    const moreBtn = target.closest('.rs-more');
+    if (moreBtn && card.contains(moreBtn)) {
+      card.querySelectorAll('.rs-row[hidden]').forEach((row) => { row.hidden = false; });
+      moreBtn.remove();
+    }
+  };
+
+  card?.addEventListener('click', onClick);
+
+  return {
+    destroy() {
+      if (!card) return;
+      card.removeEventListener('click', onClick);
+      if (card.parentNode === container) card.remove();
+    }
+  };
+}

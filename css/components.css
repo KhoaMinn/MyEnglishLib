@@ -2522,6 +2522,30 @@ html.has-active-test #testSetupView {
   border-color: var(--action-blue);
 }
 
+/* Result screen (.rs-*): icon tông "mid", link trong subtitle, "Xem thêm", hover loa/link */
+[data-theme="chamomile"] .rs-icon.mid,
+[data-theme="coral-pink"] .rs-icon.mid,
+[data-theme="cream-sand"] .rs-icon.mid,
+[data-theme="apricot-orange"] .rs-icon.mid,
+[data-theme="chamomile"] .rs-sub a,
+[data-theme="coral-pink"] .rs-sub a,
+[data-theme="cream-sand"] .rs-sub a,
+[data-theme="apricot-orange"] .rs-sub a,
+[data-theme="chamomile"] .rs-more,
+[data-theme="coral-pink"] .rs-more,
+[data-theme="cream-sand"] .rs-more,
+[data-theme="apricot-orange"] .rs-more,
+[data-theme="chamomile"] .rs-speak:hover,
+[data-theme="coral-pink"] .rs-speak:hover,
+[data-theme="cream-sand"] .rs-speak:hover,
+[data-theme="apricot-orange"] .rs-speak:hover,
+[data-theme="chamomile"] .rs-link:hover,
+[data-theme="coral-pink"] .rs-link:hover,
+[data-theme="cream-sand"] .rs-link:hover,
+[data-theme="apricot-orange"] .rs-link:hover {
+  color: var(--action-blue);
+}
+
 /* ==========================================================================
    PHASE 2 - CORE LEARNING LOOP COMPONENTS (STYLE.MD COMPLIANT)
    ========================================================================== */
@@ -2572,91 +2596,6 @@ html.has-active-test #testSetupView {
 .btn-srs-remembered:active {
   transform: translateY(2px);
   box-shadow: none;
-}
-
-/* Mistakes Review Card in Test Completion Screen */
-.mistakes-review-card {
-  margin: 20px auto;
-  max-width: 600px;
-  text-align: left;
-  background: var(--white);
-  border-radius: var(--radius-pill);
-  padding: 18px 22px;
-  border: 2px solid var(--theme-card-border);
-  box-shadow: var(--shadow-card);
-}
-
-.mistakes-review-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.mistakes-review-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--secondary-blue);
-  margin: 0;
-  font-family: var(--font-family-base);
-}
-
-.mistakes-review-badge {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-  font-family: var(--font-family-base);
-}
-
-.mistakes-review-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: 220px;
-  overflow-y: auto;
-  padding-right: 4px;
-}
-
-.mistake-review-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 14px;
-  background: var(--theme-subtle-bg);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--theme-subtle-border);
-}
-
-.mistake-word-title {
-  color: var(--primary-blue);
-  font-size: 15px;
-  font-weight: 700;
-  font-family: var(--font-family-base);
-}
-
-.mistake-word-pos {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-left: 4px;
-  font-family: var(--font-family-base);
-}
-
-.mistake-word-meaning {
-  font-size: 13.5px;
-  color: var(--text-body);
-  margin-top: 2px;
-  font-family: var(--font-family-base);
-}
-
-.mistake-correct-answer {
-  text-align: right;
-  font-size: 13.5px;
-  color: var(--secondary-blue);
-  font-family: var(--font-family-base);
-}
-
-.mistake-correct-answer strong {
-  color: var(--text-primary);
 }
 
 /* Checkpoint Button (Theme Dynamic, No Fixed Color) */
@@ -2716,3 +2655,135 @@ html.has-active-test #testSetupView {
   box-shadow: none;
 }
 
+
+/* ==========================================================================
+   Result screen — màn kết quả dùng chung (js/components/result-screen.js)
+   Một khung duy nhất (.rs-card, chỉ bóng mềm); mọi khối bên trong phẳng (§4.4).
+   Override theme pastel: phần "PASTEL LIGHT THEMES — Components" ở trên.
+   ========================================================================== */
+.rs-card {
+  max-width: 640px;
+  margin: 0 auto;
+  background: var(--white);
+  border-radius: var(--radius-round);
+  box-shadow: var(--shadow-card);
+  padding: 36px clamp(20px, 5vw, 44px) 28px;
+  text-align: center;
+}
+
+.rs-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+  border-radius: var(--radius-full);
+  display: grid;
+  place-items: center;
+}
+.rs-icon svg { width: 32px; height: 32px; }
+.rs-icon.low { background: #fef3c7; color: #d97706; }
+.rs-icon.mid { background: var(--theme-chip-bg); color: var(--primary-blue); }
+.rs-icon.high { background: #dcfce7; color: #16a34a; }
+
+.rs-title { font-size: 22px; font-weight: 700; color: var(--text-primary); margin: 0 0 6px; }
+.rs-score { font-size: 36px; font-weight: 700; color: var(--text-primary); line-height: 1.1; margin: 10px 0 4px; }
+.rs-score small { font-size: 20px; color: var(--text-muted); font-weight: 600; }
+.rs-sub { font-size: 14px; color: var(--text-muted); font-weight: 600; margin: 0; }
+.rs-sub a { color: var(--secondary-blue); text-decoration: none; }
+.rs-sub a:hover { text-decoration: underline; }
+
+.rs-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 700;
+}
+.rs-status.pass { background: #dcfce7; color: #16a34a; }
+.rs-status.fail { background: #fee2e2; color: #dc2626; }
+.rs-status + .rs-sub { margin-top: 10px; }
+
+/* Danh sách từ sai: phẳng, không viền, không cuộn lồng; quá 5 hàng thì "Xem thêm" */
+.rs-list {
+  margin: 26px 0 0;
+  padding-top: 20px;
+  border-top: 2px dashed var(--theme-subtle-border);
+  text-align: left;
+}
+.rs-list-title { font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0 0 10px; }
+.rs-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+}
+.rs-row[hidden] { display: none; }
+.rs-row:nth-child(odd) { background: var(--theme-subtle-bg); }
+.rs-word { font-size: 16px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.rs-pos { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.rs-meaning { grid-column: 1; font-size: 14px; color: var(--text-body); font-weight: 500; }
+.rs-picked { grid-row: 1 / span 2; grid-column: 2; font-size: 13px; color: var(--text-muted); font-weight: 600; text-align: right; }
+.rs-picked s { display: block; color: #dc2626; font-size: 14px; font-weight: 700; text-decoration-thickness: 2px; }
+.rs-speak {
+  border: 0;
+  background: none;
+  padding: 2px;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-grid;
+  transition: color 0.15s ease;
+}
+.rs-speak:hover { color: var(--primary-blue); }
+.rs-more {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border: 0;
+  background: none;
+  font: 700 14px var(--font-family-base);
+  color: var(--secondary-blue);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s ease;
+}
+.rs-more:hover { background: var(--theme-hover-bg); }
+
+/* Không sai câu nào: callout nền xanh lá nhạt, không viền */
+.rs-perfect {
+  margin: 22px 0 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-pill);
+  background: #dcfce7;
+  color: #16a34a;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* Hành động: 1 nút chính, tối đa 2 nút phụ cùng cấp, 1 link chữ */
+.rs-actions { margin-top: 26px; display: grid; gap: 12px; }
+.rs-actions .btn-3d-primary { width: 100%; justify-content: center; }
+.rs-secondary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rs-secondary.single { grid-template-columns: 1fr; }
+.rs-secondary .btn-3d-secondary { width: 100%; justify-content: center; }
+.rs-link {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-decoration: none;
+  justify-self: center;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.rs-link:hover { color: var(--primary-blue); background: var(--theme-hover-bg); }
+
+@media (max-width: 480px) {
+  .rs-secondary { grid-template-columns: 1fr; }
+  .rs-score { font-size: 32px; }
+}

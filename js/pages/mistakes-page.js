@@ -15,6 +15,7 @@ import { RESOLVE_STREAK, DAY_MS } from '../core/progress/policy.js';
 import { createPracticeSession, restorePracticeSession } from '../core/session/practice-session.js';
 import { buildChoiceQuestions } from '../core/session/choice-questions.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
+import { renderResultScreen } from '../components/result-screen.js';
 
 const STORAGE_KEY_MISTAKE_PRACTICE = 'myenglishlib_active_mistake_practice';
 const RUNNER_STATE_VERSION = 2;
@@ -89,6 +90,7 @@ class MistakePracticeRunner {
 
     this.session = null;
     this.resolvedIds = new Set();
+    this.resultView = null;
   }
 
   /** targetMistakes: bản ghi Word Progress { id, wrongCount, ... }. Từ không có trong từ điển bị bỏ qua. */
@@ -161,6 +163,7 @@ class MistakePracticeRunner {
   renderQuestion() {
     const { index, total, question: q, answer, isLast } = this.session.current();
     if (!q) return;
+    this.destroyResultView();
 
     const isEnToVi = q.type === 'en_to_vi';
     const consecutive = this.consecutiveCorrect(q.targetId);
@@ -341,70 +344,48 @@ class MistakePracticeRunner {
     return storage.getAllMistakes().filter(m => !m.isResolved && this.wordsById.has(m.id));
   }
 
+  /** Màn kết quả chung (js/components/result-screen.js), kind 'mistakes'. */
   showSummary(result) {
     if (this.onComplete) this.onComplete(result);
 
-    const { score, total, percent } = result;
-    const resolvedCount = this.resolvedIds.size;
-    // Số từ còn sai trong toàn bộ kho (chỉ tính từ có trong từ điển)
-    const remainingCount = this.activeMistakes().length;
-
-    this.container.innerHTML = `
-      <div class="quiz-container" style="text-align: center; padding: 36px 32px;">
-        <div style="margin-bottom: 16px; color: #27ae60; display: flex; justify-content: center;">
-          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="16 10 11 15 8 12"></polyline>
-          </svg>
-        </div>
-
-        <h2 style="font-size: 26px; color: var(--text-dark); margin-bottom: 8px;">
-          Hoàn Thành Lượt Ôn Luyện!
-        </h2>
-        <p style="font-size: 15.5px; color: var(--text-muted); margin-bottom: 24px;">
-          Bạn đã trả lời đúng <strong>${score}/${total}</strong> câu hỏi (${percent}%).
-        </p>
-
-        <!-- Thẻ thống kê kết quả -->
-        <div style="display: flex; justify-content: center; gap: 14px; margin-bottom: 30px; flex-wrap: wrap;">
-          <div style="font-size: 14.5px; font-weight: 700; padding: 8px 20px; background: #e6f4ea; color: #137333; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#137333" stroke-width="3" style="vertical-align: -1px;">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            <span>Khắc phục thành công (${RESOLVE_STREAK}/${RESOLVE_STREAK}): ${resolvedCount} từ</span>
-          </div>
-
-          <div style="font-size: 14.5px; font-weight: 700; padding: 8px 20px; background: #fcd5d8; color: #9c1f2e; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px;">
-            <span>Số từ cần luyện</span>
-            <span style="width: 22px; height: 22px; min-width: 22px; border-radius: 50%; background: #e04438; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; line-height: 1;">
-              ${remainingCount}
-            </span>
-          </div>
-        </div>
-
-        <!-- Các nút hành động -->
-        <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
-          ${remainingCount > 0 ? `
-            <button type="button" class="btn-3d-primary" id="btnRestartPractice" style="padding: 11px 26px; font-size: 15px;">
-              Luyện Tiếp Lượt Mới
-            </button>
-          ` : ''}
-
-          <button type="button" class="btn-3d-secondary" id="btnBackToMistakesListSummary" style="padding: 11px 24px; font-size: 15px;">
-            Quay Lại Danh Sách Từ Sai
-          </button>
-        </div>
-      </div>
-    `;
-
-    // Luyện tiếp lượt mới: cùng số câu, lấy lại các từ còn sai (start() lọc theo từ điển)
-    this.container.querySelector('#btnRestartPractice')?.addEventListener('click', () => {
-      this.start(this.activeMistakes(), this.session?.config.count || 10);
+    const wrongItems = (result.wrong || []).map(({ question: q, payload }) => {
+      const picked = q.options.find(o => o && o.id === payload?.selectedId);
+      return {
+        wordId: q.targetId,
+        word: q.target.word,
+        pos: q.target.part_of_speech?.vi ?? '',
+        meaning: q.target.meaning_vi,
+        picked: (picked && (q.type === 'en_to_vi' ? picked.meaning_vi : picked.word)) || '',
+        speakText: q.target.word
+      };
     });
+    const count = this.session?.config.count || 10;
 
-    this.container.querySelector('#btnBackToMistakesListSummary')?.addEventListener('click', () => {
-      if (this.onBackToList) this.onBackToList();
+    this.destroyResultView();
+    this.resultView = renderResultScreen(this.container, {
+      kind: 'mistakes',
+      score: result.score,
+      total: result.total,
+      isCheckpoint: false,
+      isRetry: false,
+      stageId: null,
+      checkpoint: null,
+      wrongItems,
+      restartCount: count,
+      resolvedCount: this.resolvedIds.size
+    }, {
+      // Ôn lại đúng các từ vừa sai trong lượt này (lượt mới, số câu = số từ sai)
+      retryWrong: () => this.start(wrongItems.map(w => ({ id: w.wordId })), wrongItems.length),
+      // Luyện lượt mới: cùng số câu, lấy lại các từ còn sai (start() lọc theo từ điển)
+      restart: () => this.start(this.activeMistakes(), count),
+      backToList: () => { if (this.onBackToList) this.onBackToList(); }
     });
+  }
+
+  destroyResultView() {
+    if (!this.resultView) return;
+    try { this.resultView.destroy(); } catch (e) {}
+    this.resultView = null;
   }
 }
 

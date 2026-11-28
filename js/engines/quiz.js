@@ -7,10 +7,10 @@
 import { audioPlayer } from '../shared/audio.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { shuffle } from '../utils/shuffle.js';
-import { CHECKPOINT_PASS_PERCENT, TOTAL_STAGES } from '../core/progress/policy.js';
 import { createPracticeSession, restorePracticeSession } from '../core/session/practice-session.js';
 import { buildChoiceQuestions } from '../core/session/choice-questions.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
+import { renderResultScreen } from '../components/result-screen.js';
 
 const KIND = 'quiz';
 const STATE_VERSION = 2;
@@ -66,6 +66,7 @@ export class QuizController {
     this.pool = [];             // pool GỐC — dùng cho ôn lại / làm lại
     this.fallback = [];
     this.wordsById = new Map();
+    this.resultScreen = null;   // { destroy() } của màn hình kết quả đang hiển thị
   }
 
   // ------------------------------------------------------------------------
@@ -239,6 +240,8 @@ export class QuizController {
   }
 
   renderQuestion(isRestoring = false) {
+    this.resultScreen?.destroy?.();
+    this.resultScreen = null;
     const cur = this.session ? this.session.current() : null;
     const q = cur ? this.questions[cur.index] : null;
     if (!q) {
@@ -321,124 +324,49 @@ export class QuizController {
     }
   }
 
-  renderResult(result) {
-    const { score, total, percent, isCheckpoint, isRetry, checkpoint } = result;
-    const stageId = Number(this.session.meta.stageId) || null;
-    const isRealCheckpoint = isCheckpoint && !isRetry;
+  /** Map kết quả session → input của màn hình kết quả dùng chung (js/components/result-screen.js). */
+  buildResultInput(result) {
+    const { score, total, isCheckpoint, isRetry, checkpoint } = result;
 
     const wrongItems = result.wrong
       .map(w => {
         const target = this.wordsById.get(w.question.targetId);
-        return target ? { target, correctAnswer: correctAnswerText({ target, type: w.question.type }) } : null;
+        if (!target) return null;
+        const chosen = this.wordsById.get(w.payload?.selectedId);
+        const picked = chosen ? (w.question.type === 'en_to_vi' ? chosen.meaning_vi : chosen.word) : '';
+        return {
+          wordId: target.id,
+          word: target.word,
+          pos: target.part_of_speech?.vi ?? '',
+          meaning: target.meaning_vi,
+          picked: picked || '',
+          speakText: target.word
+        };
       })
       .filter(Boolean);
 
-    let titleText = '';
-    let subtitleText = '';
+    return {
+      kind: KIND,
+      score,
+      total,
+      isCheckpoint: !!isCheckpoint,
+      isRetry: !!isRetry,
+      stageId: Number(this.session.meta.stageId) || null,
+      checkpoint: isCheckpoint && !isRetry ? (checkpoint ?? null) : null,
+      wrongItems,
+      restartCount: resolveCount(this.session.config.count, this.pool.length)
+    };
+  }
 
-    if (isRealCheckpoint) {
-      if (checkpoint?.passed) {
-        titleText = `Xuất Sắc! Vượt Qua Checkpoint Chặng ${stageId}!`;
-        subtitleText = `Bạn đạt <strong>${score}/${total}</strong> câu (${percent}% &ge; ${CHECKPOINT_PASS_PERCENT}%). Chặng ${stageId < TOTAL_STAGES ? stageId + 1 : TOTAL_STAGES} đã chính thức được mở khóa!`;
-      } else {
-        titleText = `Chưa Đạt Checkpoint Chặng ${stageId}`;
-        subtitleText = `Bạn đạt <strong>${score}/${total}</strong> câu (${percent}%). Cần đạt từ ${CHECKPOINT_PASS_PERCENT}% để mở khóa chặng tiếp theo. Hãy ôn lại từ sai bên dưới nhé!`;
-      }
-    } else if (isCheckpoint) {
-      titleText = `Hoàn Thành Ôn Lại Từ Sai (Checkpoint Chặng ${stageId})`;
-      subtitleText = `Bạn đã trả lời đúng <strong>${score}/${total}</strong> câu hỏi (${percent}%). Lượt ôn lại không tính vào Checkpoint — hãy làm lại Checkpoint để mở khóa chặng tiếp theo.`;
-    } else {
-      titleText = percent >= CHECKPOINT_PASS_PERCENT ? 'Xuất Sắc! Bạn Đã Vượt Qua!' : 'Luyện Tập Hoàn Thành!';
-      subtitleText = `Bạn đã trả lời đúng <strong>${score}/${total}</strong> câu hỏi (${percent}%)`;
+  renderResult(result) {
+    this.resultScreen?.destroy?.();
+    const handlers = {
+      retryWrong: () => this.retryWrong(),
+      restart: () => this.restart()
+    };
+    if (typeof this.onReconfigure === 'function') {
+      handlers.reconfigure = () => this.onReconfigure();
     }
-
-    const mistakesHtml = wrongItems.length > 0 ? `
-      <div class="mistakes-review-card">
-        <div class="mistakes-review-header">
-          <h4 class="mistakes-review-title">
-            Từ Cần Lưu Ý (${wrongItems.length} từ)
-          </h4>
-          <span class="mistakes-review-badge">Đã lưu vào Sổ từ sai</span>
-        </div>
-        <div class="mistakes-review-list">
-          ${wrongItems.map(item => `
-            <div class="mistake-review-item">
-              <div>
-                <strong class="mistake-word-title">${escapeHtml(item.target.word)}</strong>
-                <span class="mistake-word-pos">(${escapeHtml(item.target.part_of_speech?.vi || '')})</span>
-                <div class="mistake-word-meaning">${escapeHtml(item.target.meaning_vi)}</div>
-              </div>
-              <div class="mistake-correct-answer">
-                <span>Đáp án:</span> <strong>${item.correctAnswer}</strong>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    ` : '';
-
-    this.container.innerHTML = `
-      <div class="quiz-container" style="text-align: center;">
-        <div style="margin-bottom: 16px; color: ${isRealCheckpoint && !checkpoint?.passed ? 'var(--secondary-blue)' : 'var(--primary-blue)'}; display: flex; justify-content: center;">
-          <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.82 2.67 3.32 3.19L10 19H8v2h8v-2h-2.71l-.71-2.87c1.5-.52 2.69-1.69 3.32-3.19C18.08 12.63 20 10.55 20 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
-        </div>
-        <h2 style="font-size: 26px; color: var(--primary-blue); margin-bottom: 8px;">
-          ${titleText}
-        </h2>
-        <p style="font-size: 15.5px; color: var(--text-muted); margin-bottom: 20px;">
-          ${subtitleText}
-        </p>
-
-        <div style="display: flex; justify-content: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap;">
-          <div class="stat-chip streak" style="font-size: 15px; padding: 10px 22px;">
-            Điểm số: ${score}/${total} câu (${percent}%)
-          </div>
-        </div>
-
-        ${mistakesHtml}
-
-        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 24px;">
-          ${wrongItems.length > 0 ? `
-            <button class="btn-3d-primary" id="btnRetryWrongQuiz">
-              Ôn lại ${wrongItems.length} từ vừa sai
-            </button>
-          ` : ''}
-
-          <button class="${wrongItems.length > 0 ? 'btn-3d-secondary' : 'btn-3d-primary'}" id="btnRestartQuiz">
-            ${isCheckpoint ? 'Làm lại Checkpoint' : 'Làm lại bài'}
-          </button>
-
-          ${isRealCheckpoint && checkpoint?.nextStageUnlocked ? `
-            <a href="flashcard.html?stage=${stageId + 1}" class="btn-3d-secondary">
-              Học Thẻ Chặng ${stageId + 1}
-            </a>
-          ` : ''}
-
-          <a href="index.html" class="btn-3d-secondary">
-            Về Bản Đồ Lộ Trình
-          </a>
-
-          ${!isCheckpoint ? `
-            <button class="btn-3d-secondary" id="btnReconfigQuizCompletion">
-              Thiết lập bài mới
-            </button>
-          ` : ''}
-        </div>
-      </div>
-    `;
-
-    this.container.querySelector('#btnRetryWrongQuiz')?.addEventListener('click', () => {
-      this.retryWrong();
-    });
-
-    this.container.querySelector('#btnRestartQuiz')?.addEventListener('click', () => {
-      this.restart();
-    });
-
-    this.container.querySelector('#btnReconfigQuizCompletion')?.addEventListener('click', () => {
-      if (typeof this.onReconfigure === 'function') {
-        this.onReconfigure();
-      }
-    });
+    this.resultScreen = renderResultScreen(this.container, this.buildResultInput(result), handlers);
   }
 }
