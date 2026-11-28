@@ -22,3 +22,8 @@ build/
 
 # Deployment scripts (keep but don't deploy)
 d.ps1
+
+# Local tooling
+.claude/settings.local.json
+*.log
+scratch/

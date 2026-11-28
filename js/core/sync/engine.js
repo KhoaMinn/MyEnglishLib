@@ -234,7 +234,11 @@ export function createSyncEngine({
     if (isNew) {
       final = local;
     } else if (meta.uid !== u.uid) {
-      final = store.hasGuestProgress(local) ? mergeGuestIntoCloud(local, cloud) : cloud;
+      // Máy chỉ là bản sao của chính cloud (vd. mất meta nhưng dữ liệu y hệt): không cộng dồn
+      // studyTime/completedTests lần nữa, nếu không các số này bị nhân đôi.
+      final = store.hasGuestProgress(local) && !sameSnapshot(local, cloud)
+        ? mergeGuestIntoCloud(local, cloud)
+        : cloud;
     } else {
       final = meta.dirty ? mergeSameUser(local, cloud) : cloud;
     }

@@ -20,7 +20,7 @@ import {
   ACTIVE_UID_KEY
 } from './storage.js';
 
-import { startSync, flushSync, stopSync } from './sync.js';
+import { startSync, flushSync, stopSync, backupUnsyncedProgress } from './sync.js';
 
 // Tự động kích hoạt bộ đếm thời gian học tập thông minh
 import { studyTimer } from './study-timer.js';
@@ -226,6 +226,9 @@ class AuthManager {
 
     // Thông báo toàn bộ app cập nhật UI ngay lập tức không cần F5
     eventBus.emit(EVENTS.AUTH_STATE_CHANGED, {
+    // Còn thay đổi chưa đẩy lên cloud (offline / hết phiên)? Giữ bản sao cho lần đăng nhập sau.
+    backupUnsyncedProgress();
+
       user: null, isSynced: true
     });
     console.log('[Auth] Đã đăng xuất & trả tiến độ về trạng thái ban đầu ✓');

@@ -487,3 +487,13 @@ test('deterministic: same inputs → equal outputs', () => {
   assert.deepEqual(mergeSameUser(l, c), mergeSameUser(l, c));
   assert.deepEqual(mergeGuestIntoCloud(l, c), mergeGuestIntoCloud(l, c));
 });
+
+test('mergeWordProgress: field lạ của bản ghi bên THUA không bị mất; field chuẩn lấy từ bên thắng', () => {
+  const a = { '1': wp({ status: 'review', box: 3, lastReviewedAt: 100, ease: 2.5 }) };
+  const b = { '1': wp({ status: 'learning', box: 1, lastReviewedAt: 200, tags: ['x'] }) };
+  const m = mergeWordProgress(a, b)['1'];
+  assert.equal(m.status, 'learning'); // b thắng
+  assert.equal(m.box, 1);
+  assert.equal(m.ease, 2.5);          // field lạ của a (bên thua) vẫn còn
+  assert.deepEqual(m.tags, ['x']);
+});

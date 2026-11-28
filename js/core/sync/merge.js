@@ -11,10 +11,30 @@ export const SNAPSHOT_KEYS = Object.freeze([
   'studyTime', 'completedTests', 'wordProgress', 'stages', 'attempts'
 ]);
 
+/**
+ * Key của document `users/{uid}/data/progress` trên Firestore — PHẢI khớp `hasOnly([...])`
+ * trong firestore.rules (tests/firestore-rules.test.js kiểm tra).
+ */
+export const PROGRESS_DOC_KEYS = Object.freeze([...SNAPSHOT_KEYS, 'updatedAt']);
+
+/** Dựng document tiến trình ghi lên Firestore: đúng bộ key SNAPSHOT_KEYS + updatedAt. */
+export function buildProgressDoc(snapshot, now = Date.now()) {
+  const data = {};
+  for (const key of SNAPSHOT_KEYS) data[key] = snapshot[key];
+  data.updatedAt = now;
+  return data;
+}
+
 /** Số lượt làm bài tối đa được giữ lại (mới nhất trước). */
 export const MAX_ATTEMPTS = 50;
 
 const DEFAULT_DAILY_GOAL = 10;
+
+/** Field chuẩn của một bản ghi wordProgress (xem emptyRecord trong progress/word-progress.js). */
+const RECORD_FIELDS = [
+  'status', 'box', 'dueAt', 'correctCount', 'wrongCount', 'consecutiveCorrect',
+  'lastReviewedAt', 'lastWrongAt', 'firstLearnedAt', 'resolvedManually'
+];
 
 const BADGES = [
   { learned: 250, tests: 30, name: 'Bậc Thầy Cambridge' },
@@ -208,7 +228,14 @@ export function mergeWordProgress(a, b) {
     const firstA = toNumOrNull(ra.firstLearnedAt);
     const firstB = toNumOrNull(rb.firstLearnedAt);
 
+    // Field lạ (không thuộc bản ghi chuẩn — do client khác/bản mới ghi) của bên thua không bị mất;
+    // field chuẩn luôn lấy từ bên thắng để status/box/dueAt nhất quán.
+    const loser = bWins ? ra : rb;
+    const loserExtras = {};
+    for (const k of Object.keys(loser)) if (!RECORD_FIELDS.includes(k)) loserExtras[k] = clone(loser[k]);
+
     out[id] = {
+      ...loserExtras,
       ...clone(winner),
       correctCount: Math.max(toCount(ra.correctCount), toCount(rb.correctCount)),
       wrongCount: Math.max(toCount(ra.wrongCount), toCount(rb.wrongCount)),

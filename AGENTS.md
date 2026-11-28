@@ -25,3 +25,17 @@ Web học từ vựng Cambridge A1/A2 (tiếng Việt). HTML/CSS/JS thuần (ES 
 - `npm test` — toàn bộ test Node (`tests/`) · `npm run check:data` — kiểm tra file từ vựng · `npm run shell` / `shell:check` — đồng bộ / kiểm tra partials.
 - `npm run deploy` — deploy Hosting + Firestore rules (cần Firebase CLI đăng nhập).
 - Link cũ `quiz.html`, `fill-blank.html`, `scramble.html` được chuyển hướng sang `test.html?type=…` bằng `redirects` trong `firebase.json`.
+
+## Quy tắc làm việc
+
+Đặt tên theo [`GLOSSARY.md`](GLOSSARY.md). Quyết định kiến trúc đã chốt nằm ở [`docs/adr/`](docs/adr/README.md): đọc ADR liên quan trước khi đảo ngược.
+
+- **Logic mới = module thuần trong `js/core/**` kèm test Node ở `tests/`.** Module phải import được trong Node thuần (không `window`, `localStorage`, import CDN), vì test chạy không có trình duyệt.
+- **Engine và page chỉ vẽ và gọi module.** Engine bài luyện không import `storage`/`auth`: nhận `recorder` (mặc định `storageRecorder`) để test thay được. `flashcard.js` và `word-rain.js` còn import `storage` (nợ cũ): không thêm chỗ mới.
+- **Dùng lại, không viết lại.** Lọc theo chặng → `js/core/practice/stages.js`; lọc theo trạng thái từ → `filterByStatus` trong `js/core/progress/word-progress.js`; dựng câu hỏi → `js/core/session/*-questions.js`; màn kết quả → `js/components/result-screen.js`; menu popup → `js/components/dropdowns.js`; modal/toast → `js/components/notification-modal.js`.
+- **Từ vựng: không đổi `id`, `word`, thứ tự, số lượng** trong `vocabulary_cambridge_a1_a2.json`: tiến độ đã lưu và `wordRange` của chặng dựa vào id. Chạy `npm run check:data` sau mỗi lần sửa. Đổi số từ (hiện 880) thì sửa cùng lúc cap `learnedCount` trong `firestore.rules` và `LEADERBOARD_LIMITS` trong `js/core/leaderboard-rank.js`.
+- **`firestore.rules` và code giữ khớp nhau** (`SNAPSHOT_KEYS` trong `js/core/sync/merge.js`, `buildLeaderboardPayload`); `tests/firestore-rules.test.js` canh giữ. Đổi rules thì deploy cùng bản Hosting, vì client cũ và rules mới lệch nhau sẽ bị từ chối ghi.
+- **Nhiều session cùng sửa repo.** Đọc lại file ngay trước khi sửa; sửa đúng chỗ cần sửa, không format lại file không phải của mình; commit chỉ file của mình bằng `git add <đường dẫn>`, không `git add -A`.
+- **Không tự làm việc ngoài repo:** không merge, deploy, force-push, xoá file untracked nếu chưa được yêu cầu. Chỉ báo xong khi `npm test` và `npm run shell:check` đều qua.
+- **Chạy thử UI:** `npm start` (không dùng `file://`); kiểm tra bằng trình duyệt headless qua skill `verify-in-browser`. Deploy qua skill `deploy`. Thêm dạng bài luyện mới qua skill `add-practice-mode`.
+- **Chữ trên UI** là tiếng Việt, nhãn nút Hoa Đầu Mỗi Chữ ([`docs/ui-style-guide.md`](docs/ui-style-guide.md) §1).

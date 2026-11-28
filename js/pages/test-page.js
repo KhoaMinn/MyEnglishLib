@@ -19,6 +19,8 @@ import { showNotificationModal, showToast } from '../components/notification-mod
 import { TOTAL_STAGES, CHECKPOINT_QUESTION_COUNT, DEFAULT_QUESTION_COUNT } from '../core/progress/policy.js';
 
 class TestPageApp {
+const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu bài dở
+
   constructor() {
     this.allWords = [];
     this.currentType = 'quiz';      // 'quiz' | 'scramble' | 'fill-blank' | 'word-rain'
@@ -348,7 +350,12 @@ class TestPageApp {
       const raw = localStorage.getItem('myenglishlib_active_test');
       if (!raw) return false;
       const saved = JSON.parse(raw);
-      if (!saved || !saved.type || !saved.engineState) return false;
+      // Bản lưu định dạng cũ (engineState không có v:2) không dựng lại được: coi như không có,
+      // để không mời "Tiếp Tục Bài Cũ" rồi báo hết hạn.
+      if (!saved || !saved.type || saved.type === 'word-rain' || !saved.engineState || saved.engineState.v !== 2) {
+        this.clearActiveTest();
+        return false;
+      }
       if (saved.timestamp && Date.now() - saved.timestamp > 24 * 60 * 60 * 1000) {
         this.clearActiveTest();
         return false;
@@ -507,7 +514,14 @@ class TestPageApp {
       engineState
     };
     try {
-      localStorage.setItem('myenglishlib_active_test', JSON.stringify(data));
+      const json = JSON.stringify(data);
+      // Bài rất dài (vd. điền từ "Tất cả" ~475 KB) ghi lại sau mỗi câu sẽ chậm và có thể
+      // đầy localStorage: không lưu để khôi phục, và xoá bản cũ để F5 không dựng lại bài lệch.
+      if (json.length > MAX_ACTIVE_TEST_CHARS) {
+        this.clearActiveTest();
+        return;
+      }
+      localStorage.setItem('myenglishlib_active_test', json);
       document.documentElement.classList.add('has-active-test');
     } catch (e) {
       console.warn('Unable to save active test state to localStorage:', e);
@@ -515,6 +529,7 @@ class TestPageApp {
   }
 
   clearActiveTest() {
+      this.clearActiveTest(); // không để lại bản cũ không khớp trạng thái hiện tại
     try {
       localStorage.removeItem('myenglishlib_active_test');
       document.documentElement.classList.remove('has-active-test');

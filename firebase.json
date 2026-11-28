@@ -10,6 +10,7 @@
       ".firebaserc",
       "**/.*",
       ".git/**",
+      "**/.*/**",
       "**/node_modules/**",
       "tests/**",
       "scripts/**",

@@ -17,7 +17,8 @@ import {
 import { STORAGE_KEYS, ACTIVE_UID_KEY, hasGuestProgress, invalidateProgressCache } from './storage.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
 import { createSyncEngine } from './sync/engine.js';
-import { normalizeSnapshot, SNAPSHOT_KEYS } from './sync/merge.js';
+import { normalizeSnapshot, buildProgressDoc, mergeSameUser } from './sync/merge.js';
+import { BACKUP_KEY, makeBackup, readBackup, isBackupStale } from './sync/backup.js';
 import { buildLeaderboardPayload } from './leaderboard-rank.js';
 
 export const SYNC_META_KEY = 'myenglishlib_sync_meta';
@@ -34,15 +35,15 @@ const firestorePort = {
     if (localStorage.getItem(ACTIVE_UID_KEY) !== uid) {
       throw new Error('Tài khoản trên máy đã thay đổi, bỏ qua lần ghi');
     }
-    const data = {};
-    for (const key of SNAPSHOT_KEYS) data[key] = snapshot[key];
-    data.updatedAt = Date.now();
-    await setDoc(doc(db, 'users', uid, 'data', 'progress'), data);
+    // Payload dựng trong merge.js, khớp firestore.rules (users/{userId}/data/{document})
+    await setDoc(doc(db, 'users', uid, 'data', 'progress'), buildProgressDoc(snapshot));
   },
 
   async saveLeaderboard(user, stats) {
     // Payload dựng trong leaderboard-rank.js, khớp firestore.rules (leaderboard/{userId})
-    await setDoc(doc(db, 'leaderboard', user.uid), buildLeaderboardPayload(user, stats), { merge: true });
+    // Ghi cả document (không merge): payload đã đủ mọi trường, và một doc cũ có trường lạ
+    // sẽ không làm rules (`hasOnly`) từ chối mọi lần ghi sau đó.
+    await setDoc(doc(db, 'leaderboard', user.uid), buildLeaderboardPayload(user, stats));
     eventBus.emit(EVENTS.LEADERBOARD_SYNCED);
   }
 };
@@ -104,8 +105,10 @@ const localStore = {
         const meta = JSON.parse(raw);
         if (meta && typeof meta === 'object') return meta;
       }
-      // Lần đầu chạy phiên bản mới: coi tài khoản đang active là "đã đồng bộ"
-      return { uid: localStorage.getItem(ACTIVE_UID_KEY) || null, dirty: false };
+      // Lần đầu chạy phiên bản mới (bản cũ không có meta): có thể máy còn thay đổi chưa
+      // đẩy lên cloud, nên coi là "dirty" để GỘP với cloud thay vì để cloud ghi đè.
+      const activeUid = localStorage.getItem(ACTIVE_UID_KEY) || null;
+      return { uid: activeUid, dirty: !!activeUid };
     } catch {
       return { uid: null, dirty: false };
     }
@@ -128,9 +131,41 @@ const engine = createSyncEngine({
 
 let _currentUid = null;
 
+/**
+ * Gọi TRƯỚC khi xoá tiến độ trên máy lúc đăng xuất: nếu còn thay đổi chưa đẩy lên cloud
+ * thì giữ một bản sao để lần đăng nhập sau của đúng tài khoản đó gộp lại.
+ */
+export function backupUnsyncedProgress() {
+  try {
+    const backup = makeBackup(localStore.readMeta(), getLocalSnapshot());
+    if (backup) localStorage.setItem(BACKUP_KEY, JSON.stringify(backup));
+  } catch (err) {
+    console.warn('[Sync] Không thể sao lưu tiến độ chưa đồng bộ:', err.message);
+  }
+}
+
+/** Gộp bản sao lưu (nếu thuộc `uid`) vào dữ liệu trên máy rồi đánh dấu dirty để engine gộp với cloud. */
+function restoreUnsyncedBackup(uid) {
+  try {
+    const raw = localStorage.getItem(BACKUP_KEY);
+    if (!raw) return;
+    const saved = readBackup(raw, uid);
+    if (!saved) {
+      if (isBackupStale(raw)) localStorage.removeItem(BACKUP_KEY);
+      return; // của tài khoản khác: giữ nguyên
+    }
+    applySnapshotToLocal(mergeSameUser(getLocalSnapshot(), saved));
+    localStore.writeMeta({ ...localStore.readMeta(), uid, dirty: true });
+    localStorage.removeItem(BACKUP_KEY);
+  } catch (err) {
+    console.warn('[Sync] Không thể khôi phục bản sao lưu:', err.message);
+  }
+}
+
 /** Bắt đầu đồng bộ cho user vừa đăng nhập. Trả về { status: 'synced' | 'offline' } */
 export function startSync(user) {
   _currentUid = user.uid;
+  restoreUnsyncedBackup(user.uid);
   return engine.start({
     uid: user.uid,
     displayName: user.displayName,
