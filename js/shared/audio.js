@@ -37,8 +37,6 @@ class AudioPlayer {
     }
 
     try {
-      this.synth.cancel(); // Cancel any ongoing speech
-
       const cleanText = text.replace(/[*_#]/g, '').trim();
       if (!cleanText) return;
 
@@ -49,8 +47,22 @@ class AudioPlayer {
       if (this.voice) {
         utterance.voice = this.voice;
       }
+      // Giữ tham chiếu: Chrome có thể dọn utterance trước khi đọc xong → mất tiếng
+      this.current = utterance;
+      utterance.onend = utterance.onerror = () => {
+        if (this.current === utterance) this.current = null;
+      };
 
-      this.synth.speak(utterance);
+      // Chrome hay nuốt mất câu nói gọi ngay sau cancel(); chỉ huỷ khi đang đọc và chờ một nhịp
+      const busy = this.synth.speaking || this.synth.pending;
+      if (busy) this.synth.cancel();
+      if (this.synth.paused) this.synth.resume();
+      clearTimeout(this.speakTimer);
+      if (busy) {
+        this.speakTimer = setTimeout(() => this.synth.speak(utterance), 60);
+      } else {
+        this.synth.speak(utterance);
+      }
     } catch (err) {
       console.warn('SpeechSynthesis speak error:', err);
       showToast({ message: 'Không thể phát âm thanh. Vui lòng thử lại.', type: 'warning' });

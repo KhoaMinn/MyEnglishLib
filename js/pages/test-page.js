@@ -59,7 +59,7 @@ class TestPageApp {
         ]
       },
       'word-rain': {
-        desc: 'Gõ từ tiếng Anh trước khi nghĩa tiếng Việt rơi chạm đáy',
+        desc: 'Lượt 2 phút: gõ từ tiếng Anh trước khi nghĩa tiếng Việt rơi chạm đáy',
         btnText: 'Bắt Đầu Chơi Mưa Từ',
         unit: 'từ',
         modes: [
@@ -442,7 +442,7 @@ class TestPageApp {
   updateLivePreview() {
     const cfg = this.submodesConfig[this.currentType] || this.submodesConfig.quiz;
 
-    // Mưa Từ chơi đến khi hết tim nên không cần chọn số câu
+    // Mưa Từ chơi theo lượt 2 phút nên không cần chọn số câu
     const countField = document.getElementById('setupTestCountField');
     if (countField) countField.hidden = this.currentType === 'word-rain';
 
@@ -695,7 +695,9 @@ class TestPageApp {
       this.currentEngine.onReconfigure = () => {
         this.showSetupView();
       };
-      this.currentEngine.start(matchingWords);
+      // Chỉ lượt chơi toàn bộ từ vựng mới lên bảng xếp hạng (cùng độ khó cho mọi người)
+      const ranked = this.currentStage === 'all' && this.currentStatus === 'all';
+      this.currentEngine.start(matchingWords, { ranked });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return; // Game thời gian thực: không lưu để khôi phục
     }
