@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { normalizeAnswer, acceptedAnswers, promptOf, hintOf, fillHint, wordPoints, hintWord } from '../js/engines/word-rain-rules.js';
+import { normalizeAnswer, acceptedAnswers, promptOf, hintOf, fillHint, wordPoints, hintWord, speedById } from '../js/engines/word-rain-rules.js';
 
 describe('normalizeAnswer', () => {
   test('bỏ hoa/thường, dấu cách, gạch nối, dấu chấm, nháy, dấu thanh', () => {
@@ -62,6 +62,13 @@ describe('wordPoints', () => {
     assert.equal(wordPoints('supermarket', 1), 16);
     assert.equal(wordPoints('how often', 2), (5 + 8) * 2);
     assert.equal(wordPoints('blond(e)', 1), 10);
+  });
+  test('hệ số tốc độ: chậm ít điểm hơn, nhanh nhiều điểm hơn', () => {
+    assert.equal(wordPoints('supermarket', 1, speedById('slow').points), 13);
+    assert.equal(wordPoints('supermarket', 1, speedById('normal').points), 16);
+    assert.equal(wordPoints('supermarket', 1, speedById('fast').points), 20);
+    assert.equal(speedById('khong-co').id, 'normal');
+    assert.ok(speedById('slow').fall > speedById('normal').fall && speedById('normal').fall > speedById('fast').fall);
   });
   test('combo tối đa x5', () => {
     assert.equal(wordPoints('go', 9), 7 * 5);

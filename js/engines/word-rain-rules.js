@@ -27,11 +27,28 @@ export function acceptedAnswers(word) {
   return [...out];
 }
 
-/** Điểm một từ: (5 + số chữ cái) × combo (tối đa x5). "go" x1 = 7, "supermarket" x1 = 16 */
+/**
+ * Tốc độ rơi người chơi chọn. `fall` = số giây một ô rơi tới vạch đáy; `points` = hệ số điểm
+ * để bảng xếp hạng vẫn công bằng (rơi chậm dễ hơn nên ít điểm hơn).
+ */
+export const SPEEDS = Object.freeze([
+  Object.freeze({ id: 'slow', label: 'Chậm', fall: 16, points: 0.8 }),
+  Object.freeze({ id: 'normal', label: 'Vừa', fall: 12, points: 1 }),
+  Object.freeze({ id: 'fast', label: 'Nhanh', fall: 8, points: 1.25 })
+]);
+export const DEFAULT_SPEED = 'normal';
+export function speedById(id) {
+  return SPEEDS.find(s => s.id === id) || SPEEDS.find(s => s.id === DEFAULT_SPEED);
+}
+
+/**
+ * Điểm một từ: (5 + số chữ cái) × combo (tối đa x5) × hệ số tốc độ, làm tròn.
+ * "go" x1 = 7, "supermarket" x1 = 16; ở tốc độ Nhanh "supermarket" x1 = 20.
+ */
 export const MAX_COMBO_MULTIPLIER = 5;
-export function wordPoints(word, combo) {
+export function wordPoints(word, combo, speedFactor = 1) {
   const letters = normalizeAnswer(hintWord(word)).length;
-  return (5 + letters) * Math.min(Math.max(combo, 1), MAX_COMBO_MULTIPLIER);
+  return Math.round((5 + letters) * Math.min(Math.max(combo, 1), MAX_COMBO_MULTIPLIER) * speedFactor);
 }
 
 export function promptOf(item) {
