@@ -18,12 +18,35 @@
       "package.json",
       "package-lock.json",
       "firestore.rules",
+      "docs/**",
       "*.ps1"
     ],
     "headers": [
       {
         "source": "**/*.@(html|js|mjs|css|json)",
-        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ],
+    "redirects": [
+      {
+        "source": "/quiz.html",
+        "destination": "/test.html?type=quiz",
+        "type": 301
+      },
+      {
+        "source": "/fill-blank.html",
+        "destination": "/test.html?type=fill-blank",
+        "type": 301
+      },
+      {
+        "source": "/scramble.html",
+        "destination": "/test.html?type=scramble",
+        "type": 301
       }
     ]
   }
