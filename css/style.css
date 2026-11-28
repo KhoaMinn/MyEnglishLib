@@ -781,128 +781,6 @@ body {
   box-shadow: none;
 }
 
-/* Header Dropdown - Kiểm Tra */
-.nav-dropdown {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-/* Hover bridge to keep dropdown open smoothly */
-.nav-dropdown::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
-  height: 12px;
-  display: block;
-}
-
-.nav-dropdown-btn {
-  user-select: none;
-  border: none;
-  outline: none;
-  appearance: none;
-  -webkit-appearance: none;
-  font-family: inherit;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.dropdown-caret {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-right: 2.2px solid currentColor;
-  border-bottom: 2.2px solid currentColor;
-  transform: rotate(45deg) translateY(-2px);
-  transition: transform 0.25s ease;
-  margin-left: 2px;
-  flex-shrink: 0;
-}
-
-.nav-dropdown.is-open .dropdown-caret {
-  transform: rotate(-135deg) translateY(-1px);
-}
-
-.nav-dropdown.is-open .nav-dropdown-btn:not(.active) {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .nav-dropdown:hover .dropdown-caret {
-    transform: rotate(-135deg) translateY(-1px);
-  }
-
-  .nav-dropdown:hover .nav-dropdown-btn:not(.active) {
-    background: rgba(255, 255, 255, 0.2);
-  }
-
-  .nav-dropdown:hover .nav-dropdown-menu {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: translateX(-50%) translateY(0);
-  }
-}
-
-.nav-dropdown-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%) translateY(8px);
-  min-width: 160px;
-  background: var(--white);
-  border-radius: 14px;
-  box-shadow: 0 12px 30px rgba(var(--primary-shadow-rgb), 0.18), 0 3px 8px rgba(0, 0, 0, 0.04);
-  border: 2px solid var(--theme-subtle-border);
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s;
-  z-index: 1000;
-}
-
-.nav-dropdown.is-open .nav-dropdown-menu {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateX(-50%) translateY(0);
-}
-
-.dropdown-item {
-  display: block;
-  padding: 10px 16px;
-  border-radius: 10px;
-  text-decoration: none !important;
-  color: var(--text-primary, #0f1114);
-  font-size: 13.5px;
-  font-weight: 700;
-  text-align: center;
-  white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease;
-  cursor: pointer;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.dropdown-item:hover {
-  background: var(--bg-light-blue, #f1f7ff);
-  color: var(--primary-blue, #4786e3);
-  text-decoration: none !important;
-}
-
-.dropdown-item.active {
-  background: var(--theme-chip-bg);
-  color: var(--primary-blue);
-}
-
 /* Header Right CTA & Stats - Bỏ header stats */
 .header-stats {
   display: none !important;
@@ -1634,11 +1512,6 @@ html.has-cached-user #auth-user-widget {
   .header-theme-picker {
     display: none !important;
   }
-  .nav-dropdown-menu {
-    right: auto;
-    left: 50%;
-    transform: translateX(-50%) translateY(8px);
-  }
   .header-auth {
     justify-self: center;
     align-self: center;
@@ -2028,18 +1901,6 @@ html.has-cached-user #auth-user-widget {
    Block này override tất cả các element dùng color: var(--primary-blue)
    sang dùng --action-blue (màu đậm hơn đã định nghĩa trong mỗi theme).
    ========================================================================== */
-
-/* Dropdown nav items */
-[data-theme="chamomile"] .dropdown-item:hover,
-[data-theme="chamomile"] .dropdown-item.active,
-[data-theme="coral-pink"] .dropdown-item:hover,
-[data-theme="coral-pink"] .dropdown-item.active,
-[data-theme="cream-sand"] .dropdown-item:hover,
-[data-theme="cream-sand"] .dropdown-item.active,
-[data-theme="apricot-orange"] .dropdown-item:hover,
-[data-theme="apricot-orange"] .dropdown-item.active {
-  color: var(--action-blue);
-}
 
 /* Hero badge */
 [data-theme="chamomile"] .hero-badge,

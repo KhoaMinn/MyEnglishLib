@@ -1,10 +1,10 @@
 // ==========================================================================
 // MYENGLISHLIB - DROPDOWN MANAGER
-// One registry for every popup menu (nav dropdowns, theme picker, user widget,
+// One registry for every popup menu (theme picker, user widget,
 // custom selects): opening one closes the others, and a single document
 // listener handles outside click + Escape.
 //
-// ES module. Classic scripts (navbar.js, custom-select.js) use the same
+// ES module. Classic scripts (custom-select.js) use the same
 // instance through window.MyDropdowns or a dynamic import('./dropdowns.js').
 // State lives on globalThis so the module stays a singleton even if it is
 // evaluated twice under different URLs.

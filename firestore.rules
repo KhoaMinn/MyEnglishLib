@@ -18,23 +18,42 @@ service cloud.firestore {
                       ]);
     }
 
-    // Bảng xếp hạng cộng đồng: Cho phép mọi người đọc, chỉ chính chủ mới cập nhật được
-    // Thêm validation: giới hạn giá trị hợp lệ để chống gian lận
+    // Bảng xếp hạng cộng đồng: mọi người đọc được, chỉ chính chủ ghi (payload dựng ở
+    // buildLeaderboardPayload trong js/core/leaderboard-rank.js; giữ hai bên khớp nhau).
+    // Validation chặn field lạ và giá trị phi lý để chống gian lận.
     match /leaderboard/{userId} {
       allow read: if true;
       allow write: if request.auth != null
                    && request.auth.uid == userId
-                   && request.resource.data.learnedCount is number
-                   && request.resource.data.studyTimeSeconds is number
-                   && request.resource.data.completedTests is number
-                   && request.resource.data.learnedCount >= 0
-                   && request.resource.data.learnedCount <= 1000
-                   && request.resource.data.studyTimeSeconds >= 0
-                   && request.resource.data.studyTimeSeconds <= 999999
-                   && request.resource.data.completedTests >= 0
-                   && request.resource.data.completedTests <= 9999
+                   && request.resource.data.keys().hasOnly([
+                        'uid', 'displayName', 'photoURL', 'learnedCount', 'studyTimeSeconds',
+                        'completedTests', 'streak', 'badge', 'updatedAt', 'lastActive'
+                      ])
+                   && request.resource.data.uid == userId
                    && request.resource.data.displayName is string
-                   && request.resource.data.displayName.size() <= 100;
+                   && request.resource.data.displayName.size() <= 100
+                   && request.resource.data.photoURL is string
+                   && request.resource.data.photoURL.size() <= 1000
+                   && (request.resource.data.photoURL == ''
+                       || request.resource.data.photoURL.matches('^https://.*'))
+                   && request.resource.data.badge is string
+                   && request.resource.data.badge.size() <= 40
+                   && request.resource.data.learnedCount is int
+                   && request.resource.data.learnedCount >= 0
+                   // 880 = tổng số từ vựng (vocabulary_cambridge_a1_a2.json) — cập nhật cùng dữ liệu
+                   && request.resource.data.learnedCount <= 880
+                   && request.resource.data.studyTimeSeconds is int
+                   && request.resource.data.studyTimeSeconds >= 0
+                   && request.resource.data.studyTimeSeconds <= 31536000
+                   && request.resource.data.completedTests is int
+                   && request.resource.data.completedTests >= 0
+                   && request.resource.data.completedTests <= 100000
+                   && request.resource.data.streak is int
+                   && request.resource.data.streak >= 0
+                   && request.resource.data.streak <= 3650
+                   && request.resource.data.updatedAt is number
+                   && request.resource.data.lastActive is number
+                   && request.resource.data.lastActive <= request.time.toMillis() + 300000;
     }
 
     // Bảng xếp hạng mini-game (vd. games/wordRain/scores/{uid}):

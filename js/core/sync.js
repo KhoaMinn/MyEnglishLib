@@ -18,6 +18,7 @@ import { STORAGE_KEYS, ACTIVE_UID_KEY, hasGuestProgress, invalidateProgressCache
 import { eventBus, EVENTS } from '../utils/event-bus.js';
 import { createSyncEngine } from './sync/engine.js';
 import { normalizeSnapshot, SNAPSHOT_KEYS } from './sync/merge.js';
+import { buildLeaderboardPayload } from './leaderboard-rank.js';
 
 export const SYNC_META_KEY = 'myenglishlib_sync_meta';
 
@@ -40,18 +41,8 @@ const firestorePort = {
   },
 
   async saveLeaderboard(user, stats) {
-    await setDoc(doc(db, 'leaderboard', user.uid), {
-      uid: user.uid,
-      displayName: user.displayName || 'Học viên',
-      photoURL: user.photoURL || '',
-      learnedCount: stats.learnedCount,
-      studyTimeSeconds: stats.studyTimeSeconds,
-      completedTests: stats.completedTests,
-      streak: stats.streak,
-      badge: stats.badge,
-      updatedAt: Date.now(),
-      lastActive: Date.now()
-    }, { merge: true });
+    // Payload dựng trong leaderboard-rank.js, khớp firestore.rules (leaderboard/{userId})
+    await setDoc(doc(db, 'leaderboard', user.uid), buildLeaderboardPayload(user, stats), { merge: true });
     eventBus.emit(EVENTS.LEADERBOARD_SYNCED);
   }
 };

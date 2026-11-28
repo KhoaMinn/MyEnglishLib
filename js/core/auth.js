@@ -69,7 +69,6 @@ class AuthManager {
     }
 
     this._user = null;
-    this._listeners = [];
     this._isLoggingIn = false;
     this._isLoggingOut = false;
 
@@ -95,7 +94,6 @@ class AuthManager {
         }
       }
 
-      this._notifyListeners(user);
       this._updateNavbarUI(user);
 
       // Thông báo toàn bộ app cập nhật UI ngay lập tức không cần F5
@@ -126,20 +124,9 @@ class AuthManager {
     }
   }
 
-  _notifyListeners(user) {
-    this._listeners.forEach(cb => {
-      try { cb(user); } catch (e) { console.error(e); }
-    });
-  }
-
   /** Lấy user hiện tại synchronously (null nếu chưa login) */
   get currentUser() {
     return this._user ?? null;
-  }
-
-  /** Kiểm tra đã đăng nhập chưa */
-  get isLoggedIn() {
-    return !!this._user;
   }
 
   /** Đăng nhập bằng Google Popup */
@@ -238,22 +225,10 @@ class AuthManager {
     this._updateNavbarUI(null);
 
     // Thông báo toàn bộ app cập nhật UI ngay lập tức không cần F5
-    this._notifyListeners(null);
     eventBus.emit(EVENTS.AUTH_STATE_CHANGED, {
       user: null, isSynced: true
     });
     console.log('[Auth] Đã đăng xuất & trả tiến độ về trạng thái ban đầu ✓');
-  }
-
-  /** Lấy user hiện tại */
-  getUser() {
-    return this._user;
-  }
-
-  /** Đăng ký callback khi auth state thay đổi */
-  onChange(callback) {
-    this._listeners.push(callback);
-    if (this._user !== undefined) callback(this._user);
   }
 
   // ---- UI Update ----
@@ -312,10 +287,6 @@ class AuthManager {
 export const authManager = (typeof window !== 'undefined' && window.__authManagerInstance)
   ? window.__authManagerInstance
   : new AuthManager();
-
-if (typeof window !== 'undefined') {
-  window.authManager = authManager;
-}
 
 // ---- Auto-bind navbar buttons after DOM ready (idempotent) ----
 function bindAuthButtons() {

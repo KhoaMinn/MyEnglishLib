@@ -170,7 +170,8 @@ class TestPageApp {
     const stageSelect = document.getElementById('setupTestStage');
     if (!stageSelect) return;
 
-    const prevValue = stageSelect.value || this.currentStage;
+    // currentStage là nguồn đúng (URL / lựa chọn trước); lần render đầu select chỉ có "all"
+    const prevValue = String(this.currentStage ?? stageSelect.value ?? "all");
 
     // Dữ liệu chưa tải xong → chỉ hiện tên chặng, không hiện số từ
     const loaded = this.allWords.length > 0;

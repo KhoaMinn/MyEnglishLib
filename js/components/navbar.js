@@ -1,69 +1,5 @@
 // ==========================================================================
-// MYENGLISHLIB - NAVBAR INTERACTIONS
-// Handles nav dropdown toggle (outside click / ESC via js/components/dropdowns.js)
-// and the mobile bottom nav
-// ==========================================================================
-
-// Loaded as a classic `<script defer>`, so no static import: use the shared
-// manager from js/components/dropdowns.js (window.MyDropdowns, set when a module
-// such as theme.js imported it) or load it with a dynamic import.
-function loadDropdownManager() {
-  if (window.MyDropdowns) return Promise.resolve(window.MyDropdowns);
-  return import('./dropdowns.js');
-}
-
-function initNavbar() {
-  const dropdowns = document.querySelectorAll('.nav-dropdown');
-  if (!dropdowns.length) return;
-
-  loadDropdownManager().then(manager => {
-    dropdowns.forEach((dropdown, index) => {
-      const btn = dropdown.querySelector('.nav-dropdown-btn');
-      if (!btn) return;
-
-      const id = `nav-dropdown-${index}`;
-      const setOpen = (open) => {
-        dropdown.classList.toggle('is-open', open);
-        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      };
-
-      // Outside click blurs the button, Escape returns focus to it
-      manager.registerDropdown({
-        id,
-        root: dropdown,
-        isOpen: () => dropdown.classList.contains('is-open'),
-        open: () => setOpen(true),
-        close: (reason) => {
-          setOpen(false);
-          if (reason === 'outside') btn.blur();
-          else if (reason === 'escape') btn.focus();
-        }
-      });
-
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (dropdown.classList.contains('is-open')) {
-          setOpen(false);
-          btn.blur();
-        } else {
-          // Chỉ 1 dropdown tại 1 thời điểm
-          manager.openDropdown(id);
-        }
-      });
-
-      // Close dropdown when any item inside is clicked
-      dropdown.querySelectorAll('.dropdown-item').forEach(item => {
-        item.addEventListener('click', () => {
-          setOpen(false);
-          btn.blur();
-        });
-      });
-    });
-  }).catch(err => console.error('Navbar: cannot load dropdown manager', err));
-}
-
-// ==========================================================================
-// MOBILE BOTTOM NAVIGATION BAR
+// MYENGLISHLIB - MOBILE BOTTOM NAVIGATION BAR
 // Inject bottom nav vào body, clone links từ header-nav với icons
 // ==========================================================================
 
@@ -139,11 +75,7 @@ function injectMobileBottomNav() {
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => {
-    initNavbar();
-    injectMobileBottomNav();
-  });
+  document.addEventListener('DOMContentLoaded', injectMobileBottomNav);
 } else {
-  initNavbar();
   injectMobileBottomNav();
 }

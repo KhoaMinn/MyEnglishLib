@@ -42,6 +42,16 @@ export const STORAGE_KEYS = {
 export const GUEST_FLAG_KEY = 'myenglishlib_has_guest_data';
 export const ACTIVE_UID_KEY = 'myenglishlib_active_uid';
 
+// Trạng thái dở dang do từng trang tự ghi (key khai báo ở trang đó). Thuộc về người dùng
+// đang đăng nhập nên resetToDefault() phải xoá hết, nếu không người dùng kế tiếp trên
+// cùng thiết bị sẽ resume bài của người trước. Theme / cài đặt thiết bị thì giữ lại.
+export const SESSION_KEYS = [
+  'myenglishlib_active_test',             // js/pages/test-page.js (+ class html.has-active-test)
+  'myenglishlib_flashcard_state',         // js/pages/flashcard-page.js
+  'myenglishlib_active_mistake_practice', // js/pages/mistakes-page.js
+  'myenglishlib_unlock_all_stages'        // storage.isAllStagesUnlocked()
+];
+
 // ---- Word Progress (trạng thái từ + SRS + Sổ từ sai) — logic nằm trong progress/word-progress.js ----
 function readJson(key, fallback) {
   try {
@@ -163,6 +173,9 @@ export class StorageManager {
       localStorage.removeItem('mochi_favorite_words');
       localStorage.removeItem('mochi_daily_streak');
       localStorage.removeItem('mochi_daily_goal');
+
+      SESSION_KEYS.forEach(key => localStorage.removeItem(key));
+      document.documentElement.classList.remove('has-active-test');
     } catch (e) {
       console.warn('[Storage] Lỗi resetToDefault:', e);
     }

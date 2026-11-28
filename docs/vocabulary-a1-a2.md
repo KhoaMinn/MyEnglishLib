@@ -36,7 +36,7 @@
 | 22 | **band** | danh từ (`n`) | ban nhạc | a group of musicians who play music together | *His brother plays drums in a rock band.* | Anh trai cậu ấy chơi trống trong một ban nhạc rock. | Sports & leisure |
 | 23 | **basement** | danh từ (`n`) | tầng hầm | a room or floor below the ground level | *We store old bicycles in the basement.* | Chúng tôi cất xe đạp cũ dưới tầng hầm. | The home |
 | 24 | **bat** | danh từ (`n`) | con dơi | a small flying animal that hunts at night | *Bats usually sleep during the day.* | Loài dơi thường ngủ vào ban ngày. | Animals |
-| 25 | **be called** | động từ (`v`) | được gọi là, có tên là | to have a particular name | *The new puppy is called Max.* | Chú cún mới có tên là Max. | Personal information |
+| 25 | **be called** | động từ (`v`) | được gọi là, có tên là | to have a particular name | *Our new puppy will be called Max.* | Chú cún mới của chúng tôi sẽ có tên là Max. | Personal information |
 | 26 | **beard** | danh từ (`n`) | râu (dưới cằm) | the hair growing on the lower part of a man's face | *My grandfather has a long white beard.* | Ông tôi có một bộ râu trắng dài. | The body and the face |
 | 27 | **because** | liên từ (`conj`) | bởi vì | for the reason that | *I wore a coat because it was cold.* | Tôi mặc áo khoác vì trời lạnh. | Conjunctions |
 | 28 | **before** | giới từ (`prep`) | trước khi, trước đây | at or during a time preceding an event | *Wash your hands carefully before you eat your lunch.* | Hãy rửa tay cẩn thận trước khi bạn ăn bữa trưa. | Time |
@@ -68,7 +68,7 @@
 | 54 | **careful** | tính từ (`adj`) | cẩn thận, chu đáo | giving serious attention to what you are doing to avoid danger | *Be careful when crossing the street.* | Hãy cẩn thận khi qua đường. | Descriptions |
 | 55 | **carefully** | trạng từ (`adv`) | một cách cẩn thận | with care and attention | *He read the exam questions carefully.* | Cậu ấy đọc các câu hỏi đề thi một cách cẩn thận. | Descriptions |
 | 56 | **carry** | động từ (`v`) | mang, vác, bế | to hold something and take it from one place to another | *Can you help me carry this box?* | Bạn có thể giúp tôi mang chiếc hộp này không? | Actions |
-| 57 | **catch (a bus)** | động từ (`v`) | bắt kịp (xe buýt, tàu) | to reach and get on a bus, train, or plane | *Hurry up or we will miss the bus!* | Nhanh lên nếu không chúng ta sẽ lỡ xe buýt! | Transport |
+| 57 | **catch (a bus)** | động từ (`v`) | bắt kịp (xe buýt, tàu) | to reach and get on a bus, train, or plane | *Hurry up, or we will not catch the bus!* | Nhanh lên, nếu không chúng ta sẽ không bắt kịp xe buýt! | Transport |
 | 58 | **CD** | danh từ (`n`) | đĩa CD | a small shiny disc used for recording music or data | *My father still listens to music on CDs.* | Bố tôi vẫn nghe nhạc bằng đĩa CD. | Sports & leisure |
 | 59 | **centre** | danh từ (`n`) | trung tâm | the middle point or part of something | *There is a fountain in the centre of the square.* | Có một đài phun nước ở trung tâm quảng trường. | Places & directions |
 | 60 | **change** | động từ (`v`) | thay đổi, thay quần áo | to make or become different, or put on different clothes | *I need to change my clothes after rain.* | Tôi cần thay quần áo sau cơn mưa. | Actions |
@@ -147,7 +147,7 @@
 | 133 | **funfair** | danh từ (`n`) | hội chợ vui chơi, công viên giải trí | an outdoor entertainment event with rides and games | *We rode the roller coaster at the funfair.* | Chúng tôi đã đi tàu lượn siêu tốc ở hội chợ vui chơi. | Sports & leisure |
 | 134 | **get dressed** | động từ (`v`) | mặc quần áo | to put on your clothes | *Wake up and get dressed for school!* | Dậy đi và mặc quần áo đi học nào! | Clothes |
 | 135 | **get off** | động từ (`v`) | xuống xe (buýt, tàu) | to step off a bus, train, or plane | *We get off at the next station.* | Chúng ta sẽ xuống ở ga tiếp theo. | Transport |
-| 136 | **get on** | động từ (`v`) | lên xe (buýt, tàu) | to step onto a bus, train, or plane | *She got on the bus quickly.* | Cô ấy nhanh chóng bước lên xe buýt. | Transport |
+| 136 | **get on** | động từ (`v`) | lên xe (buýt, tàu) | to step onto a bus, train, or plane | *Let's get on the bus before it leaves.* | Chúng ta lên xe buýt trước khi xe chạy nhé. | Transport |
 | 137 | **get undressed** | động từ (`v`) | cởi quần áo | to take off your clothes | *Get undressed before taking a shower.* | Hãy cởi quần áo trước khi đi tắm. | Clothes |
 | 138 | **get up** | động từ (`v`) | thức dậy, rời khỏi giường | to rise from bed after sleeping | *I usually get up at 6:30 AM.* | Tôi thường thức dậy lúc 6 giờ 30 sáng. | Daily routine |
 | 139 | **glass** | danh từ (`n`) | thủy tinh | a hard, brittle transparent material | *The windows are made of thick clear glass.* | Các cửa sổ được làm bằng kính thủy tinh dày và trong suốt. | Materials |
@@ -201,7 +201,7 @@
 | 187 | **lift (US elevator)** | danh từ (`n`) | thang máy | a device for carrying people up and down (US: elevator) | *Press the button to call the lift.* | Hãy nhấn nút để gọi thang máy. | The home / Places |
 | 188 | **lion** | danh từ (`n`) | sư tử | a large, powerful wild cat with a mane | *The lion is known as the king of the jungle.* | Sư tử được mệnh danh là chúa tể rừng xanh. | Animals |
 | 189 | **little** | tính từ (`adj`) | nhỏ nhắn, ít | small in size, amount, or age | *A little puppy was following behind.* | Một chú cún nhỏ đang chạy theo phía sau. | Descriptions |
-| 190 | **look for** | động từ (`v`) | tìm kiếm | to try to find someone or something | *I am looking for my English notebook.* | Tôi đang tìm kiếm cuốn vở tiếng Anh của mình. | Actions |
+| 190 | **look for** | động từ (`v`) | tìm kiếm | to try to find someone or something | *Can you help me look for my English notebook?* | Bạn có thể giúp tôi tìm cuốn vở tiếng Anh của mình không? | Actions |
 | 191 | **lose** | động từ (`v`) | làm mất, thua cuộc | to be unable to find something, or fail to win a match | *Try hard not to lose your house key.* | Hãy cẩn thận đừng làm mất chìa khóa nhà. | Actions & sports |
 | 192 | **loud** | tính từ (`adj`) | ồn ào, to tiếng | making a lot of noise; easily heard | *The music was so loud that I couldn't sleep.* | Tiếng nhạc quá to khiến tôi không thể ngủ được. | Descriptions |
 | 193 | **loudly** | trạng từ (`adv`) | một cách ồn ào, oang oang | in a noisy or powerful way | *The baby was crying loudly.* | Đứa bé đang khóc rất to. | Descriptions |
@@ -536,7 +536,7 @@
 | 515 | **extinct** | tính từ (`adj`) | tuyệt chủng | no longer in existence; having no living members | *Dinosaurs became extinct millions of years before humans appeared.* | Khủng long đã tuyệt chủng hàng triệu năm trước khi con người xuất hiện. | Animals & science |
 | 516 | **factory** | danh từ (`n`) | nhà máy, xí nghiệp | a building or group of buildings where goods are manufactured | *Many people work in the textile factory.* | Nhiều người làm việc trong nhà máy dệt. | Places & work |
 | 517 | **fall** | danh từ (`n`) | mùa thu (US) | autumn; season between summer and winter | *In the fall, leaves change color and drop.* | Vào mùa thu, lá cây đổi màu và rụng. | Time & weather |
-| 518 | **fall over** | động từ (`v`) | ngã lộn nhào, vấp ngã | to lose your balance and collapse to the ground | *He ran too fast and fell over the football.* | Cậu ấy chạy quá nhanh và vấp ngã qua quả bóng. | Actions |
+| 518 | **fall over** | động từ (`v`) | ngã lộn nhào, vấp ngã | to lose your balance and collapse to the ground | *Be careful, or you will fall over the football.* | Cẩn thận kẻo bạn vấp ngã qua quả bóng đấy. | Actions |
 | 519 | **far** | tính từ / trạng từ (`adj + adv`) | xa xôi, xa cách | at, to, or by a great distance | *How far is the train station from here?* | Nhà ga cách đây bao xa? | Places & directions |
 | 520 | **fast** | tính từ / trạng từ (`adj + adv`) | nhanh chóng, tốc độ cao | moving or capable of moving at high speed | *Cheetahs are exceptionally fast runners.* | Báo săn là loài chạy cực kỳ nhanh. | Descriptions |
 | 521 | **February** | danh từ (`n`) | tháng Hai | the second month of the year | *February is the shortest month of the year.* | Tháng Hai là tháng ngắn nhất trong năm. | Time |
@@ -548,7 +548,7 @@
 | 527 | **find out** | động từ (`v`) | tìm ra, phát hiện ra | to discover a fact or piece of information | *Read the chapter to find out the secret.* | Hãy đọc chương này để tìm ra bí mật. | Actions & learning |
 | 528 | **finger** | danh từ (`n`) | ngón tay | each of the four slender jointed parts of each hand | *She wore a golden ring on her finger.* | Cô ấy đeo một chiếc nhẫn vàng trên ngón tay. | The body and the face |
 | 529 | **finish** | động từ (`v`) | hoàn thành, kết thúc | to bring an activity to an end; complete | *You must finish your test before the bell rings.* | Bạn phải hoàn thành bài thi trước khi chuông reo. | Actions & school |
-| 530 | **fire** | danh từ (`n`) | ngọn lửa, đám cháy | combustion or burning that produces light and heat | *We gathered around the campfire to sing songs.* | Chúng tôi quây quần bên đống lửa trại để hát ca. | The world around us |
+| 530 | **fire** | danh từ (`n`) | ngọn lửa, đám cháy | combustion or burning that produces light and heat | *We gathered around the fire to sing songs.* | Chúng tôi quây quần bên đống lửa để hát ca. | The world around us |
 | 531 | **fire engine (US fire truck)** | danh từ (`n`) | Nghĩa của từ fire engine (US fire truck) | A word representing fire engine (US fire truck). | *This is an example for fire engine (US fire truck).* | Đây là ví dụ cho fire engine (US fire truck). | General |
 | 532 | **fire fighter** | danh từ (`n`) | lính cứu hỏa | a person whose job is to extinguish fires | *The courageous fire fighter rescued the family.* | Người lính cứu hỏa dũng cảm đã cứu sống gia đình. | Work |
 | 533 | **fire station** | danh từ (`n`) | trạm cứu hỏa | a building where firefighters and fire engines are housed | *Our class visited the local fire station.* | Lớp chúng tôi đã đến tham quan trạm cứu hỏa địa phương. | Places & directions |
@@ -642,10 +642,10 @@
 | 621 | **lie (down)** | động từ (`v`) | Nghĩa của từ lie (down) | A word representing lie (down). | *This is an example for lie (down).* | Đây là ví dụ cho lie (down). | General |
 | 622 | **lift** | danh từ (`n`) | cho đi nhờ xe, sự nâng lên | a free ride in another person's vehicle | *Can you give me a lift to the train station?* | Bạn có thể cho tôi đi nhờ xe đến ga tàu được không? | Transport |
 | 623 | **lift** | động từ (`v`) | cho đi nhờ xe, sự nâng lên | a free ride in another person's vehicle | *Can you give me a lift to the train station?* | Bạn có thể cho tôi đi nhờ xe đến ga tàu được không? | Transport |
-| 624 | **light** | tính từ / danh từ (`adj + n`) | ánh sáng; sáng sủa, nhẹ nhàng | providing light; not dark; or not heavy | *The room was filled with natural sunlight.* | Căn phòng tràn ngập ánh sáng tự nhiên. | Descriptions & nature |
+| 624 | **light** | tính từ / danh từ (`adj + n`) | ánh sáng; sáng sủa, nhẹ nhàng | providing light; not dark; or not heavy | *The room was filled with natural light.* | Căn phòng tràn ngập ánh sáng tự nhiên. | Descriptions & nature |
 | 625 | **a little** | trạng từ / từ hạn định (`adv + det`) | một chút, một ít | a small amount or quantity of something | *Add a little sugar to the sour lemonade.* | Hãy thêm một chút đường vào cốc nước chanh chua. | Quantity |
-| 626 | **look after** | động từ (`v`) | chăm sóc, trông nom | to take care of someone or something | *She looks after her baby sister after school.* | Cô ấy chăm sóc em gái nhỏ của mình sau giờ học. | Actions & family |
-| 627 | **look like** | động từ (`v`) | trông giống như | to resemble someone or something in appearance | *He looks like his father when he smiles.* | Cậu ấy trông giống hệt bố mình khi cười. | Descriptions |
+| 626 | **look after** | động từ (`v`) | chăm sóc, trông nom | to take care of someone or something | *I look after my baby sister after school.* | Tôi chăm sóc em gái nhỏ của mình sau giờ học. | Actions & family |
+| 627 | **look like** | động từ (`v`) | trông giống như | to resemble someone or something in appearance | *Many people say I look like my mother.* | Nhiều người nói tôi trông giống mẹ. | Descriptions |
 | 628 | **lovely** | tính từ (`adj`) | đáng yêu, tuyệt vời | exquisitely beautiful, charming, or enjoyable | *We had a lovely family picnic in the sunny park.* | Chúng tôi đã có một buổi dã ngoại gia đình tuyệt vời trong công viên ngập nắng. | Descriptions |
 | 629 | **low** | tính từ (`adj`) | thấp, hạ thấp | not high; close to the ground or bottom | *The low wooden table is perfect for young children.* | Chiếc bàn gỗ thấp rất phù hợp cho các em nhỏ. | Descriptions |
 | 630 | **lucky** | tính từ (`adj`) | may mắn | having, bringing, or resulting from good luck | *You are remarkably lucky to win first prize in the raffle!* | Bạn cực kỳ may mắn khi trúng giải nhất trong đợt bốc thăm! | Descriptions |

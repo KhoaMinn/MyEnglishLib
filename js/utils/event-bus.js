@@ -1,7 +1,6 @@
 // ==========================================================================
 // MYENGLISHLIB - CENTRALIZED EVENT BUS
-// Provides pub/sub messaging with event constants, decoupled communications,
-// and auto-bridging to window CustomEvents for backward compatibility.
+// Provides pub/sub messaging with event constants and decoupled communications.
 // ==========================================================================
 
 export const EVENTS = {
@@ -25,43 +24,16 @@ class EventBus {
    * Subscribe to an event.
    * @param {string} event - Event name
    * @param {Function} callback - Handler function receives event detail/payload
-   * @returns {Function} Unsubscribe function
    */
   on(event, callback) {
     if (!this._listeners.has(event)) {
       this._listeners.set(event, new Set());
     }
     this._listeners.get(event).add(callback);
-    return () => this.off(event, callback);
   }
 
   /**
-   * Subscribe to an event once.
-   * @param {string} event
-   * @param {Function} callback
-   * @returns {Function} Unsubscribe function
-   */
-  once(event, callback) {
-    const unsubscribe = this.on(event, (data) => {
-      unsubscribe();
-      callback(data);
-    });
-    return unsubscribe;
-  }
-
-  /**
-   * Unsubscribe from an event.
-   * @param {string} event
-   * @param {Function} callback
-   */
-  off(event, callback) {
-    if (this._listeners.has(event)) {
-      this._listeners.get(event).delete(callback);
-    }
-  }
-
-  /**
-   * Emit an event to all subscribers and dispatch to window for backward compatibility.
+   * Emit an event to all subscribers.
    * @param {string} event
    * @param {any} data
    */
@@ -75,11 +47,6 @@ class EventBus {
         }
       });
     }
-
-    // Bridge to window CustomEvent so existing DOM listeners remain intact
-    try {
-      window.dispatchEvent(new CustomEvent(event, { detail: data }));
-    } catch (e) {}
   }
 }
 

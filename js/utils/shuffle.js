@@ -17,14 +17,3 @@ export function shuffle(arr) {
   }
   return a;
 }
-
-/**
- * Pick N random items from an array without replacement.
- * @param {Array} arr - Source array
- * @param {number} n - Number of items to pick
- * @returns {Array} Array of N random items
- */
-export function pickRandom(arr, n) {
-  const shuffled = shuffle(arr);
-  return shuffled.slice(0, Math.min(n, shuffled.length));
-}

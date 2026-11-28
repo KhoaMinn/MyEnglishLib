@@ -28,6 +28,13 @@
       } catch (e) {}
     })();
   </script>
+  <script>
+    // Mark a returning signed-in user before first paint so the header shows the
+    // avatar widget instead of the login button. Key = AUTH_CACHE_KEY in js/core/auth.js.
+    try {
+      if (localStorage.getItem('myenglishlib_user_cache')) document.documentElement.classList.add('has-cached-user');
+    } catch (e) {}
+  </script>
   <!-- /shell:head -->
 
   <!-- Stylesheets -->
@@ -38,7 +45,6 @@
   <link rel="stylesheet" href="css/word-rain.css">
   <script>
     try {
-      if (localStorage.getItem('myenglishlib_user_cache')) document.documentElement.classList.add('has-cached-user');
       if (localStorage.getItem('myenglishlib_active_test')) document.documentElement.classList.add('has-active-test');
     } catch (e) {}
   </script>

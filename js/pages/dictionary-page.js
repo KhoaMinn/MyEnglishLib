@@ -8,7 +8,7 @@ import { storage, updateHeaderStats } from '../core/storage.js';
 import { getStages, wordsInStage, stageWordCounts } from '../core/practice/stages.js';
 import { parseStage } from '../core/practice/setup.js';
 import { TOTAL_STAGES } from '../core/progress/policy.js';
-import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
+import { escapeHtml } from '../utils/sanitize.js';
 import { getVocabularyWords, clearVocabularyCache } from '../utils/data-loader.js';
 import { debounce } from '../utils/debounce.js';
 import { renderErrorBoundary } from '../components/error-boundary.js';
@@ -18,11 +18,8 @@ class DictionaryPageApp {
   constructor() {
     this.allWords = [];
     this.filteredWords = [];
-    this.currentLevel = 'all';
     this.currentStatus = 'all';
     this.currentStage = 'all';
-    this.currentTopic = 'all';
-    this.currentPos = 'all';
     this.searchQuery = '';
     this.currentPage = 1;
     this.pageSize = 24;
@@ -49,10 +46,6 @@ class DictionaryPageApp {
     if (stageParam) {
       // Chặng không hợp lệ → 'all' (khớp với bộ lọc thực tế được áp dụng)
       this.currentStage = String(parseStage(stageParam));
-    }
-    const levelParam = params.get('level');
-    if (levelParam) {
-      this.currentLevel = levelParam.toUpperCase();
     }
   }
 

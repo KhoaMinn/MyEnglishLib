@@ -1,21 +1,22 @@
 // ==========================================================================
 // MYENGLISHLIB - SMART ACTIVE STUDY TIMER
 // Tự động đếm thời gian học tập thực tế của người dùng
-// Tự dừng khi ẩn tab (Page Visibility) hoặc không thao tác quá 60s (Anti-AFK)
+// Chỉ đếm khi tab đang hiện + có focus + còn thao tác trong 60s (Anti-AFK).
+// Đếm theo timestamp (study-clock.js), không theo số lần setInterval nổ.
 // ==========================================================================
 
 import { storage } from './storage.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
+import { createStudyClock } from './study-clock.js';
 
 const IDLE_TIMEOUT_MS = 60 * 1000; // 60 giây không tương tác -> xem như AFK
+const MAX_GAP_MS = 5 * 1000;       // Gián đoạn dài hơn (ngủ máy, treo) chỉ tính tối đa 5s
 const FLUSH_INTERVAL_SEC = 15;     // Lưu vào storage mỗi 15 giây
+const TICK_MS = 1000;
 
 class StudyTimer {
   constructor() {
-    this.isActive = true;
-    this.isTabVisible = !document.hidden;
-    this.lastActivityTime = Date.now();
-    this.bufferedSeconds = 0;
+    this.clock = createStudyClock({ idleMs: IDLE_TIMEOUT_MS, maxGapMs: MAX_GAP_MS });
     this.timerId = null;
 
     this.init();
@@ -29,21 +30,19 @@ class StudyTimer {
   }
 
   bindActivityListeners() {
-    const onUserActive = () => {
-      this.lastActivityTime = Date.now();
-      this.isActive = true;
-    };
+    const onUserActive = () => this.clock.activity();
 
     ['mousemove', 'keydown', 'touchstart', 'scroll', 'click'].forEach(evt => {
       window.addEventListener(evt, onUserActive, { passive: true });
     });
+    // Quay lại tab / cửa sổ cũng là một lần thao tác
+    window.addEventListener('focus', onUserActive);
   }
 
   bindVisibilityListeners() {
     document.addEventListener('visibilitychange', () => {
-      this.isTabVisible = !document.hidden;
-      if (this.isTabVisible) {
-        this.lastActivityTime = Date.now();
+      if (document.visibilityState === 'visible') {
+        this.clock.activity();
       } else {
         // Tab bị ẩn -> flush ngay số giây đã tích lũy
         this.flush();
@@ -52,48 +51,38 @@ class StudyTimer {
   }
 
   bindUnloadListener() {
-    window.addEventListener('beforeunload', () => {
-      this.flush();
-    });
+    // pagehide tin cậy hơn beforeunload (đặc biệt trên mobile / bfcache)
+    window.addEventListener('pagehide', () => this.flush());
   }
 
   startHeartbeat() {
     if (this.timerId) clearInterval(this.timerId);
 
     this.timerId = setInterval(() => {
-      const now = Date.now();
-      const isNotIdle = (now - this.lastActivityTime) < IDLE_TIMEOUT_MS;
+      const counted = this.clock.tick({
+        visible: document.visibilityState === 'visible',
+        focused: document.hasFocus()
+      });
+      if (counted <= 0) return;
 
-      // Chỉ đếm giây khi tab đang mở VÀ người dùng có tương tác gần đây
-      if (this.isTabVisible && isNotIdle) {
-        this.bufferedSeconds += 1;
-
-        if (this.bufferedSeconds >= FLUSH_INTERVAL_SEC) {
-          this.flush();
-        }
-
-        // Bắn event để UI có thể cập nhật thời gian nếu muốn
-        eventBus.emit(EVENTS.STUDY_TIME_TICK, {
-          totalSeconds: storage.getStudyTime() + this.bufferedSeconds
-        });
+      if (this.clock.peekSeconds() >= FLUSH_INTERVAL_SEC) {
+        this.flush();
       }
-    }, 1000);
+
+      // Bắn event để UI có thể cập nhật thời gian nếu muốn
+      eventBus.emit(EVENTS.STUDY_TIME_TICK, {
+        totalSeconds: storage.getStudyTime() + this.clock.peekSeconds()
+      });
+    }, TICK_MS);
   }
 
   flush() {
-    if (this.bufferedSeconds > 0) {
-      storage.addStudyTime(this.bufferedSeconds);
-      this.bufferedSeconds = 0;
-    }
+    const seconds = this.clock.drain();
+    if (seconds > 0) storage.addStudyTime(seconds);
   }
 
   reset() {
-    this.bufferedSeconds = 0;
-    this.lastActivityTime = Date.now();
-  }
-
-  getCurrentSessionSeconds() {
-    return this.bufferedSeconds;
+    this.clock.reset();
   }
 }
 

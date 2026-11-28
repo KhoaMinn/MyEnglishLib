@@ -7,27 +7,40 @@
 import { db, auth } from '../core/firebase.js';
 import {
   collection,
-  doc,
-  setDoc,
   getDocs,
+  getCountFromServer,
   query,
+  where,
+  orderBy,
   limit
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 import { storage } from '../core/storage.js';
 import { authManager } from '../core/auth.js';
 import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
 import { formatStudyTime } from '../utils/format.js';
-import { ICONS } from '../utils/icons.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
 import { showToast } from '../components/notification-modal.js';
+import {
+  sortEntries,
+  rankOf,
+  rankFromGreaterCount,
+  toMillis,
+  isOnline,
+  minutesSinceActive,
+  createThrottle
+} from '../core/leaderboard-rank.js';
 
-
+const PAGE_SIZE = 50;                 // số hàng tải mỗi lần (chỉ hiển thị top 20)
+const REFETCH_INTERVAL_MS = 60 * 1000; // LEADERBOARD_SYNCED: tối đa 1 lần tải lại mỗi phút
 
 class LeaderboardController {
   constructor() {
     this.container = document.getElementById('leaderboardSection');
     this.usersList = [];
-    this.isCloudLoaded = false;
+    this.remoteRank = null;   // hạng của tôi khi không nằm trong trang đã tải (đếm từ server)
+    this.meExcluded = false;  // true: tôi nằm ngoài trang -> không đưa vào usersList
+    this.fetchSeq = 0;        // bỏ kết quả của lần tải cũ hơn
+    this.ready = false;       // đã có kết quả tải đầu tiên
 
     this.init();
   }
@@ -39,30 +52,38 @@ class LeaderboardController {
     if (!this.container.querySelector('.leaderboard-skeleton-wrapper')) {
       this.renderSkeleton();
     }
-    await this.fetchLeaderboardData();
-    this.render();
 
-    // Lắng nghe khi có bài kiểm tra hoàn thành hoặc auth thay đổi
+    // Đăng ký listener TRƯỚC lần tải đầu để không bỏ lỡ sự kiện đến trong lúc tải
+    const throttledRefetch = createThrottle(() => this.refetchAndRender(), REFETCH_INTERVAL_MS);
+
     eventBus.on(EVENTS.TEST_COMPLETED, () => {
       this.refreshUserInList();
-      this.render();
+      if (this.ready) this.render();
     });
 
-    eventBus.on(EVENTS.AUTH_STATE_CHANGED, async () => {
-      await this.fetchLeaderboardData();
-      this.render();
+    eventBus.on(EVENTS.AUTH_STATE_CHANGED, () => {
+      this.refetchAndRender();
     });
 
-    eventBus.on(EVENTS.LEADERBOARD_SYNCED, async () => {
-      await this.fetchLeaderboardData();
-      this.render();
+    eventBus.on(EVENTS.LEADERBOARD_SYNCED, () => {
+      throttledRefetch.call();
     });
 
     // Cập nhật định kỳ mỗi khi bộ đếm giờ studyTimer tích tắc
     eventBus.on(EVENTS.STUDY_TIME_TICK, () => {
       this.refreshUserInList();
-      this.updateUserCardLive();
+      if (this.ready) this.updateUserCardLive();
     });
+
+    await this.refetchAndRender();
+  }
+
+  async refetchAndRender() {
+    const seq = ++this.fetchSeq;
+    await this.fetchLeaderboardData(seq);
+    if (seq !== this.fetchSeq) return; // đã có lần tải mới hơn
+    this.ready = true;
+    this.render();
   }
 
   bindEvents() {
@@ -81,8 +102,10 @@ class LeaderboardController {
     const completedTests = storage.getCompletedTestsCount();
     const streak = storage.getStreak();
 
+    const id = user ? user.uid : 'guest_current';
     return {
-      uid: user ? user.uid : 'guest_current',
+      id,
+      uid: id,
       displayName: user ? (user.displayName || 'Học viên') : 'Bạn (Chưa đăng nhập)',
       photoURL: user ? (user.photoURL || '') : '',
       isCurrentUser: true,
@@ -105,28 +128,17 @@ class LeaderboardController {
 
   // Định dạng trạng thái hoạt động trực quan
   formatActivityStatus(user) {
-    if (user.isCurrentUser) {
+    if (user.isCurrentUser || isOnline(user)) {
       return {
         isOnline: true,
         text: 'Đang hoạt động'
       };
     }
 
-    const lastActive = user.lastActive || user.updatedAt;
-    if (!lastActive) {
+    // null: không có mốc hợp lệ (thiếu, hoặc nằm ở tương lai -> bỏ qua)
+    const diffMins = minutesSinceActive(user);
+    if (diffMins === null) {
       return { isOnline: false, text: 'Hoạt động gần đây' };
-    }
-
-    const now = Date.now();
-    const target = typeof lastActive === 'number' ? lastActive : new Date(lastActive).getTime();
-    const diffMs = Math.max(0, now - target);
-    const diffMins = Math.floor(diffMs / (60 * 1000));
-
-    if (diffMins < 5) {
-      return {
-        isOnline: true,
-        text: 'Đang hoạt động'
-      };
     }
 
     if (diffMins < 60) {
@@ -151,47 +163,53 @@ class LeaderboardController {
     };
   }
 
-  // Đồng bộ user hiện tại lên collection 'leaderboard'
-  async syncCurrentUserToCloud() {
-    const user = auth.currentUser;
-    if (!user) return;
+  // Document Firestore -> hàng hiển thị. Định danh theo doc id (KHÔNG tin field `uid` trong body).
+  toRow(id, item, currentUid) {
+    return {
+      ...item,
+      id,
+      uid: id,
+      displayName: String(item.displayName || 'Học viên').slice(0, 100),
+      learnedCount: Number(item.learnedCount) || 0,
+      studyTimeSeconds: Number(item.studyTimeSeconds) || 0,
+      completedTests: Number(item.completedTests) || 0,
+      streak: Number(item.streak) || 1,
+      updatedAt: toMillis(item.updatedAt),
+      lastActive: toMillis(item.lastActive),
+      isCurrentUser: currentUid ? id === currentUid : false
+    };
+  }
 
+  // Hạng của người có `learnedCount` = n khi nằm ngoài trang đã tải: 1 + số người có điểm cao hơn.
+  // (Không tách hoà theo thời gian học vì cần composite index; nên có thể cao hơn thực tế vài bậc.)
+  async countRankAbove(n) {
     try {
-      const profile = this.getCurrentUserData();
-      const userRef = doc(db, 'leaderboard', user.uid);
-      await setDoc(userRef, {
-        uid: user.uid,
-        displayName: profile.displayName,
-        photoURL: profile.photoURL,
-        learnedCount: profile.learnedCount,
-        studyTimeSeconds: profile.studyTimeSeconds,
-        completedTests: profile.completedTests,
-        streak: profile.streak,
-        badge: profile.badge,
-        updatedAt: Date.now(),
-        lastActive: Date.now()
-      }, { merge: true });
+      const q = query(collection(db, 'leaderboard'), where('learnedCount', '>', n));
+      const snap = await getCountFromServer(q);
+      return rankFromGreaterCount(snap.data().count);
     } catch (err) {
-      console.warn('[Leaderboard] Chưa thể đồng bộ lên Firestore:', err.message);
+      console.warn('[Leaderboard] Chưa thể tính hạng của bạn:', err.message);
+      return null;
     }
   }
 
-  // Tải danh sách người dùng THẬT từ Firestore (KHÔNG dùng seeds)
-  async fetchLeaderboardData() {
-    let cloudUsers = [];
+  // Tải top người dùng THẬT từ Firestore (KHÔNG dùng seeds)
+  async fetchLeaderboardData(seq = this.fetchSeq) {
+    const uid = auth.currentUser ? auth.currentUser.uid : null;
+    const rows = [];
+    let pageFull = false;
 
     try {
-      const q = query(collection(db, 'leaderboard'), limit(50));
+      const q = query(collection(db, 'leaderboard'), orderBy('learnedCount', 'desc'), limit(PAGE_SIZE));
       const snap = await getDocs(q);
       snap.forEach(d => {
         const item = d.data();
-        if (item && (item.displayName || item.uid)) {
-          cloudUsers.push(item);
-        }
+        if (item && item.displayName) rows.push(this.toRow(d.id, item, uid));
       });
-      this.isCloudLoaded = true;
+      pageFull = snap.size >= PAGE_SIZE;
     } catch (err) {
       console.warn('[Leaderboard] Chưa thể đọc từ Firestore:', err.message);
+      if (this.ready) return; // giữ dữ liệu cũ thay vì xoá bảng
       showToast({
         message: 'Chưa thể tải dữ liệu bảng xếp hạng từ đám mây. Đang hiển thị kết quả ngoại tuyến.',
         type: 'warning',
@@ -199,44 +217,39 @@ class LeaderboardController {
       });
     }
 
-    const map = new Map();
-    cloudUsers.forEach(u => {
-      map.set(u.uid, {
-        ...u,
-        learnedCount: Number(u.learnedCount) || 0,
-        studyTimeSeconds: Number(u.studyTimeSeconds) || 0,
-        completedTests: Number(u.completedTests) || 0,
-        streak: Number(u.streak) || 1,
-        updatedAt: Number(u.updatedAt) || Number(u.lastActive) || 0,
-        isCurrentUser: auth.currentUser ? auth.currentUser.uid === u.uid : false
-      });
-    });
-
-    // Đưa user hiện tại vào map
+    const map = new Map(rows.map(r => [r.id, r]));
     const myData = this.getCurrentUserData();
-    if (auth.currentUser) {
-      map.set(auth.currentUser.uid, {
-        ...(map.get(auth.currentUser.uid) || {}),
-        ...myData,
-        uid: auth.currentUser.uid,
-        isCurrentUser: true
-      });
-    } else {
-      // Khách: Chỉ hiển thị nếu đã có học tập
-      if (myData.learnedCount > 0 || myData.completedTests > 0 || myData.studyTimeSeconds > 0) {
-        map.set(myData.uid, myData);
+    const hasProgress = myData.learnedCount > 0 || myData.completedTests > 0 || myData.studyTimeSeconds > 0;
+    let meExcluded = false;
+    let remoteRank = null;
+
+    if (uid || hasProgress) {
+      // Điểm thấp hơn hàng cuối của trang đầy -> hạng thật nằm ngoài trang, hỏi server
+      const lastLearned = rows.length ? rows[rows.length - 1].learnedCount : 0;
+      if (!map.has(myData.id) && pageFull && myData.learnedCount <= lastLearned) {
+        meExcluded = true;
+        remoteRank = await this.countRankAbove(myData.learnedCount);
+      } else {
+        map.set(myData.id, {
+          ...(map.get(myData.id) || {}),
+          ...myData,
+          isCurrentUser: true
+        });
       }
     }
 
+    if (seq !== this.fetchSeq) return; // có lần tải mới hơn, bỏ kết quả này
     this.usersList = Array.from(map.values());
+    this.meExcluded = meExcluded;
+    this.remoteRank = remoteRank;
   }
 
   refreshUserInList() {
     const myData = this.getCurrentUserData();
-    const idx = this.usersList.findIndex(u => u.uid === myData.uid || u.isCurrentUser);
+    const idx = this.usersList.findIndex(u => u.id === myData.id);
     if (idx !== -1) {
       this.usersList[idx] = { ...this.usersList[idx], ...myData };
-    } else {
+    } else if (!this.meExcluded) {
       if (auth.currentUser || myData.learnedCount > 0 || myData.completedTests > 0 || myData.studyTimeSeconds > 0) {
         this.usersList.push(myData);
       }
@@ -244,18 +257,7 @@ class LeaderboardController {
   }
 
   getSortedList() {
-    const list = [...this.usersList];
-    list.sort((a, b) => {
-      // 1. Số từ vựng đã học nhiều hơn lên trước
-      if (b.learnedCount !== a.learnedCount) {
-        return b.learnedCount - a.learnedCount;
-      }
-      // 2. Nếu bằng nhau: ai đạt được sớm hơn (updatedAt nhỏ hơn) được đặt lên đầu
-      const timeA = a.updatedAt || Infinity;
-      const timeB = b.updatedAt || Infinity;
-      return timeA - timeB;
-    });
-    return list;
+    return sortEntries(this.usersList);
   }
 
   // formatStudyTime is now imported from utils/format.js
@@ -416,8 +418,8 @@ class LeaderboardController {
 
     const sorted = this.getSortedList();
     const myData = this.getCurrentUserData();
-    const myRankIdx = sorted.findIndex(u => u.uid === myData.uid || u.isCurrentUser);
-    const myRank = myRankIdx !== -1 ? myRankIdx + 1 : '-';
+    // Trong trang đã tải thì lấy theo vị trí; ngoài trang thì dùng hạng đếm từ server
+    const myRank = rankOf(sorted, myData.id) ?? this.remoteRank ?? '-';
 
     // Trường hợp hoàn toàn chưa có ai trên bảng xếp hạng
     if (sorted.length === 0) {

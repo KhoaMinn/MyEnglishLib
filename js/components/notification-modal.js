@@ -5,8 +5,24 @@
 
 import { escapeHtml } from '../utils/sanitize.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
+import { createModalQueue } from './modal-queue.js';
 
-let _activeModalResolve = null;
+// Modal xếp hàng FIFO: mở modal thứ hai khi modal đầu còn hiện sẽ chờ tới lượt,
+// mọi promise đều settle đúng một lần (xem modal-queue.js).
+const modalQueue = createModalQueue(presentModal, {
+  onError: (err) => console.error('Lỗi hiển thị modal thông báo:', err)
+});
+
+// Modal hiện ngay sau khi modal trước đóng bỏ qua thao tác người dùng trong khoảng
+// ngắn này, để cú nhấp đúp / phím Esc lặp không đóng nhầm modal kế tiếp.
+const QUEUED_INPUT_GUARD_MS = 300;
+let _ignoreInputUntil = 0;
+
+function closeByUser(confirmed) {
+  if (Date.now() < _ignoreInputUntil) return false;
+  closeNotificationModal(confirmed);
+  return true;
+}
 
 // Tự động lắng nghe sự kiện lỗi tải từ vựng trên toàn hệ thống
 eventBus.on(EVENTS.DATA_LOAD_ERROR, () => {
@@ -77,14 +93,14 @@ function getOrCreateModalElement() {
     // Close on backdrop click
     modal.addEventListener('click', (e) => {
       if (e.target === modal) {
-        closeNotificationModal(false);
+        closeByUser(false);
       }
     });
 
     // Close on Escape key
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && modal.style.display === 'flex') {
-        closeNotificationModal(false);
+        closeByUser(false);
       }
     });
   }
@@ -92,7 +108,7 @@ function getOrCreateModalElement() {
 }
 
 /**
- * Close active notification modal.
+ * Close active notification modal; the next queued modal (if any) shows right after.
  * @param {boolean} confirmed - Whether user confirmed or cancelled/dismissed
  */
 export function closeNotificationModal(confirmed = false) {
@@ -102,11 +118,7 @@ export function closeNotificationModal(confirmed = false) {
     modal.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('modal-open');
   }
-  if (_activeModalResolve) {
-    const resolve = _activeModalResolve;
-    _activeModalResolve = null;
-    resolve(confirmed);
-  }
+  modalQueue.closeCurrent(confirmed);
 }
 
 /**
@@ -119,7 +131,8 @@ export function closeNotificationModal(confirmed = false) {
  * @param {Function} [options.onConfirm] - Callback on confirm
  * @param {string} [options.secondaryText] - Label for secondary button (if any)
  * @param {Function} [options.onSecondary] - Callback on secondary action
- * @returns {Promise<boolean>} Resolves true if confirmed, false if cancelled/closed
+ * @returns {Promise<boolean>} Resolves true if confirmed, false if cancelled/closed.
+ *   If another modal is showing, this one waits in a FIFO queue until it is closed.
  */
 export function showNotificationModal({
   title = 'Thông báo',
@@ -130,58 +143,64 @@ export function showNotificationModal({
   secondaryText = '',
   onSecondary = null
 }) {
-  return new Promise((resolve) => {
-    _activeModalResolve = resolve;
+  return modalQueue.enqueue({ title, message, type, confirmText, onConfirm, secondaryText, onSecondary });
+}
 
-    const modal = getOrCreateModalElement();
-    const iconWrap = modal.querySelector('#appNotificationIconWrap');
-    const titleEl = modal.querySelector('#appNotificationTitle');
-    const descEl = modal.querySelector('#appNotificationDesc');
-    const primaryBtn = modal.querySelector('#btnAppNotificationPrimary');
-    const secondaryBtn = modal.querySelector('#btnAppNotificationSecondary');
+/**
+ * Render one queued modal into the singleton DOM element (called by the queue
+ * when it is this modal's turn).
+ */
+function presentModal({ title, message, type, confirmText, onConfirm, secondaryText, onSecondary }, { queued }) {
+  const modal = getOrCreateModalElement();
+  const iconWrap = modal.querySelector('#appNotificationIconWrap');
+  const titleEl = modal.querySelector('#appNotificationTitle');
+  const descEl = modal.querySelector('#appNotificationDesc');
+  const primaryBtn = modal.querySelector('#btnAppNotificationPrimary');
+  const secondaryBtn = modal.querySelector('#btnAppNotificationSecondary');
 
-    // Setup icon and classes
-    const validTypes = ['warning', 'error', 'info', 'success'];
-    const currentType = validTypes.includes(type) ? type : 'warning';
-    
-    iconWrap.className = `app-notification-icon-wrap is-${currentType}`;
-    iconWrap.innerHTML = ICONS_MAP[currentType] || ICONS_MAP.warning;
+  // Setup icon and classes
+  const validTypes = ['warning', 'error', 'info', 'success'];
+  const currentType = validTypes.includes(type) ? type : 'warning';
 
-    titleEl.textContent = title;
-    descEl.textContent = message;
+  iconWrap.className = `app-notification-icon-wrap is-${currentType}`;
+  iconWrap.innerHTML = ICONS_MAP[currentType] || ICONS_MAP.warning;
 
-    // Primary action button
-    primaryBtn.textContent = confirmText;
-    primaryBtn.className = `btn-primary-3d app-modal-btn is-${currentType}`;
-    
-    primaryBtn.onclick = () => {
-      closeNotificationModal(true);
-      if (typeof onConfirm === 'function') onConfirm();
+  titleEl.textContent = title;
+  descEl.textContent = message;
+
+  // Primary action button
+  primaryBtn.textContent = confirmText;
+  primaryBtn.className = `btn-primary-3d app-modal-btn is-${currentType}`;
+
+  primaryBtn.onclick = () => {
+    if (!closeByUser(true)) return;
+    if (typeof onConfirm === 'function') onConfirm();
+  };
+
+  // Optional secondary button
+  if (secondaryText) {
+    secondaryBtn.style.display = 'inline-flex';
+    secondaryBtn.textContent = secondaryText;
+    secondaryBtn.onclick = () => {
+      if (!closeByUser(false)) return;
+      if (typeof onSecondary === 'function') onSecondary();
     };
+  } else {
+    secondaryBtn.style.display = 'none';
+    secondaryBtn.onclick = null;
+  }
 
-    // Optional secondary button
-    if (secondaryText) {
-      secondaryBtn.style.display = 'inline-flex';
-      secondaryBtn.textContent = secondaryText;
-      secondaryBtn.onclick = () => {
-        closeNotificationModal(false);
-        if (typeof onSecondary === 'function') onSecondary();
-      };
-    } else {
-      secondaryBtn.style.display = 'none';
-      secondaryBtn.onclick = null;
-    }
+  _ignoreInputUntil = queued ? Date.now() + QUEUED_INPUT_GUARD_MS : 0;
 
-    // Show modal
-    modal.style.display = 'flex';
-    modal.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('modal-open');
+  // Show modal
+  modal.style.display = 'flex';
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('modal-open');
 
-    // Auto-focus primary button
-    setTimeout(() => {
-      primaryBtn.focus();
-    }, 50);
-  });
+  // Auto-focus primary button
+  setTimeout(() => {
+    primaryBtn.focus();
+  }, 50);
 }
 
 /**

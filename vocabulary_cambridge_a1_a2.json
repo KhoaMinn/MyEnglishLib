@@ -433,8 +433,8 @@
       "topic": "Personal information",
       "meaning_en": "to have a particular name",
       "meaning_vi": "được gọi là, có tên là",
-      "example_en": "The new puppy is called Max.",
-      "example_vi": "Chú cún mới có tên là Max.",
+      "example_en": "Our new puppy will be called Max.",
+      "example_vi": "Chú cún mới của chúng tôi sẽ có tên là Max.",
       "note": ""
     },
     {
@@ -977,8 +977,8 @@
       "topic": "Transport",
       "meaning_en": "to reach and get on a bus, train, or plane",
       "meaning_vi": "bắt kịp (xe buýt, tàu)",
-      "example_en": "Hurry up or we will miss the bus!",
-      "example_vi": "Nhanh lên nếu không chúng ta sẽ lỡ xe buýt!",
+      "example_en": "Hurry up, or we will not catch the bus!",
+      "example_vi": "Nhanh lên, nếu không chúng ta sẽ không bắt kịp xe buýt!",
       "note": "e.g. a bus"
     },
     {
@@ -2320,8 +2320,8 @@
       "topic": "Transport",
       "meaning_en": "to step onto a bus, train, or plane",
       "meaning_vi": "lên xe (buýt, tàu)",
-      "example_en": "She got on the bus quickly.",
-      "example_vi": "Cô ấy nhanh chóng bước lên xe buýt.",
+      "example_en": "Let's get on the bus before it leaves.",
+      "example_vi": "Chúng ta lên xe buýt trước khi xe chạy nhé.",
       "note": ""
     },
     {
@@ -3238,8 +3238,8 @@
       "topic": "Actions",
       "meaning_en": "to try to find someone or something",
       "meaning_vi": "tìm kiếm",
-      "example_en": "I am looking for my English notebook.",
-      "example_vi": "Tôi đang tìm kiếm cuốn vở tiếng Anh của mình.",
+      "example_en": "Can you help me look for my English notebook?",
+      "example_vi": "Bạn có thể giúp tôi tìm cuốn vở tiếng Anh của mình không?",
       "note": ""
     },
     {
@@ -8814,8 +8814,8 @@
       "topic": "Actions",
       "meaning_en": "to lose your balance and collapse to the ground",
       "meaning_vi": "ngã lộn nhào, vấp ngã",
-      "example_en": "He ran too fast and fell over the football.",
-      "example_vi": "Cậu ấy chạy quá nhanh và vấp ngã qua quả bóng.",
+      "example_en": "Be careful, or you will fall over the football.",
+      "example_vi": "Cẩn thận kẻo bạn vấp ngã qua quả bóng đấy.",
       "note": ""
     },
     {
@@ -9018,8 +9018,8 @@
       "topic": "The world around us",
       "meaning_en": "combustion or burning that produces light and heat",
       "meaning_vi": "ngọn lửa, đám cháy",
-      "example_en": "We gathered around the campfire to sing songs.",
-      "example_vi": "Chúng tôi quây quần bên đống lửa trại để hát ca.",
+      "example_en": "We gathered around the fire to sing songs.",
+      "example_vi": "Chúng tôi quây quần bên đống lửa để hát ca.",
       "note": ""
     },
     {
@@ -10616,7 +10616,7 @@
       "topic": "Descriptions & nature",
       "meaning_en": "providing light; not dark; or not heavy",
       "meaning_vi": "ánh sáng; sáng sủa, nhẹ nhàng",
-      "example_en": "The room was filled with natural sunlight.",
+      "example_en": "The room was filled with natural light.",
       "example_vi": "Căn phòng tràn ngập ánh sáng tự nhiên.",
       "note": ""
     },
@@ -10650,8 +10650,8 @@
       "topic": "Actions & family",
       "meaning_en": "to take care of someone or something",
       "meaning_vi": "chăm sóc, trông nom",
-      "example_en": "She looks after her baby sister after school.",
-      "example_vi": "Cô ấy chăm sóc em gái nhỏ của mình sau giờ học.",
+      "example_en": "I look after my baby sister after school.",
+      "example_vi": "Tôi chăm sóc em gái nhỏ của mình sau giờ học.",
       "note": ""
     },
     {
@@ -10667,8 +10667,8 @@
       "topic": "Descriptions",
       "meaning_en": "to resemble someone or something in appearance",
       "meaning_vi": "trông giống như",
-      "example_en": "He looks like his father when he smiles.",
-      "example_vi": "Cậu ấy trông giống hệt bố mình khi cười.",
+      "example_en": "Many people say I look like my mother.",
+      "example_vi": "Nhiều người nói tôi trông giống mẹ.",
       "note": ""
     },
     {
