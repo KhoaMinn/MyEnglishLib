@@ -72,6 +72,22 @@ export async function submitGameScore(gameId, { score, wordsHit, bestCombo }) {
   return { isNewBest: true, best: score, saved: true };
 }
 
+/**
+ * Kỷ lục của người chơi: lấy ngay bản trên máy, nếu đã đăng nhập thì đồng bộ với bản trên mây
+ * (chơi trên máy mới vẫn thấy đúng kỷ lục). Không bao giờ ném lỗi.
+ */
+export async function fetchMyBest(gameId) {
+  let best = getLocalBest(gameId);
+  const user = auth.currentUser;
+  if (!user) return best;
+  try {
+    const snap = await getDoc(doc(scoresCol(gameId), user.uid));
+    if (snap.exists()) best = Math.max(best, snap.data().score || 0);
+    setLocalBest(gameId, best);
+  } catch (e) { /* offline / chưa deploy rules: dùng bản trên máy */ }
+  return best;
+}
+
 /** Top N người điểm cao nhất */
 export async function fetchTopScores(gameId, n = 10) {
   const snap = await getDocs(query(scoresCol(gameId), orderBy('score', 'desc'), limit(n)));

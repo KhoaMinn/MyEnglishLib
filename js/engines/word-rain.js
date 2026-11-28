@@ -13,7 +13,9 @@ import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
 import { shuffle } from '../utils/shuffle.js';
 import { ICONS } from '../utils/icons.js';
 import { normalizeAnswer, acceptedAnswers, promptOf, fillHint, hintWord, wordPoints, MAX_COMBO_MULTIPLIER } from './word-rain-rules.js';
-import { submitGameScore, fetchTopScores, fetchRankInfo, getLocalBest } from '../core/game-scores.js';
+import { submitGameScore, fetchTopScores, fetchRankInfo, getLocalBest, fetchMyBest } from '../core/game-scores.js';
+import { sfx } from '../shared/sfx.js';
+import { launchConfetti } from '../components/confetti.js';
 
 export const WORD_RAIN_GAME_ID = 'wordRain';
 
@@ -24,6 +26,8 @@ const SPAWN_MS = (FALL_SECONDS / TILES_IN_FLIGHT) * 1000;
 const SOUND_KEY = 'myenglishlib_wordrain_sound';
 const HIT_HOLD_MS = 380;          // ô gõ đúng đứng lại khoe đủ chữ trước khi nổ
 const HIT_TOTAL_MS = 900;
+const COMBO_MILESTONE = 5;        // mỗi 5 từ đúng liên tiếp bung banner khen
+const MILESTONE_TITLES = ['Tuyệt Vời!', 'Xuất Sắc!', 'Siêu Đỉnh!', 'Không Thể Cản!'];
 
 export class WordRainEngine {
   constructor(container, options = {}) {
@@ -31,6 +35,11 @@ export class WordRainEngine {
     this.onComplete = options.onComplete || null;
     this.onReconfigure = null;
     this.allWords = options.allWords || [];
+    // Ôn Sổ từ sai: luôn chơi kiểu ôn (gõ đúng mỗi từ một lần), không tính là bài kiểm tra,
+    // không ghi điểm bảng xếp hạng. onRestart / backLabel do trang Sổ từ sai cấp.
+    this.mistakeBank = !!options.mistakeBank;
+    this.onRestart = options.onRestart || null;
+    this.backLabel = options.backLabel || 'Thiết Lập Bài Mới';
     this.soundOn = this.readSoundPref();
     this.rafId = null;
     this.timers = new Set();
@@ -63,6 +72,7 @@ export class WordRainEngine {
   start(words, { practice = false, ranked = false } = {}) {
     this.stopLoop();
     this.sourceWords = words;
+    if (this.mistakeBank) { practice = true; ranked = false; }
     this.practice = practice;
     this.ranked = ranked && !practice;
     if (!practice) this.rankedRound = ranked;
@@ -83,7 +93,20 @@ export class WordRainEngine {
     this.nextId = 1;
     this.running = false;
     this.paused = false;
+    this.invalidTyping = false;
+    // Kỷ lục để vượt (chỉ lượt tính xếp hạng): lấy ngay bản trên máy, đồng bộ bản trên mây sau
+    this.recordToBeat = this.ranked ? getLocalBest(WORD_RAIN_GAME_ID) : 0;
+    this.recordBroken = false;
     this.renderShell();
+    this.updateRecord();
+    if (this.ranked) {
+      fetchMyBest(WORD_RAIN_GAME_ID).then(best => {
+        if (best > this.recordToBeat && !this.recordBroken) {
+          this.recordToBeat = best;
+          this.updateRecord();
+        }
+      });
+    }
     this.countdown();
   }
 
@@ -114,15 +137,19 @@ export class WordRainEngine {
       <div class="wr-wrapper">
         <div class="wr-hud">
           <div class="wr-hud-left">
-            <span class="wr-score">Điểm: <strong id="wrScore">0</strong></span>
-            <span class="wr-combo" id="wrCombo" hidden>Combo x1</span>
+            <span class="wr-score"><span class="wr-score-label">Điểm:</span> <strong id="wrScore">0</strong></span>
           </div>
           <div class="wr-hud-right">
             <span class="wr-timer" id="wrTimer"></span>
-            <button type="button" class="wr-icon-btn" id="wrSoundBtn" title="Bật/tắt đọc từ"></button>
+            <button type="button" class="wr-icon-btn" id="wrSoundBtn" title="Bật/tắt âm thanh"></button>
             <button type="button" class="wr-icon-btn" id="wrPauseBtn" title="Tạm dừng" aria-label="Tạm dừng">${ICONS.pause(18)}</button>
           </div>
         </div>
+        ${this.ranked ? `
+        <div class="wr-record" id="wrRecord">
+          <div class="wr-record-track"><div class="wr-record-fill" id="wrRecordFill"></div></div>
+          <span class="wr-record-label" id="wrRecordLabel"></span>
+        </div>` : ''}
         <div class="wr-area" id="wrArea">
           <div class="wr-floor"><span>vạch đáy</span></div>
           <div class="wr-overlay" id="wrOverlay"></div>
@@ -163,16 +190,11 @@ export class WordRainEngine {
     const btn = this.container.querySelector('#wrSoundBtn');
     if (!btn) return;
     btn.classList.toggle('is-off', !this.soundOn);
-    btn.setAttribute('aria-label', this.soundOn ? 'Tắt đọc từ' : 'Bật đọc từ');
+    btn.setAttribute('aria-label', this.soundOn ? 'Tắt âm thanh' : 'Bật âm thanh');
     btn.innerHTML = this.soundOn ? ICONS.speakerLoud(18) : ICONS.speakerOff(18);
   }
 
   updateHud() {
-    const c = this.container.querySelector('#wrCombo');
-    if (c) {
-      c.hidden = this.combo < 2;
-      c.textContent = `Combo x${Math.min(this.combo, MAX_COMBO_MULTIPLIER)}`;
-    }
     const tm = this.container.querySelector('#wrTimer');
     if (tm) {
       if (this.practice) {
@@ -183,6 +205,48 @@ export class WordRainEngine {
         tm.classList.toggle('is-ending', sec <= 10);
       }
     }
+  }
+
+  // Thanh "tiến tới kỷ lục" dưới HUD
+  updateRecord() {
+    const wrap = this.container.querySelector('#wrRecord');
+    if (!wrap) return;
+    const fill = wrap.querySelector('#wrRecordFill');
+    const label = wrap.querySelector('#wrRecordLabel');
+    const record = this.recordToBeat;
+    wrap.classList.toggle('is-first', record <= 0);
+    wrap.classList.toggle('is-broken', this.recordBroken);
+    if (record <= 0) {
+      label.textContent = 'Chưa có kỷ lục · lượt này sẽ là kỷ lục đầu tiên';
+      fill.style.setProperty('--progress', '0');
+    } else if (this.recordBroken) {
+      label.textContent = `Kỷ lục mới: ${this.score}`;
+      fill.style.setProperty('--progress', '1');
+    } else {
+      label.textContent = `Kỷ lục ${record} · còn ${record - this.score}`;
+      fill.style.setProperty('--progress', String(Math.min(this.score / record, 1)));
+    }
+  }
+
+  // Banner giữa khung chơi: mốc combo, phá kỷ lục
+  banner(title, sub, cls = '') {
+    this.area.querySelector('.wr-banner')?.remove();
+    const b = document.createElement('div');
+    b.className = `wr-banner ${cls}`;
+    const t = document.createElement('strong');
+    t.textContent = title;
+    b.appendChild(t);
+    if (sub) {
+      const s = document.createElement('span');
+      s.textContent = sub;
+      b.appendChild(s);
+    }
+    this.area.appendChild(b);
+    this.later(() => b.remove(), 1500);
+  }
+
+  playSfx(name, ...args) {
+    if (this.soundOn) sfx[name](...args);
   }
 
   // Điểm trên HUD đếm dần lên giá trị mới và nảy nhẹ
@@ -300,6 +364,13 @@ export class WordRainEngine {
     if (Math.ceil(this.timeLeft) !== this._lastSec) {
       this._lastSec = Math.ceil(this.timeLeft);
       this.updateHud();
+      if (!this.practice && this._lastSec <= 10 && this._lastSec > 0) {
+        this.playSfx('tick', this._lastSec <= 3);
+        const tm = this.container.querySelector('#wrTimer');
+        tm?.classList.remove('is-tick');
+        void tm?.offsetWidth;
+        tm?.classList.add('is-tick');
+      }
     }
     this.rafId = requestAnimationFrame(next => this.loop(next));
   }
@@ -395,7 +466,7 @@ export class WordRainEngine {
       f.appendChild(c);
     }
     this.area.appendChild(f);
-    this.later(() => f.remove(), 1300);
+    this.later(() => f.remove(), HIT_TOTAL_MS);   // mờ dần cùng lúc với ô vừa phá
   }
 
   floatText(x, y, text, cls) {
@@ -438,10 +509,21 @@ export class WordRainEngine {
 
   onType() {
     if (!this.running) return;
-    this.input.classList.remove('is-wrong');
     const n = normalizeAnswer(this.input.value);
     this.markTargets();
-    if (!n) return;
+    const invalid = !!n && !this.tiles.some(t => [...t.answers].some(a => a.startsWith(n)));
+    if (invalid && !this.invalidTyping) {
+      // vừa gõ lệch khỏi mọi ô: rung + "bẹp" một lần, chưa mất combo (chỉ Enter sai mới mất)
+      this.shakeInput();
+      this.playSfx('wrong');
+    } else {
+      this.playSfx('key');
+    }
+    if (!invalid) {
+      this.input.classList.remove('is-wrong');
+    }
+    this.invalidTyping = invalid;
+    if (!n || invalid) return;
     const matches = this.matchingTiles(n);
     if (matches.length === 0) return;
     // Chỉ chờ Enter khi một ô KHÁC có đáp án dài hơn bắt đầu bằng chữ đang gõ (vd. "car" và "carpet").
@@ -463,10 +545,15 @@ export class WordRainEngine {
     }
     this.combo = 0;
     this.updateHud();
+    this.shakeInput();
+    this.playSfx('wrong');
+    this.input.select();
+  }
+
+  shakeInput() {
     this.input.classList.remove('is-wrong');
     void this.input.offsetWidth;
     this.input.classList.add('is-wrong');
-    this.input.select();
   }
 
   hitTile(t) {
@@ -476,6 +563,8 @@ export class WordRainEngine {
     this.score += points;
     this.hits++;
     this.input.value = '';
+    this.input.classList.remove('is-wrong');
+    this.invalidTyping = false;
     // Ô đứng lại, hiện đủ chữ màu xanh, nảy lên rồi mới nổ tung
     t.el.classList.remove('is-target', 'is-danger');
     this.revealWord(t);
@@ -489,6 +578,9 @@ export class WordRainEngine {
     this.markTargets();
     this.updateHud();
     this.animateScore();
+    this.playSfx('hit', this.combo);
+    this.celebrate();
+    this.updateRecord();
     storage.recordWordInteraction(t.item.id, 'correct', { type: 'word-rain' });
     if (this.soundOn) audioPlayer.speak(hintWord(t.item.word), 1);
     if (this.remaining) {
@@ -498,11 +590,28 @@ export class WordRainEngine {
     }
   }
 
+  // Khen khi đạt mốc combo; phá kỷ lục giữa trận thì ưu tiên ăn mừng kỷ lục
+  celebrate() {
+    if (this.ranked && this.recordToBeat > 0 && !this.recordBroken && this.score > this.recordToBeat) {
+      this.recordBroken = true;
+      this.banner('Phá Kỷ Lục!', `Vượt mốc ${this.recordToBeat} điểm`, 'is-record');
+      this.later(() => this.playSfx('fanfare'), 120);
+      launchConfetti(this.area, { count: 45, duration: 1800 });
+      return;
+    }
+    if (this.combo > 0 && this.combo % COMBO_MILESTONE === 0) {
+      const idx = Math.min(this.combo / COMBO_MILESTONE - 1, MILESTONE_TITLES.length - 1);
+      this.banner(MILESTONE_TITLES[idx], `${this.combo} từ đúng liên tiếp`);
+      this.later(() => this.playSfx('milestone'), 120);
+    }
+  }
+
   missTile(t) {
     // Không mất tim: chỉ mất combo, hiện đáp án để nhớ và lưu vào Sổ từ sai
     this.revealWord(t);
     this.removeTile(t, 'is-missed', 700);
     this.combo = 0;
+    this.playSfx('miss');
     this.missed.push(t.item);
     storage.recordWordInteraction(t.item.id, 'wrong', { type: 'word-rain' });
     this.updateHud();
@@ -518,24 +627,29 @@ export class WordRainEngine {
     this.input.disabled = true;
     this.tiles.forEach(t => t.el.classList.add('is-frozen'));
     this.showOverlay(`<div class="wr-overlay-title">${escapeHtml(title)}</div>`);
+    this.playSfx(this.practice ? 'fanfare' : 'end');
     this.later(() => this.renderResult(), 1100);
   }
 
   async renderResult() {
+    this._celebratedResult = false;
     const topBar = this.container.closest('section')?.querySelector('.exercise-top-bar');
     if (topBar) topBar.style.display = 'none';
 
     const total = this.hits + this.missed.length;
-    storage.incrementCompletedTests();
-    try {
-      storage.recordAttempt({
-        type: 'word-rain',
-        score: this.hits,
-        total,
-        percentage: total ? Math.round((this.hits / total) * 100) : 0
-      });
-    } catch (e) {
-      console.warn('[WordRain] Lỗi recordAttempt:', e);
+    // Ôn Sổ từ sai không tính là bài kiểm tra (không vào lịch sử làm bài / bảng xếp hạng chung)
+    if (!this.mistakeBank) {
+      storage.incrementCompletedTests();
+      try {
+        storage.recordAttempt({
+          type: 'word-rain',
+          score: this.hits,
+          total,
+          percentage: total ? Math.round((this.hits / total) * 100) : 0
+        });
+      } catch (e) {
+        console.warn('[WordRain] Lỗi recordAttempt:', e);
+      }
     }
 
     const prevBest = getLocalBest(WORD_RAIN_GAME_ID);
@@ -546,7 +660,7 @@ export class WordRainEngine {
       <div class="wr-result">
         <div class="wr-result-card">
           <div class="wr-result-head">
-            <p class="wr-result-label">${this.practice ? 'Ôn Lại Từ Bị Lỡ' : 'Kết Thúc Lượt Chơi'}</p>
+            <p class="wr-result-label">${this.mistakeBank ? 'Ôn Từ Sai' : (this.practice ? 'Ôn Lại Từ Bị Lỡ' : 'Kết Thúc Lượt Chơi')}</p>
             <div class="wr-result-score">${this.score}</div>
             <p class="wr-result-unit">điểm</p>
             <div class="wr-result-badge" id="wrBestBadge" hidden></div>
@@ -558,6 +672,10 @@ export class WordRainEngine {
             <div><strong>${uniqueMissed.length}</strong><span>từ bị lỡ</span></div>
           </div>
 
+          ${this.mistakeBank ? `
+          <div class="wr-rank-panel" id="wrRankPanel">
+            <p class="wr-rank-note">Ôn từ sai không tính vào bảng xếp hạng.</p>
+          </div>` : `
           <div class="wr-rank-panel" id="wrRankPanel">
             <div class="wr-rank-title">Bảng Xếp Hạng Mưa Từ</div>
             ${!this.practice && !this.ranked
@@ -568,13 +686,13 @@ export class WordRainEngine {
                 ? '<p class="wr-rank-note">Lượt ôn lại từ lỡ không tính vào bảng xếp hạng.</p>'
                 : '<div class="wr-rank-loading"><span></span><span></span><span></span></div>'}
             </div>
-          </div>
+          </div>`}
 
           ${uniqueMissed.length ? `
             <div class="wr-missed">
               <div class="wr-missed-head">
                 <span>Từ bị lỡ (${uniqueMissed.length})</span>
-                <span class="wr-missed-tag">Đã lưu vào Sổ từ sai</span>
+                <span class="wr-missed-tag">${this.mistakeBank ? 'Vẫn trong Sổ từ sai' : 'Đã lưu vào Sổ từ sai'}</span>
               </div>
               <div class="wr-missed-list">
                 ${uniqueMissed.map(w => `
@@ -588,18 +706,28 @@ export class WordRainEngine {
           <div class="wr-result-actions">
             <button type="button" class="btn-3d-primary" id="wrPlayAgain">Chơi Lại</button>
             ${uniqueMissed.length ? `<button type="button" class="btn-3d-secondary" id="wrRetryMissed">Ôn ${uniqueMissed.length} Từ Bị Lỡ</button>` : ''}
-            <button type="button" class="btn-3d-secondary" id="wrReconfig">Thiết Lập Bài Mới</button>
+            <button type="button" class="btn-3d-secondary" id="wrReconfig">${escapeHtml(this.backLabel)}</button>
           </div>
         </div>
       </div>
     `;
 
-    this.container.querySelector('#wrPlayAgain').addEventListener('click', () => this.start(this.sourceWords, { ranked: this.rankedRound }));
+    this.container.querySelector('#wrPlayAgain').addEventListener('click', () => {
+      if (this.onRestart) this.onRestart();
+      else this.start(this.sourceWords, { ranked: this.rankedRound });
+    });
     this.container.querySelector('#wrRetryMissed')?.addEventListener('click', () => this.start(uniqueMissed, { practice: true }));
     this.container.querySelector('#wrReconfig').addEventListener('click', () => this.onReconfigure?.());
 
     if (this.onComplete) this.onComplete({ score: this.score, hits: this.hits, total });
-    if (!this.practice) await this.loadRanking(prevBest);
+    // Nhạc hiện kết quả; nếu lượt này phá kỷ lục thì để dành cho kèn chiến thắng
+    const likelyNewBest = this.ranked && this.score > 0 && this.score > prevBest;
+    if (!this.practice && !likelyNewBest) this.playSfx('result');
+    if (this.practice) {
+      launchConfetti(this.container.querySelector('.wr-result-card'));
+      return;
+    }
+    await this.loadRanking(prevBest);
   }
 
   async loadRanking(prevBest) {
@@ -619,6 +747,11 @@ export class WordRainEngine {
       badge.hidden = false;
       badge.className = `wr-result-badge ${isNewBest ? 'is-new' : ''}`;
       badge.textContent = isNewBest ? 'Kỷ lục mới!' : `Kỷ lục của bạn: ${best}`;
+    }
+    if (isNewBest && !this._celebratedResult) {
+      this._celebratedResult = true;
+      launchConfetti(this.container.querySelector('.wr-result-card'));
+      this.playSfx('fanfare');
     }
 
     if (!body || !this.container.contains(body)) return;

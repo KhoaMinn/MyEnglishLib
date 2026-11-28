@@ -2,8 +2,8 @@
 
 Quy chuẩn giao diện **đang chạy thật** trong code (audit ngày 2026-11-28 từ `css/*.css`, 9 trang HTML và `js/components/`). Đọc trước khi thêm trang, component hoặc sửa giao diện.
 
-**Thứ tự ưu tiên khi có mâu thuẫn:** code hiện tại trong `css/` > tài liệu này > [`style.md`](../style.md).
-`style.md` là bản phân tích gốc của Mochi IELTS (nguồn cảm hứng, chỉ một màu xanh `#4786E3`). Site đã phát triển thành hệ **đa theme**, mặc định là **Rose Đỏ** — mọi mã HEX xanh trong `style.md` chỉ đúng với theme `ocean`.
+**Thứ tự ưu tiên khi có mâu thuẫn:** code hiện tại trong `css/` > tài liệu này > [`mochi-style-goc.md`](mochi-style-goc.md).
+`mochi-style-goc.md` là bản phân tích gốc của Mochi IELTS (nguồn cảm hứng, chỉ một màu xanh `#4786E3`). Site đã phát triển thành hệ **đa theme**, mặc định là **Rose Đỏ** — mọi mã HEX xanh trong file đó chỉ đúng với theme `ocean`.
 
 ---
 
@@ -23,7 +23,7 @@ Quy chuẩn giao diện **đang chạy thật** trong code (audit ngày 2026-11-
 
 Màu thương hiệu **luôn lấy qua CSS variable**, vì người dùng đổi theme lúc chạy (`<html data-theme="...">`, lưu ở `localStorage['myenglishlib_theme']`). Một mã HEX thương hiệu viết cứng sẽ chỉ đúng ở 1/10 theme.
 
-Tên biến giữ chữ `blue` vì lịch sử (từ `style.md`) — **`--primary-blue` nghĩa là "màu chủ đạo của theme hiện tại"**, không phải màu xanh.
+Tên biến giữ chữ `blue` vì lịch sử (từ bản Mochi gốc) — **`--primary-blue` nghĩa là "màu chủ đạo của theme hiện tại"**, không phải màu xanh.
 
 | Token | Vai trò |
 |---|---|
@@ -53,7 +53,7 @@ Khai báo trong [`js/components/theme.js`](../js/components/theme.js) (`THEMES`)
 
 4 theme `chamomile`, `coral-pink`, `cream-sand`, `apricot-orange` có màu chủ đạo **rất sáng** → chữ trắng trên `--primary-blue` không đọc được. Các theme này có khối override chữ tối riêng:
 
-- `style.css`: ngay sau khối token của từng theme pastel, và phần `PASTEL LIGHT THEMES — Text contrast fix` cuối file.
+- `style.css`: ngay sau khối token của từng theme pastel (ví dụ `.btn-3d-primary` + `.chip-btn.active` dùng chung chữ tối), và phần `PASTEL LIGHT THEMES — Text contrast fix` cuối file.
 - `components.css`: phần `PASTEL LIGHT THEMES — Components text contrast fix` cuối file.
 
 **Khi tạo component mới có nền `--primary-blue` + chữ trắng (hoặc chữ màu `--primary-blue` trên nền trắng), thêm override cho cả 4 theme pastel vào đúng phần trên**, rồi tự kiểm tra bằng cách đổi sang theme `chamomile`.
@@ -212,6 +212,8 @@ Màn kết quả của quiz, fill-blank, scramble và luyện Sổ từ sai dùn
 
 **Mini-game Mưa Từ** (`test.html`, dạng `word-rain`) là ngoại lệ có chủ đích của luồng trên: chơi theo lượt 2 phút (không có tim) nên ẩn ô "Số Lượng Câu Hỏi" (`#setupTestCountField[hidden]`), không lưu/khôi phục bài dở, và màn kết quả có bảng xếp hạng riêng — chỉ lượt chơi "Tất cả 10 chặng" + trạng thái "Tất cả" mới được ghi điểm (callout `.wr-rank-unranked` báo khi không tính). Style ở [`css/word-rain.css`](../css/word-rain.css) (tiền tố `.wr-`, gồm cả override theme pastel của game); điểm lưu ở Firestore `games/{gameId}/scores/{uid}` qua [`js/core/game-scores.js`](../js/core/game-scores.js) — mini-game sau dùng lại module này với `gameId` mới và thêm `gameId` vào `firestore.rules`.
 
+**Sổ từ sai** (`mistakes.html`) có hai hình thức ôn: **Trắc Nghiệm** (màn kết quả chung, kind `mistakes`) và **Mưa Từ** (`new WordRainEngine(box, { mistakeBank: true, onRestart, backLabel })`: luôn chơi kiểu ôn — gõ đúng mỗi từ một lần, không giới hạn giờ — không tăng số bài kiểm tra, không ghi lịch sử làm bài, không ghi điểm bảng xếp hạng). Số lượng chọn 10/20/30/**Tất cả** (`'all'`); chọn từ nào do [`js/core/practice/mistake-targets.js`](../js/core/practice/mistake-targets.js) quyết định (từ sai nhiều nhất trước). Panel chọn là một khung `.dictionary-controls-panel`, bên trong các nhóm `.mistake-setup-field` nền trắng không viền ([`css/mistakes.css`](../css/mistakes.css)).
+
 ---
 
 ## 6. Danh mục component
@@ -237,6 +239,8 @@ Dùng lại class có sẵn trước khi viết CSS mới.
 | Hộp thoại xác nhận/thông báo | `showNotificationModal({ title, message, type, confirmText, secondaryText })` → `Promise<boolean>` | [`notification-modal.js`](../js/components/notification-modal.js) |
 | Toast | `showToast({ message, type, duration })` | notification-modal.js |
 | Skeleton loading | `.skeleton-shimmer` | leaderboard.css |
+| Pháo giấy ăn mừng | `launchConfetti(container, { count, duration })` — tự bỏ qua khi bật giảm chuyển động; CSS `.confetti-*` | [`confetti.js`](../js/components/confetti.js) + components.css |
+| Âm thanh hiệu ứng | `sfx.key()`, `sfx.hit(combo)`, `sfx.result()`, `sfx.miss()`, `sfx.wrong()`, `sfx.tick()`, `sfx.milestone()`, `sfx.fanfare()`, `sfx.end()` (Web Audio, không cần file); luôn đi kèm nút tắt âm thanh | [`sfx.js`](../js/shared/sfx.js) |
 | Icon | `ICONS.<tên>(size, strokeWidth)` — thêm icon mới vào registry này | [`icons.js`](../js/utils/icons.js) |
 | Màn kết quả bài luyện tập | `renderResultScreen(container, input, handlers)` → `{ destroy() }`; logic thuần `resultLayout(input)`. Class `.rs-card`, `.rs-icon.low/.mid/.high`, `.rs-status.pass/.fail`, `.rs-list > .rs-row`, `.rs-perfect`, `.rs-actions` (1 `.btn-3d-primary`, `.rs-secondary` ≤2 `.btn-3d-secondary`, `.rs-link`) | [`result-screen.js`](../js/components/result-screen.js), components.css |
 
@@ -250,7 +254,7 @@ Dùng lại class có sẵn trước khi viết CSS mới.
 
 - **`.mochi-header svg { display: none !important }`**: mọi SVG trong header bị ẩn, trừ danh sách ngoại lệ ngay bên dưới rule đó trong `style.css`. SVG mới trong header phải được thêm vào danh sách ngoại lệ.
 - **`.setup-grid svg { display: none !important }`**: icon trong setup field bị ẩn có chủ đích.
-- **Class chết** (giữ lại từ `style.md`, đang `display: none !important`): `.mochi-hero-banner`, `.mochi-footer`, `.pill-bar`, `.brand-icon`, `.brand-title-group span`. Site không có hero và footer.
+- **Class chết** (giữ lại từ bản Mochi gốc, đang `display: none !important`): `.mochi-hero-banner`, `.mochi-footer`, `.pill-bar`, `.brand-icon`, `.brand-title-group span`. Site không có hero và footer.
 - **Không dùng `?v=`** trong `<script src>`, `<link href>` hay `import`: cùng một module nạp dưới hai URL sẽ chạy hai lần (từng làm `auth.js` khởi tạo hai lần). Độ mới do header `no-cache` trong `firebase.json` lo.
 - **Biến chưa định nghĩa**: `--text-dark`, `--card-bg`, `--radius-card` đang được dùng nhưng không khai báo ở đâu. Dùng `--text-primary`, `--white`, `--radius-pill` thay thế.
 - **Header không cố định** (`position: static`); trên mobile bottom nav là `fixed`, `.app-shell` có `padding-bottom` để tránh bị che — phần tử `fixed` mới ở đáy màn hình phải tính đến 64px này.

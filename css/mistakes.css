@@ -1,0 +1,101 @@
+/* ==========================================================================
+   MYENGLISHLIB - SỔ TỪ SAI (mistakes.html)
+   Khung ngoài là .dictionary-controls-panel (nền tint + bóng mềm); mọi khối
+   bên trong phẳng, không viền (style guide §4.4). Chip là phần tử tương tác.
+   ========================================================================== */
+
+.mistake-setup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* Badge "Số từ cần luyện N" — màu lỗi cố định (§2.4) */
+.mistake-count-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  background: #fee2e2;
+  color: #dc2626;
+  border-radius: var(--radius-full);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.mistake-count-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  background: #e74c3c;
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Nhóm chọn: nền trắng không viền trên nền tint của panel */
+.mistake-setup-field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 20px 18px;
+  box-sizing: border-box;
+  background: var(--white);
+  border-radius: var(--radius-pill);
+}
+
+.mistake-setup-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--secondary-blue);
+}
+
+.mistake-setup-field .chip-selector {
+  justify-content: center;
+}
+
+.mistake-setup-desc {
+  margin: -4px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.mistake-start-btn {
+  padding: 11px 34px;
+  font-size: 15px;
+}
+
+.mistake-setup-note {
+  margin: -4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+@media (max-width: 768px) {
+  .mistake-setup-field {
+    padding: 14px 14px 16px;
+  }
+
+  .mistake-setup-field .chip-btn {
+    min-width: 0;
+    padding: 10px 12px;
+  }
+
+  .mistake-start-btn {
+    width: 100%;
+  }
+}

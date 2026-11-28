@@ -1290,6 +1290,44 @@ html.has-active-test #testSetupView {
   100% { transform: scale(1); opacity: 1; }
 }
 
+/* Pháo giấy: launchConfetti(container) trong js/components/confetti.js */
+.confetti-host {
+  position: relative;
+}
+
+.confetti-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+  border-radius: inherit;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -16px;
+  left: var(--x);
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--color);
+  opacity: 0;
+  animation: confettiFall var(--fall) cubic-bezier(0.25, 0.6, 0.5, 1) var(--delay) forwards;
+}
+
+.confetti-piece.is-round {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+@keyframes confettiFall {
+  0% { opacity: 1; translate: 0 0; rotate: 0deg; }
+  85% { opacity: 1; }
+  100% { opacity: 0; translate: var(--drift) 520px; rotate: var(--spin); }
+}
+
 /* ==========================================================================
    TEST CONFIRMATION MODAL (Cancel / New Test Prompt)
    ========================================================================== */

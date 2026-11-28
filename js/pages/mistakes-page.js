@@ -1,7 +1,8 @@
 // ==========================================================================
 // MYENGLISHLIB - MISTAKE BANK (SỔ TỪ SAI) PAGE CONTROLLER & PRACTICE RUNNER
-// - Danh sách từ sai tối giản: số từ sai & nút Luyện Lại
-// - Mục ôn luyện riêng biệt: HOÀN TOÀN KHÔNG ĐỘNG CHẠM TIẾN ĐỘ test.html
+// - Danh sách từ sai tối giản: số từ sai, hình thức (Trắc nghiệm / Mưa từ), số lượng & nút Luyện Lại
+// - Mục ôn luyện riêng biệt: HOÀN TOÀN KHÔNG ĐỘNG CHẠM TIẾN ĐỘ test.html,
+//   không tính bài kiểm tra, không ghi điểm bảng xếp hạng
 // - Quy tắc sửa lỗi: Chỉ coi là khắc phục xong khi kiểm tra lại và đúng 3 lần liên tiếp
 // ==========================================================================
 
@@ -16,6 +17,18 @@ import { createPracticeSession, restorePracticeSession } from '../core/session/p
 import { buildChoiceQuestions } from '../core/session/choice-questions.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
 import { renderResultScreen } from '../components/result-screen.js';
+import { WordRainEngine } from '../engines/word-rain.js';
+import { acceptedAnswers } from '../engines/word-rain-rules.js';
+import {
+  DEFAULT_MISTAKE_FORMAT, DEFAULT_MISTAKE_COUNT, MISTAKE_COUNT_ALL,
+  parseMistakeFormat, parseMistakeCount, pickMistakeTargets
+} from '../core/practice/mistake-targets.js';
+
+/** Nhãn ô chọn theo hình thức: trắc nghiệm đếm "câu", Mưa Từ đếm "từ". */
+const FORMAT_UI = {
+  quiz: { desc: 'Chọn nghĩa đúng trong 4 đáp án', countLabel: 'Số Lượng Câu Hỏi', unit: 'câu' },
+  'word-rain': { desc: 'Gõ từ tiếng Anh trước khi nghĩa rơi chạm đáy · gõ đúng mỗi từ một lần là xong', countLabel: 'Số Lượng Từ', unit: 'từ' }
+};
 
 const STORAGE_KEY_MISTAKE_PRACTICE = 'myenglishlib_active_mistake_practice';
 const RUNNER_STATE_VERSION = 2;
@@ -93,13 +106,15 @@ class MistakePracticeRunner {
     this.resultView = null;
   }
 
-  /** targetMistakes: bản ghi Word Progress { id, wrongCount, ... }. Từ không có trong từ điển bị bỏ qua. */
-  start(targetMistakes, count = 10) {
-    const known = (targetMistakes || []).filter(m => m && this.wordsById.has(m.id));
-
+  /**
+   * targetMistakes: bản ghi Word Progress { id, wrongCount, ... }. Từ không có trong từ điển bị bỏ qua.
+   * count: số câu, hoặc 'all' = toàn bộ từ sai.
+   */
+  start(targetMistakes, count = DEFAULT_MISTAKE_COUNT) {
+    count = parseMistakeCount(count);
     // Ưu tiên các từ sai nhiều nhất, cắt theo số lượng chọn, rồi xáo trộn thứ tự
-    const prioritized = [...known].sort((a, b) => (b.wrongCount || 0) - (a.wrongCount || 0));
-    const targets = shuffle(prioritized.slice(0, count)).map(m => this.wordsById.get(m.id));
+    const picked = pickMistakeTargets(targetMistakes, count, id => this.wordsById.has(id));
+    const targets = shuffle(picked).map(m => this.wordsById.get(m.id));
     const questions = buildChoiceQuestions(targets, { pool: this.allWords, mode: 'mixed' })
       .filter(isRenderableQuestion);
 
@@ -359,7 +374,7 @@ class MistakePracticeRunner {
         speakText: q.target.word
       };
     });
-    const count = this.session?.config.count || 10;
+    const count = parseMistakeCount(this.session?.config.count);
 
     this.destroyResultView();
     this.resultView = renderResultScreen(this.container, {
@@ -371,7 +386,7 @@ class MistakePracticeRunner {
       stageId: null,
       checkpoint: null,
       wrongItems,
-      restartCount: count,
+      restartCount: count === MISTAKE_COUNT_ALL ? result.total : count,
       resolvedCount: this.resolvedIds.size
     }, {
       // Ôn lại đúng các từ vừa sai trong lượt này (lượt mới, số câu = số từ sai)
@@ -398,7 +413,9 @@ class MistakesPageApp {
     this.wordsMap = new Map();
     this.vocabularyFailed = false;
     this.practiceRunner = null;
-    this.selectedCount = 10;
+    this.wordRain = null;
+    this.selectedFormat = DEFAULT_MISTAKE_FORMAT;
+    this.selectedCount = DEFAULT_MISTAKE_COUNT;
     this.btnExit = document.getElementById('btnExitPractice');
 
     this.init();
@@ -449,18 +466,43 @@ class MistakesPageApp {
     if (this.btnExit) this.btnExit.style.display = visible ? 'inline-flex' : 'none';
   }
 
-  bindEvents() {
-    // Setup chọn số lượng câu hỏi (mặc định luôn là 10 câu)
-    this.selectedCount = 10;
+  /** Đánh dấu chip đang chọn trong một nhóm (class active + aria-pressed). */
+  markChips(selector, isActive) {
+    document.querySelectorAll(`${selector} .chip-btn`).forEach(chip => {
+      const on = isActive(chip);
+      chip.classList.toggle('active', on);
+      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
 
-    const countChips = document.querySelectorAll('#mistakeCountSelector .chip-btn');
-    countChips.forEach(chip => {
-      chip.classList.toggle('active', chip.dataset.count === '10');
-      chip.addEventListener('click', () => {
-        countChips.forEach(b => b.classList.remove('active'));
-        chip.classList.add('active');
-        this.selectedCount = parseInt(chip.dataset.count, 10) || 10;
-      });
+  setFormat(format) {
+    this.selectedFormat = parseMistakeFormat(format);
+    const ui = FORMAT_UI[this.selectedFormat];
+    this.markChips('#mistakeFormatSelector', chip => chip.dataset.format === this.selectedFormat);
+
+    const desc = document.getElementById('mistakeFormatDesc');
+    if (desc) desc.textContent = ui.desc;
+    const countLabel = document.getElementById('mistakeCountLabel');
+    if (countLabel) countLabel.textContent = ui.countLabel;
+    document.querySelectorAll('#mistakeCountSelector .chip-btn').forEach(chip => {
+      if (chip.dataset.count !== MISTAKE_COUNT_ALL) chip.textContent = `${chip.dataset.count} ${ui.unit}`;
+    });
+  }
+
+  setCount(count) {
+    this.selectedCount = parseMistakeCount(count);
+    this.markChips('#mistakeCountSelector', chip => parseMistakeCount(chip.dataset.count) === this.selectedCount);
+  }
+
+  bindEvents() {
+    this.setFormat(this.selectedFormat);
+    this.setCount(DEFAULT_MISTAKE_COUNT);
+
+    document.querySelectorAll('#mistakeFormatSelector .chip-btn').forEach(chip => {
+      chip.addEventListener('click', () => this.setFormat(chip.dataset.format));
+    });
+    document.querySelectorAll('#mistakeCountSelector .chip-btn').forEach(chip => {
+      chip.addEventListener('click', () => this.setCount(chip.dataset.count));
     });
 
     // Nút bắt đầu Luyện Lại
@@ -500,16 +542,77 @@ class MistakesPageApp {
     });
   }
 
+  /** Từ sai chưa khắc phục, chỉ tính từ có trong từ điển. */
+  activeMistakes() {
+    return storage.getAllMistakes().filter(m => !m.isResolved && this.wordsMap.has(m.id));
+  }
+
   startPracticeSession() {
     if (!this.practiceRunner) return;
-    const allMistakes = storage.getAllMistakes();
-    // Chỉ luyện các từ thực sự tồn tại trong từ điển
-    const activeMistakes = allMistakes.filter(m => !m.isResolved && this.wordsMap.has(m.id));
-
+    const activeMistakes = this.activeMistakes();
     if (activeMistakes.length === 0) return;
 
+    if (this.selectedFormat === 'word-rain') {
+      this.startWordRain(this.selectedCount);
+      return;
+    }
+
+    this.destroyWordRain();
     this.showPracticeView();
-    this.practiceRunner.start(activeMistakes, this.selectedCount || 10);
+    this.practiceRunner.start(activeMistakes, this.selectedCount);
+  }
+
+  /**
+   * Mưa Từ trên các từ sai: gõ đúng mỗi từ một lần là xong, không giới hạn giờ.
+   * Không lưu để khôi phục (game thời gian thực), không tính bài kiểm tra / xếp hạng.
+   */
+  startWordRain(count) {
+    const words = pickMistakeTargets(this.activeMistakes(), count, id => this.wordsMap.has(id))
+      .map(m => this.wordsMap.get(m.id))
+      .filter(w => acceptedAnswers(w.word).length > 0);   // từ không gõ được thì không rơi
+    if (words.length === 0) {
+      this.showListView();
+      return;
+    }
+
+    // Lượt trắc nghiệm đang dở (nếu có) bị thay bằng lượt Mưa Từ này
+    savedPractice.clear();
+    this.practiceRunner?.destroyResultView();
+    this.destroyWordRain();
+    this.showPracticeView();
+
+    const quizBox = document.getElementById('mistakesPracticeContainer');
+    const rainBox = document.getElementById('mistakesWordRainContainer');
+    if (quizBox) { quizBox.hidden = true; quizBox.innerHTML = ''; }
+    if (!rainBox) return;
+    rainBox.hidden = false;
+    this.setExitButtonVisible(true);
+
+    this.wordRain = new WordRainEngine(rainBox, {
+      allWords: this.allWords,
+      mistakeBank: true,
+      backLabel: 'Về Sổ Từ Sai',
+      onComplete: () => {
+        updateHeaderStats();
+        this.setExitButtonVisible(false);
+      },
+      // Chơi lại: lấy lại các từ còn sai (từ vừa khắc phục rơi khỏi danh sách)
+      onRestart: () => this.startWordRain(count)
+    });
+    this.wordRain.onReconfigure = () => this.showListView();
+    this.wordRain.start(words);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  destroyWordRain() {
+    if (this.wordRain) {
+      try { this.wordRain.destroy(); } catch (e) {}
+      this.wordRain = null;
+    }
+    const rainBox = document.getElementById('mistakesWordRainContainer');
+    if (rainBox) { rainBox.hidden = true; rainBox.innerHTML = ''; }
+    const quizBox = document.getElementById('mistakesPracticeContainer');
+    if (quizBox) quizBox.hidden = false;
   }
 
   tryRestorePracticeSession() {
@@ -532,6 +635,7 @@ class MistakesPageApp {
   }
 
   showListView() {
+    this.destroyWordRain();
     const listView = document.getElementById('mistakesListView');
     const practiceView = document.getElementById('mistakesPracticeView');
     const pageTitle = document.getElementById('mistakesPageTitle');
@@ -541,12 +645,8 @@ class MistakesPageApp {
     if (pageTitle) pageTitle.textContent = 'Danh Sách Từ Sai';
     this.setExitButtonVisible(true);
 
-    // Mặc định luôn là 10 câu
-    this.selectedCount = 10;
-    const countChips = document.querySelectorAll('#mistakeCountSelector .chip-btn');
-    countChips.forEach(chip => {
-      chip.classList.toggle('active', chip.dataset.count === '10');
-    });
+    // Số lượng mặc định luôn là 10; hình thức giữ lựa chọn trước đó
+    this.setCount(DEFAULT_MISTAKE_COUNT);
 
     updateHeaderStats();
     this.renderList();

@@ -9,7 +9,7 @@
     content="Quản lý và ôn tập các từ vựng tiếng Anh Cambridge A1 & A2 bạn từng trả lời sai. Luyện tập trọng điểm để khắc phục lỗ hổng kiến thức.">
 
   <!-- shell:head -->
-  <!-- Google Font: Quicksand (style.md) -->
+  <!-- Google Font: Quicksand -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -33,6 +33,8 @@
   <!-- Stylesheets -->
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/word-rain.css">
+  <link rel="stylesheet" href="css/mistakes.css">
   <script>
     try {
       if (localStorage.getItem('myenglishlib_user_cache')) document.documentElement.classList.add('has-cached-user');
@@ -121,35 +123,39 @@
 
       <!-- VIEW 1: DANH SÁCH TỪ SAI (MISTAKES LIST VIEW) -->
       <div id="mistakesListView">
-        <!-- MISTAKE BAR: CHỈ HIỂN THỊ SỐ TỪ CẦN LUYỆN, CHỌN SỐ CÂU VÀ NÚT LUYỆN LẠI -->
-        <div class="controls-panel dictionary-controls-panel" style="padding: 22px 24px; margin-bottom: 28px;">
-          <div
-            style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; width: 100%; max-width: 440px; margin: 0 auto; text-align: center;">
-            <div id="resultCountBadge"
-              style="font-size: 15px; font-weight: 700; padding: 8px 20px; background: #fcd5d8; color: #9c1f2e; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px;">
+        <!-- MISTAKE BAR: SỐ TỪ CẦN LUYỆN, HÌNH THỨC, SỐ LƯỢNG VÀ NÚT LUYỆN LẠI -->
+        <div class="controls-panel dictionary-controls-panel">
+          <div class="mistake-setup">
+            <div class="mistake-count-badge" id="resultCountBadge">
               <span>Số từ cần luyện</span>
-              <span id="mistakeCountText"
-                style="width: 22px; height: 22px; min-width: 22px; border-radius: 50%; background: #e04438; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; line-height: 1;">0</span>
+              <span class="mistake-count-num" id="mistakeCountText">0</span>
             </div>
 
-            <!-- CHỌN SỐ LƯỢNG CÂU HỎI -->
-            <div class="setup-field"
-              style="background: var(--white); border: 1.5px solid var(--theme-subtle-border) !important; border-radius: 20px; padding: 16px 20px 18px; width: 100%; box-sizing: border-box; text-align: center; box-shadow: 0 4px 16px rgba(var(--primary-rgb), 0.05);">
-              <label class="setup-field-label"
-                style="font-size: 16px; font-weight: 700; color: var(--secondary-blue); margin-bottom: 4px; display: flex; align-items: center; justify-content: center; text-align: center;">
-                Số Lượng Câu Hỏi
-              </label>
-              <div class="chip-selector" id="mistakeCountSelector" style="display: flex; gap: 10px; width: 100%; justify-content: center;">
-                <button type="button" class="chip-btn active" data-count="10">10 câu</button>
-                <button type="button" class="chip-btn" data-count="20">20 câu</button>
-                <button type="button" class="chip-btn" data-count="30">30 câu</button>
+            <!-- CHỌN HÌNH THỨC LUYỆN -->
+            <div class="mistake-setup-field">
+              <span class="mistake-setup-label" id="mistakeFormatLabel">Hình Thức Luyện</span>
+              <div class="chip-selector" id="mistakeFormatSelector" role="group" aria-labelledby="mistakeFormatLabel">
+                <button type="button" class="chip-btn active" data-format="quiz" aria-pressed="true">Trắc Nghiệm</button>
+                <button type="button" class="chip-btn" data-format="word-rain" aria-pressed="false">Mưa Từ</button>
+              </div>
+              <p class="mistake-setup-desc" id="mistakeFormatDesc">Chọn nghĩa đúng trong 4 đáp án</p>
+            </div>
+
+            <!-- CHỌN SỐ LƯỢNG -->
+            <div class="mistake-setup-field">
+              <span class="mistake-setup-label" id="mistakeCountLabel">Số Lượng Câu Hỏi</span>
+              <div class="chip-selector" id="mistakeCountSelector" role="group" aria-labelledby="mistakeCountLabel">
+                <button type="button" class="chip-btn active" data-count="10" aria-pressed="true">10 câu</button>
+                <button type="button" class="chip-btn" data-count="20" aria-pressed="false">20 câu</button>
+                <button type="button" class="chip-btn" data-count="30" aria-pressed="false">30 câu</button>
+                <button type="button" class="chip-btn" data-count="all" aria-pressed="false">Tất cả</button>
               </div>
             </div>
 
-            <button type="button" class="btn-3d-primary" id="btnPracticeMistakes"
-              style="padding: 11px 34px; font-size: 15.5px;">
+            <button type="button" class="btn-3d-primary mistake-start-btn" id="btnPracticeMistakes">
               Luyện Lại
             </button>
+            <p class="mistake-setup-note">Lượt ôn từ sai không tính vào bảng xếp hạng</p>
           </div>
         </div>
 
@@ -172,6 +178,8 @@
 
         <!-- PRACTICE RUNNER CONTAINER -->
         <div id="mistakesPracticeContainer"></div>
+        <!-- MƯA TỪ (game thời gian thực, không lưu để khôi phục) -->
+        <div id="mistakesWordRainContainer" hidden></div>
       </section>
 
     </main>
