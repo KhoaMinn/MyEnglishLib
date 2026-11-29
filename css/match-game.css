@@ -1,6 +1,6 @@
 /* ==========================================================================
    MYENGLISHLIB - GHÉP CẶP (js/engines/match-game.js)
-   Một khung (.mg-card, bóng mềm, không viền); bên trong phẳng: HUD chữ trần, thẻ là nút 3D.
+   Một khung (.mg-card, viền + bóng mềm như khung Mưa Từ .wr-board); bên trong phẳng: HUD chữ trần, thẻ là nút 3D.
    Chuyển động theo style guide §4.3 (lò xo, không chuyển động ngang, html.motion-off tắt).
    ========================================================================== */
 
@@ -10,6 +10,7 @@
   margin: 0 auto;
   padding: 24px 28px 20px;
   background: var(--white);
+  border: 2px solid var(--theme-card-border);
   border-radius: var(--radius-round);
   box-shadow: var(--shadow-card);
 }
