@@ -10,7 +10,7 @@ import { audioPlayer } from '../shared/audio.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { shuffle } from '../utils/shuffle.js';
 import { ICONS } from '../utils/icons.js';
-import { normalizeAnswer, longestTypablePrefix, acceptedAnswers, promptOf, fillHint, hintWord, wordPoints, MAX_COMBO_MULTIPLIER, SPEEDS, speedById } from './word-rain-rules.js';
+import { normalizeAnswer, longestTypablePrefix, acceptedAnswers, promptOf, fillHint, hintWord, wordPoints, MAX_COMBO_MULTIPLIER, SPEEDS, speedById, laneCountFor, laneX, refitTile } from './word-rain-rules.js';
 import { submitGameScore, getLocalBest, fetchMyBest } from '../core/game-scores.js';
 import { mountScoreBoard } from '../components/score-board.js';
 import { renderGameResult, missedWordItem } from '../components/game-result.js';
@@ -118,6 +118,7 @@ export class WordRainEngine {
 
   destroy() {
     this.stopLoop();
+    this.unwatchResize();
     this.running = false;
     document.removeEventListener('visibilitychange', this._onVisibility);
     this.timers.forEach(t => clearTimeout(t));
@@ -173,6 +174,7 @@ export class WordRainEngine {
 
     this.area = this.container.querySelector('#wrArea');
     this.floorEl = this.area.querySelector('.wr-floor');
+    this.watchResize();
     this.overlay = this.container.querySelector('#wrOverlay');
     this.input = this.container.querySelector('#wrInput');
     this.updateHud();
@@ -189,6 +191,36 @@ export class WordRainEngine {
       this.paused ? this.resume() : this.pause();
     });
     this.container.querySelector('#wrSpeedBtn').addEventListener('click', () => this.cycleSpeed());
+  }
+
+  // Khung mưa đổi cỡ giữa trận (xoay máy, kéo cửa sổ): đặt lại thẻ theo làn, nếu không thẻ
+  // nằm ngoài khung hẹp vẫn rơi, chạm đáy và bị tính lỡ. Chơi chung dùng chung đường này.
+  watchResize() {
+    this.unwatchResize();
+    this._floorY = this.floorY();
+    if (typeof ResizeObserver !== 'function') return;
+    this._resizeObs = new ResizeObserver(() => this.refitTiles());
+    this._resizeObs.observe(this.area);
+  }
+
+  unwatchResize() {
+    this._resizeObs?.disconnect();
+    this._resizeObs = null;
+  }
+
+  refitTiles() {
+    if (!this.area?.isConnected) return;
+    const areaW = this.area.clientWidth;
+    const floorY = this.floorY();
+    const prevFloorY = this._floorY;
+    this._floorY = floorY;
+    for (const t of this.tiles) {
+      const fit = refitTile(t, { areaW, w: t.el.offsetWidth, h: t.el.offsetHeight, floorY, prevFloorY });
+      t.w = t.el.offsetWidth;
+      t.h = t.el.offsetHeight;
+      Object.assign(t, fit);
+      t.el.style.translate = `${t.x}px ${t.y}px`;
+    }
   }
 
   // Chậm → Vừa → Nhanh → Chậm…; đổi giữa trận thì mọi ô cùng đổi tốc độ nên vẫn cách đều
@@ -428,7 +460,7 @@ export class WordRainEngine {
     return true;
   }
 
-  laneCount() { return this.area.clientWidth < 520 ? 2 : 3; }
+  laneCount() { return laneCountFor(this.area.clientWidth); }
 
   /**
    * Tạo thẻ cho `item` ở làn do `pickLane(lanes)` chọn. Chế độ đấu dùng lại hàm này với
@@ -445,19 +477,16 @@ export class WordRainEngine {
     el.querySelector('.wr-tile-hint').textContent = hint0.done + hint0.rest;
     this.area.appendChild(el);
 
-    const areaW = this.area.clientWidth;
     const w = el.offsetWidth;
     const h = el.offsetHeight;
-    // Chia làn đều theo chiều ngang
+    // Chia làn đều theo chiều ngang; nhớ làn để đặt lại khi khung đổi cỡ (refitTiles)
     const lanes = this.laneCount();
     const lane = pickLane(lanes);
-    const laneCenter = (areaW / lanes) * (lane + 0.5);
-    const bestX = Math.min(Math.max(10, laneCenter - w / 2), Math.max(10, areaW - w - 10));
 
     const answers = new Set([...acceptedAnswers(item.word), ...(this.promptIndex.get(prompt) || [])]);
     const tile = {
       id: this.nextId++, item, prompt, answers, el, w, h,
-      x: bestX, y: -h,
+      lane, lanes, x: laneX(this.area.clientWidth, lanes, lane, w), y: -h,
       danger: false,
       ...extra
     };
@@ -702,6 +731,7 @@ export class WordRainEngine {
 
     // Màn kết quả dùng chung (js/components/game-result.js); ô riêng = bảng xếp hạng (chỉ lượt tính điểm)
     this.result?.destroy();
+    this.unwatchResize();
     this.container.innerHTML = '<div class="wr-result"></div>';
     this.result = renderGameResult(this.container.firstElementChild, {
       label: this.mistakeBank ? '' : (this.practice ? 'Ôn Lại Từ Bị Lỡ' : 'Kết Thúc Lượt Chơi'),
