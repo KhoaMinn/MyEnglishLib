@@ -485,12 +485,14 @@ class MistakesPageApp {
       onStateChange: (state) => {
         savedPractice.save(state);
         this.setExitButtonVisible(true);
+        this.setAutoAdvanceVisible(true);
       },
       onComplete: () => {
         // Lượt ôn đã xong: giữ kết quả để F5 vẫn thấy màn kết quả (xem tryRestorePracticeSession),
         // xoá khi người học rời màn kết quả. Ẩn nút thoát ở đầu trang.
         savedPractice.save(this.practiceRunner.getState());
         this.setExitButtonVisible(false);
+        this.setAutoAdvanceVisible(false);   // màn kết quả không có câu để tự chuyển
       },
       onEmpty: () => {
         savedPractice.clear();
@@ -505,6 +507,12 @@ class MistakesPageApp {
 
   setExitButtonVisible(visible) {
     if (this.btnExit) this.btnExit.style.display = visible ? 'inline-flex' : 'none';
+  }
+
+  /** Công tắc "Tự Chuyển Câu": chỉ hiện khi đang làm câu trắc nghiệm. */
+  setAutoAdvanceVisible(visible) {
+    const autoSlot = document.getElementById('autoAdvanceSlot');
+    if (autoSlot) autoSlot.hidden = !visible;
   }
 
   /** Đánh dấu chip đang chọn trong một nhóm (class active + aria-pressed). */
