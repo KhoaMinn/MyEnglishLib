@@ -329,3 +329,13 @@
     padding: 24px 18px;
   }
 }
+
+/* Thanh tiến độ (.progress-bar dùng chung): khoảng cách tới thẻ câu hỏi */
+.fill-blank-progress {
+  margin-bottom: 24px;
+}
+
+/* Dòng "Câu x / y · Điểm" dùng chung .quiz-header của Trắc Nghiệm; ở đây chỉ khoảng cách */
+.fill-blank-header {
+  margin-bottom: 16px;
+}

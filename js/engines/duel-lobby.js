@@ -16,10 +16,11 @@ import {
 import { DuelRainEngine } from './duel-rain.js';
 import { acceptedAnswers, canRejoinDuel, duelTimeLeftMs, DUEL_TILE_COUNT } from './word-rain-rules.js';
 import { shuffle } from '../utils/shuffle.js';
-import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
+import { escapeHtml } from '../utils/sanitize.js';
 import { ICONS } from '../utils/icons.js';
 import { showToast } from '../components/notification-modal.js';
 import { notifySystem } from '../components/system-notify.js';
+import { avatarHtml } from '../components/avatar.js';
 
 const MIN_WORDS = 12;
 const GUEST_WAIT_MS = 20 * 1000;      // khách chờ chủ phòng bắt đầu tối đa 20 giây
@@ -35,14 +36,6 @@ function duelErrorText(e, fallback) {
   }
   const detail = e?.code || e?.message;
   return detail ? `${fallback} (lỗi: ${String(detail).slice(0, 80)})` : fallback;
-}
-
-function avatarHtml(name, photo) {
-  const url = sanitizeUrl(photo);
-  const initial = escapeHtml((name || '?').trim().charAt(0).toUpperCase());
-  return url
-    ? `<img class="wr-avatar" src="${escapeHtml(url)}" alt="" referrerpolicy="no-referrer">`
-    : `<span class="wr-avatar wr-avatar-fallback">${initial}</span>`;
 }
 
 function ago(ms) {
@@ -156,7 +149,7 @@ export class DuelLobby {
           <p class="wr-lobby-scope">Từ vựng: ${escapeHtml(this.scopeLabel)} · ${this.words.length} từ</p>
           <div class="wr-lobby-section">
             <div class="wr-lobby-section-title">Phòng đang chờ</div>
-            <div id="wrDuelRooms"><div class="wr-rank-loading"><span></span></div></div>
+            <div id="wrDuelRooms"><div class="skeleton-rows" aria-hidden="true"><span class="skeleton-shimmer"></span></div></div>
           </div>
         </div>
       </div>`;

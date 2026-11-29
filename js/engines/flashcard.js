@@ -215,8 +215,8 @@ export class FlashcardController {
         <!-- Progress Row -->
         <div class="flashcard-progress-row">
           <span class="flashcard-progress-count">Thẻ số ${this.currentIndex + 1} / ${this.wordsList.length}</span>
-          <div class="flashcard-progress-bar">
-            <div class="flashcard-progress-fill" style="width: ${progressPercent}%"></div>
+          <div class="progress-bar">
+            <div class="progress-bar-fill" style="width: ${progressPercent}%"></div>
           </div>
           <span class="flashcard-progress-percent">${progressPercent}%</span>
         </div>

@@ -297,7 +297,7 @@ body:has(#flashcardContainer) .controls-panel {
   align-items: center;
 }
 
-.dictionary-controls-panel .result-count-badge {
+.dictionary-controls-panel .count-text {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -585,12 +585,21 @@ body:has(#flashcardContainer) .controls-panel {
   gap: 6px;
 }
 
-.result-count-badge {
+/* Số liệu đếm của danh sách (Từ điển "880 từ vựng", Sổ từ sai "Số từ cần luyện N"):
+   chữ trần đậm, không nền (§4.4); .is-error đỏ cho số từ sai, số trong <strong> */
+.count-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
   font-weight: 700;
   color: var(--secondary-blue);
   padding: 0 8px;
 }
+
+.count-text.is-error,
+.count-text.is-error strong { color: #dc2626; }
+.count-text strong { font-weight: 800; }
 
 /* ==========================================================================
    VOCABULARY CARD GRID (style.md)
@@ -860,23 +869,33 @@ body.page-flashcard .app-shell {
   margin: 0 auto;
 }
 
-.flashcard-progress-bar {
+/* ==========================================================================
+   THANH TIẾN ĐỘ dùng chung: <div class="progress-bar"><div class="progress-bar-fill" style="width: N%"></div></div>
+   Cao 8px; .is-md 10px, .is-lg 12px. Màu phần đầy: mặc định màu chủ đạo (gradient),
+   .is-success xanh lá (tổng tiến độ), .is-mystery vàng → chủ đạo (chặng bí ẩn).
+   Khoảng cách / flex do class riêng của trang đặt.
+   ========================================================================== */
+.progress-bar {
+  position: relative;
   width: 100%;
-  max-width: 860px;
-  margin: 0 auto;
-  background: var(--theme-progress-track);
   height: 8px;
+  background: var(--theme-progress-track);
   border-radius: var(--radius-full);
   overflow: hidden;
-  position: relative;
 }
 
-.flashcard-progress-fill {
+.progress-bar.is-md { height: 10px; }
+.progress-bar.is-lg { height: 12px; }
+
+.progress-bar-fill {
   height: 100%;
   background: linear-gradient(90deg, var(--primary-blue), var(--action-blue));
   border-radius: var(--radius-full);
-  transition: width 0.3s ease;
+  transition: width 0.35s ease;
 }
+
+.progress-bar-fill.is-success { background: var(--accent-green); }
+.progress-bar-fill.is-mystery { background: linear-gradient(90deg, var(--accent-yellow), var(--primary-blue)); }
 
 .flashcard-progress-row {
   display: flex;
@@ -895,10 +914,8 @@ body.page-flashcard .app-shell {
   flex-shrink: 0;
 }
 
-.flashcard-progress-row .flashcard-progress-bar {
+.flashcard-progress-row .progress-bar {
   flex: 1;
-  margin: 0;
-  max-width: none;
 }
 
 .flashcard-progress-percent {
@@ -1291,13 +1308,11 @@ html.has-active-test #testSetupView {
   color: var(--secondary-blue);
 }
 
-.quiz-score-badge {
-  background: #fff8e1;
-  color: #b78103;
-  padding: 6px 14px;
-  border-radius: var(--radius-full);
-  font-weight: 700;
+/* Điểm trong lúc làm bài (Trắc Nghiệm, Điền Từ): chữ trần cạnh "Câu x / y", không nền (§4.4) */
+.quiz-score-text {
   font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
 }
 
 .quiz-question-box {
@@ -1600,7 +1615,7 @@ html.has-active-test #testSetupView {
     justify-self: unset;
   }
 
-  .dictionary-controls-panel .result-count-badge {
+  .dictionary-controls-panel .count-text {
     width: 100%;
     max-width: 360px;
     text-align: center;
@@ -1637,7 +1652,7 @@ html.has-active-test #testSetupView {
     font-size: 14px;
   }
 
-  .result-count-badge {
+  .count-text {
     width: 100%;
     text-align: center;
     justify-content: center;
@@ -2734,28 +2749,55 @@ html.has-active-test #testSetupView {
   background: #dcfce7;
 }
 
-.mistake-empty-card {
-  text-align: center;
-  padding: 64px 24px;
-  background: var(--card-bg, #ffffff);
-  border: 2px dashed var(--theme-card-border, rgba(0,0,0,0.1));
-  border-radius: 24px;
-  max-width: 600px;
-  margin: 40px auto;
+/* ==========================================================================
+   TRẠNG THÁI TRỐNG dùng chung (.empty-state): danh sách chưa có gì / không tải được.
+   Phẳng (không viền, không nền — §4.4), icon trần 44px màu chủ đạo (§1);
+   .is-success xanh lá (trống vì đã xong hết), .is-error đỏ (lỗi tải).
+   <div class="empty-state"><div class="empty-state-icon">svg</div><h3 class="empty-state-title">…</h3>
+     <p class="empty-state-text">…</p><div class="empty-state-actions">nút</div></div>
+   ========================================================================== */
+.empty-state {
   grid-column: 1 / -1;
+  max-width: 560px;
+  margin: 32px auto;
+  padding: 32px 24px;
+  text-align: center;
 }
 
-.mistake-empty-icon {
-  width: 72px;
-  height: 72px;
-  margin: 0 auto 18px;
-  background: rgba(46, 204, 113, 0.12);
-  color: #27ae60;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.empty-state-icon {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+  color: var(--primary-blue);
 }
+
+.empty-state-icon svg { width: 44px; height: 44px; }
+.empty-state-icon.is-success { color: #16a34a; }
+.empty-state-icon.is-error { color: #dc2626; }
+
+.empty-state-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.empty-state-text {
+  max-width: 480px;
+  margin: 0 auto 24px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.empty-state-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.empty-state-actions a { text-decoration: none; }
 
 .dot-indicator {
   width: 10px;
@@ -2788,6 +2830,37 @@ html.has-active-test #testSetupView {
    Các element trong components.css dùng color: var(--primary-blue) trên nền sáng.
    Override sang --action-blue (màu đậm hơn) cho 4 theme pastel sáng.
    ========================================================================== */
+
+/* Màn kết quả mini-game (.gr-score) + dòng kỷ lục (.record-badge): chữ màu chủ đạo trên nền trắng */
+[data-theme="chamomile"] .gr-score,
+[data-theme="coral-pink"] .gr-score,
+[data-theme="cream-sand"] .gr-score,
+[data-theme="apricot-orange"] .gr-score {
+  color: var(--action-blue);
+}
+
+[data-theme="chamomile"] .record-badge,
+[data-theme="coral-pink"] .record-badge,
+[data-theme="cream-sand"] .record-badge,
+[data-theme="apricot-orange"] .record-badge {
+  color: var(--action-blue);
+}
+
+/* Bảng xếp hạng mini-game (.sb-*): tiêu đề, chữ "(bạn)"; avatar chữ cái (.avatar-fallback) */
+[data-theme="chamomile"] .sb-title,
+[data-theme="coral-pink"] .sb-title,
+[data-theme="cream-sand"] .sb-title,
+[data-theme="apricot-orange"] .sb-title,
+[data-theme="chamomile"] .sb-name em,
+[data-theme="coral-pink"] .sb-name em,
+[data-theme="cream-sand"] .sb-name em,
+[data-theme="apricot-orange"] .sb-name em,
+[data-theme="chamomile"] .avatar-fallback,
+[data-theme="coral-pink"] .avatar-fallback,
+[data-theme="cream-sand"] .avatar-fallback,
+[data-theme="apricot-orange"] .avatar-fallback {
+  color: var(--action-blue);
+}
 
 /* Màn thiết lập test.html: tên dạng luyện đang chọn, chữ hover của thanh chọn */
 [data-theme="chamomile"] .setup-type.active .setup-type-name,
@@ -3195,6 +3268,7 @@ html.has-active-test #testSetupView {
   text-align: left;
 }
 .rs-list-title { font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0 0 10px; }
+.rs-list-title span { margin-left: 4px; font-size: 13px; font-weight: 500; color: var(--text-muted); }
 .rs-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -3204,7 +3278,9 @@ html.has-active-test #testSetupView {
   border-radius: var(--radius-md);
 }
 .rs-row[hidden] { display: none; }
-.rs-row:nth-child(odd) { background: var(--theme-subtle-bg); }
+/* Hàng 1, 3, 5… có nền. Tiêu đề .rs-list-title luôn là con đầu (wordListHtml) nên hàng lẻ là con chẵn;
+   không dùng :nth-child(odd of …) vì trình duyệt cũ bỏ cả quy tắc */
+.rs-list > .rs-row:nth-child(even) { background: var(--theme-subtle-bg); }
 .rs-word { font-size: 16px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .rs-pos { font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .rs-meaning { grid-column: 1; font-size: 14px; color: var(--text-body); font-weight: 500; }
@@ -3476,4 +3552,288 @@ html.motion-off .toggle-switch::after {
 
 @keyframes autoAdvanceFill {
   to { width: 100%; }
+}
+
+/* ==========================================================================
+   MÀN KẾT QUẢ MINI-GAME (.gr-*) — js/components/game-result.js
+   Khung .rs-card, danh sách .rs-list và nút .rs-actions dùng chung với màn kết quả bài luyện;
+   ở đây chỉ phần đầu màn (nhãn, điểm lớn, đơn vị, số liệu) và ô riêng của từng game.
+   Override theme pastel: phần "PASTEL LIGHT THEMES — Components" ở trên.
+   ========================================================================== */
+.gr-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+
+.gr-score {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--primary-blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.gr-score.is-landed {
+  animation: motionLand 0.5s var(--spring-base);
+}
+
+.gr-unit {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.gr-card .record-badge { margin-top: 10px; }
+
+/* Số liệu một hàng: số đậm + nhãn nhỏ, không ô nền (§4.4) */
+.gr-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 20px;
+  margin: 16px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.gr-stats strong {
+  margin-right: 5px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Ô riêng của game (bảng xếp hạng, điểm hai người…): tách bằng dashed divider như mọi section */
+.gr-slot {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 2px dashed var(--theme-subtle-border);
+}
+
+.gr-slot:empty { display: none; }
+
+/* Bảng xếp hạng gắn thẳng vào ô (mountScoreBoard(slot)): giữ khoảng cách của ô, không cộng thêm của .sb */
+.gr-slot.sb {
+  margin: 24px 0 0;
+  padding-top: 20px;
+}
+
+@media (max-width: 440px) {
+  .gr-score { font-size: 44px; }
+}
+
+/* ==========================================================================
+   DÒNG KỶ LỤC (.record-badge) — màn kết quả mini-game (Mưa Từ, Ghép Cặp, Chơi Chung)
+   "Kỷ lục của bạn: N" và "Kỷ lục mới!" (.is-new, nảy lên) đều là chữ trần màu chủ đạo, không nền (§4.4). Khoảng cách do CSS của trang đặt.
+   ========================================================================== */
+.record-badge {
+  display: inline-block;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary-blue);
+}
+
+.record-badge[hidden] { display: none; }
+
+.record-badge.is-new {
+  animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* ==========================================================================
+   BẢNG XẾP HẠNG MINI-GAME (.sb-*) — js/components/score-board.js
+   Một mẫu cho mọi game có điểm (Mưa Từ, Ghép Cặp…). Section phẳng trong khung kết quả,
+   tách bằng dashed divider; hàng nền tint xen kẽ, hàng "của bạn" nền --theme-pill-active (§4.4).
+   Override theme pastel: phần "PASTEL LIGHT THEMES — Components" ở trên.
+   ========================================================================== */
+.sb {
+  margin-block: 24px;
+  padding-top: 22px;
+  border-top: 2px dashed var(--theme-subtle-border);
+  text-align: left;
+}
+
+.sb-title {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--secondary-blue);
+}
+
+.sb-title span {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.sb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sb-self {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 2px dashed var(--theme-subtle-border);
+}
+
+.sb-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+}
+
+.sb-row:nth-child(odd) { background: var(--theme-subtle-bg); }
+.sb-row.is-me { background: var(--theme-pill-active); }
+
+.sb-pos {
+  min-width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-pos.is-wide { padding: 0 4px; border-radius: var(--radius-full); }
+.sb-medal-1, .sb-medal-2, .sb-medal-3 { color: var(--text-primary); }
+.sb-medal-1 { background: var(--accent-yellow); box-shadow: 0 2px 0 0 var(--accent-yellow-shadow); }
+.sb-medal-2 { background: #e2e8f0; box-shadow: 0 2px 0 0 #a0aec0; }
+.sb-medal-3 { background: #f6c9a0; box-shadow: 0 2px 0 0 #c98a55; }
+
+/* Avatar người dùng: component dùng chung js/components/avatar.js (ảnh hoặc chữ cái đầu) */
+.avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--secondary-blue);
+  background: var(--theme-chip-bg);
+}
+
+.avatar.is-lg {
+  width: 52px;
+  height: 52px;
+  font-size: 20px;
+}
+
+.sb-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sb-name em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--primary-blue);
+}
+
+.sb-score {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-note {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.sb-note.is-error {
+  font-weight: 600;
+  color: #dc2626;
+}
+
+/* Mời đăng nhập / Thử Lại: chữ trần + nút phụ, không nền (§4.4) */
+.sb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.sb-btn {
+  padding: 7px 18px;
+  font-size: 14px;
+}
+
+/* ==========================================================================
+   SKELETON — khung chờ tải dùng chung (thanh mờ chạy sáng theo màu theme)
+   .skeleton-shimmer cho từng mảnh (kích thước do CSS của trang đặt);
+   .on-color khi nằm trên nền màu chủ đạo (header, banner hạng của tôi);
+   .skeleton-rows > span.skeleton-shimmer cho danh sách đang tải (mỗi hàng 44px).
+   Tắt "Chuyển Động Mượt" thì khối html.motion-off cuối style.css dừng hoạt ảnh.
+   ========================================================================== */
+.skeleton-shimmer {
+  background: linear-gradient(90deg, var(--theme-subtle-bg) 25%, var(--theme-hover-bg) 50%, var(--theme-subtle-bg) 75%);
+  background-size: 200% 100%;
+  border-radius: var(--radius-sm);
+  animation: skeletonShimmer 1.4s linear infinite;
+}
+
+.skeleton-shimmer.on-color {
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.18) 25%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0.18) 75%);
+}
+
+@keyframes skeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.skeleton-rows > .skeleton-shimmer {
+  display: block;
+  height: 44px;
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 480px) {
+  .sb-row { gap: 10px; padding: 8px 10px; }
 }

@@ -517,193 +517,10 @@
   padding-top: 24px;
 }
 
-/* Khung duy nhất của màn kết quả: chỉ bóng mềm, không viền; mọi khối bên trong phẳng (style guide §4.4) */
-.wr-result-card {
-  background: var(--white);
-  border-radius: var(--radius-round);
-  box-shadow: var(--shadow-card);
-  padding: 32px;
-  max-width: 560px;
-  margin: 0 auto;
-  animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
+/* Màn kết quả: component dùng chung js/components/game-result.js (.rs-card + .gr-*, components.css).
+   .wr-result chỉ còn là vỏ ngoài (độ rộng, biến màu đồng đội --wr-mate). */
 
-.wr-result-head {
-  text-align: center;
-  margin-bottom: 24px;
-}
-
-.wr-result-label {
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--text-muted);
-  margin: 0 0 8px;
-}
-
-.wr-result-score {
-  font-size: 36px;
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--primary-blue);
-}
-
-.wr-result-unit {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text-muted);
-  margin: 0 0 12px;
-}
-
-.wr-result-badge {
-  display: inline-block;
-  font-size: 13px;
-  font-weight: 700;
-  padding: 4px 14px;
-  border-radius: var(--radius-full);
-  color: var(--secondary-blue);
-  background: var(--theme-chip-bg);
-}
-
-.wr-result-badge[hidden] {
-  display: none;
-}
-
-.wr-result-badge.is-new {
-  color: #d97706;
-  background: #fef3c7;
-  animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-/* Số liệu một hàng ngay dưới điểm: số đậm + nhãn nhỏ */
-.wr-result-stats {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px 22px;
-  margin: 0 0 24px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-.wr-result-stats strong {
-  margin-right: 5px;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-/* Bảng xếp hạng: section phẳng, tách bằng dashed divider */
-.wr-rank-panel {
-  border-top: 2px dashed var(--theme-subtle-border);
-  padding-top: 24px;
-  margin-bottom: 24px;
-}
-
-.wr-rank-title {
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--secondary-blue);
-  text-align: center;
-  margin-bottom: 16px;
-}
-
-.wr-rank-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.wr-rank-self {
-  margin-top: 6px;
-  padding-top: 6px;
-  border-top: 2px dashed var(--theme-subtle-border);
-}
-
-.wr-rank-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  border-radius: var(--radius-md);
-}
-
-.wr-rank-row:nth-child(odd) {
-  background: var(--theme-subtle-bg);
-}
-
-.wr-rank-row.is-me {
-  background: var(--theme-pill-active);
-}
-
-.wr-rank-no,
-.wr-medal {
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 700;
-  border-radius: 50%;
-  color: var(--text-muted);
-}
-
-.wr-medal {
-  color: var(--text-primary);
-}
-
-.wr-medal-1 { background: var(--accent-yellow); box-shadow: 0 2px 0 0 var(--accent-yellow-shadow); }
-.wr-medal-2 { background: #e2e8f0; box-shadow: 0 2px 0 0 #a0aec0; }
-.wr-medal-3 { background: #f6c9a0; box-shadow: 0 2px 0 0 #c98a55; }
-
-.wr-avatar {
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.wr-avatar-fallback {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--secondary-blue);
-  background: var(--theme-chip-bg);
-}
-
-.wr-rank-name {
-  flex: 1;
-  min-width: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text-body);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.wr-rank-name em {
-  font-style: normal;
-  font-weight: 700;
-  color: var(--primary-blue);
-}
-
-.wr-rank-score {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
+/* Bảng xếp hạng kết quả: component dùng chung .sb-* (components.css). Avatar: .avatar chung (components.css). Phần dưới còn dùng cho phòng chờ / Chơi Chung. */
 .wr-rank-note {
   font-size: 14px;
   font-weight: 500;
@@ -714,114 +531,6 @@
 
 .wr-rank-note strong {
   color: var(--text-primary);
-}
-
-.wr-rank-loading {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.wr-rank-loading span {
-  display: block;
-  height: 44px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(90deg, var(--theme-subtle-bg) 25%, var(--theme-hover-bg) 50%, var(--theme-subtle-bg) 75%);
-  background-size: 200% 100%;
-  animation: wrShimmer 1.4s linear infinite;
-}
-
-@keyframes wrShimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-/* Lượt không tính xếp hạng (chơi một phần từ vựng): callout cảnh báo, không viền */
-.wr-rank-unranked {
-  margin: 0 0 16px;
-  padding: 10px 16px;
-  background: #fef3c7;
-  border-radius: var(--radius-pill);
-  font-size: 14px;
-  font-weight: 600;
-  color: #d97706;
-  text-align: center;
-}
-
-.wr-rank-unranked strong {
-  font-weight: 700;
-}
-
-.wr-login-prompt {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 16px;
-  padding: 12px 16px;
-  background: #e0f2fe;
-  border-radius: var(--radius-pill);
-  font-size: 14px;
-  font-weight: 600;
-  color: #0284c7;
-}
-
-/* Từ bị lỡ: section phẳng, tách bằng dashed divider */
-.wr-missed {
-  border-top: 2px dashed var(--theme-subtle-border);
-  padding-top: 24px;
-  margin-bottom: 24px;
-}
-
-.wr-missed-head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 15px;
-  font-weight: 700;
-  color: #dc2626;
-  margin-bottom: 12px;
-}
-
-.wr-missed-tag {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-/* Danh sách chữ hai cột: từ bên trái, nghĩa bên phải, không thẻ nền */
-.wr-missed-list {
-  display: grid;
-  gap: 8px;
-}
-
-.wr-missed-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-}
-
-.wr-missed-item strong {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.wr-missed-item span {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-muted);
-  text-align: right;
-}
-
-.wr-result-actions {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
 }
 
 /* ==========================================================================
@@ -999,7 +708,7 @@
   align-items: center;
 }
 
-.wr-team-avatars .wr-avatar + .wr-avatar {
+.wr-team-avatars .avatar + .avatar {
   margin-left: -10px;
   box-shadow: 0 0 0 2px var(--white);
 }
@@ -1138,12 +847,6 @@
   border-radius: var(--radius-pill);
 }
 
-.wr-avatar.is-lg {
-  width: 52px;
-  height: 52px;
-  font-size: 20px;
-}
-
 .wr-duel-name {
   max-width: 100%;
   font-size: 15px;
@@ -1192,6 +895,10 @@
   padding: 4px 0;
 }
 
+/* Trong ô riêng của màn kết quả chung: khoảng cách do .gr-slot lo */
+.gr-slot .wr-duel-board { margin-bottom: 0; }
+.gr-slot .wr-duel-invite { margin: 16px 0 0; }
+
 .wr-duel-invite[hidden] {
   display: none;
 }
@@ -1228,16 +935,6 @@
 
   .wr-tile-text {
     font-size: 15px;
-  }
-
-  .wr-result-card {
-    padding: 20px 16px;
-  }
-
-  .wr-result-actions .btn-3d-primary,
-  .wr-result-actions .btn-3d-secondary,
-  .wr-login-prompt .btn-3d-primary {
-    width: 100%;
   }
 
   /* HUD gọn một hàng: điểm + combo bên trái, đồng hồ + 2 nút bên phải; dòng kỷ lục ẩn cho đủ chỗ */
@@ -1298,7 +995,7 @@
     width: 100%;
   }
 
-  .wr-team-avatars .wr-avatar {
+  .wr-team-avatars .avatar {
     width: 26px;
     height: 26px;
   }
@@ -1329,8 +1026,7 @@
    bỏ nảy/bay/pháo hoa nhưng vẫn giữ ô xanh, điểm cộng và đáp án đủ lâu để đọc — chỉ mờ dần. */
 /* Tắt "Chuyển Động Mượt" (menu tài khoản) → html.motion-off */
 html.motion-off .wr-input,
-html.motion-off .wr-countdown,
-html.motion-off .wr-result-card {
+html.motion-off .wr-countdown {
   animation-duration: 0.01ms !important;
 }
 
@@ -1391,12 +1087,7 @@ html.motion-off .wr-timer.is-tick {
 [data-theme="chamomile"] .wr-split-me,
 [data-theme="chamomile"] .wr-speed-btn[data-speed="normal"],
 [data-theme="chamomile"] .wr-countdown,
-[data-theme="chamomile"] .wr-result-score,
-[data-theme="chamomile"] .wr-rank-name em,
-[data-theme="chamomile"] .wr-rank-title,
 [data-theme="chamomile"] .wr-timer:not(.is-ending),
-[data-theme="chamomile"] .wr-avatar-fallback,
-[data-theme="chamomile"] .wr-result-badge:not(.is-new),
 [data-theme="coral-pink"] .wr-icon-btn,
 [data-theme="coral-pink"] .wr-score strong,
 [data-theme="coral-pink"] .wr-timer:not(.is-ending) svg,
@@ -1405,12 +1096,7 @@ html.motion-off .wr-timer.is-tick {
 [data-theme="coral-pink"] .wr-split-me,
 [data-theme="coral-pink"] .wr-speed-btn[data-speed="normal"],
 [data-theme="coral-pink"] .wr-countdown,
-[data-theme="coral-pink"] .wr-result-score,
-[data-theme="coral-pink"] .wr-rank-name em,
-[data-theme="coral-pink"] .wr-rank-title,
 [data-theme="coral-pink"] .wr-timer:not(.is-ending),
-[data-theme="coral-pink"] .wr-avatar-fallback,
-[data-theme="coral-pink"] .wr-result-badge:not(.is-new),
 [data-theme="cream-sand"] .wr-icon-btn,
 [data-theme="cream-sand"] .wr-score strong,
 [data-theme="cream-sand"] .wr-timer:not(.is-ending) svg,
@@ -1419,12 +1105,7 @@ html.motion-off .wr-timer.is-tick {
 [data-theme="cream-sand"] .wr-split-me,
 [data-theme="cream-sand"] .wr-speed-btn[data-speed="normal"],
 [data-theme="cream-sand"] .wr-countdown,
-[data-theme="cream-sand"] .wr-result-score,
-[data-theme="cream-sand"] .wr-rank-name em,
-[data-theme="cream-sand"] .wr-rank-title,
 [data-theme="cream-sand"] .wr-timer:not(.is-ending),
-[data-theme="cream-sand"] .wr-avatar-fallback,
-[data-theme="cream-sand"] .wr-result-badge:not(.is-new),
 [data-theme="apricot-orange"] .wr-icon-btn,
 [data-theme="apricot-orange"] .wr-score strong,
 [data-theme="apricot-orange"] .wr-timer:not(.is-ending) svg,
@@ -1433,12 +1114,7 @@ html.motion-off .wr-timer.is-tick {
 [data-theme="apricot-orange"] .wr-split-me,
 [data-theme="apricot-orange"] .wr-speed-btn[data-speed="normal"],
 [data-theme="apricot-orange"] .wr-countdown,
-[data-theme="apricot-orange"] .wr-result-score,
-[data-theme="apricot-orange"] .wr-rank-name em,
-[data-theme="apricot-orange"] .wr-rank-title,
-[data-theme="apricot-orange"] .wr-timer:not(.is-ending),
-[data-theme="apricot-orange"] .wr-avatar-fallback,
-[data-theme="apricot-orange"] .wr-result-badge:not(.is-new) {
+[data-theme="apricot-orange"] .wr-timer:not(.is-ending) {
   color: var(--action-blue);
 }
 

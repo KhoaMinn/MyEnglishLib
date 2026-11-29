@@ -249,17 +249,13 @@ export class FillBlankEngine {
       <div class="fill-blank-wrapper">
 
         <!-- Header Progress -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-          <span style="font-weight: 700; color: var(--secondary-blue); font-size: 15px;">
-            Câu ${cur.index + 1} / ${cur.total}
-          </span>
-          <span style="font-weight: 700; color: var(--text-muted); font-size: 14px;">
-            Điểm: ${this.session.score()} đúng
-          </span>
+        <div class="quiz-header fill-blank-header">
+          <span class="quiz-progress-text">Câu ${cur.index + 1} / ${cur.total}</span>
+          <span class="quiz-score-text">Điểm: ${this.session.score()} đúng</span>
         </div>
 
-        <div class="flashcard-progress-bar" style="margin-bottom: 24px;">
-          <div class="flashcard-progress-fill" style="width: ${progressPercent}%"></div>
+        <div class="progress-bar fill-blank-progress">
+          <div class="progress-bar-fill" style="width: ${progressPercent}%"></div>
         </div>
 
         <!-- Question Card -->

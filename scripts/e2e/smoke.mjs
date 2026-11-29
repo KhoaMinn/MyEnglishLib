@@ -121,7 +121,7 @@ async function checkpointBypass(b) {
 
 const SIG = `
   const st = JSON.parse(localStorage.getItem('${ACTIVE}')).engineState.session;
-  const hdr = [...document.querySelectorAll('.quiz-progress-text,.quiz-score-badge,.scramble-progress-count')].map(e=>e.textContent.trim()).join('|')
+  const hdr = [...document.querySelectorAll('.quiz-progress-text,.quiz-score-text,.scramble-progress-count')].map(e=>e.textContent.trim()).join('|')
     || document.querySelector('.fill-blank-wrapper > div')?.innerText.replace(/ +/g,' ');
   return JSON.stringify({
     idx: st.index, ans: st.answers.map(a=>a?(a.correct?'C':'W'):'-').join(''), hdr,
@@ -304,6 +304,29 @@ async function fitsWithoutScrolling(b) {
   const note = soft.length ? ` | best-effort misses: ${soft.length}` : '';
   assert(!fails.length, fails.length + ' misses: ' + fails.join(' ; ').slice(0, 1500) + note);
   return 'flashcard: every action visible without scrolling on laptop and phone' + note;
+}
+
+/** "Đổi Thiết Lập Bài" giữa lượt Ghép Cặp / Mưa Từ về được màn thiết lập (engine.destroy không ném lỗi) và chơi lại được. */
+async function gameReconfigure(b) {
+  const notes = [];
+  for (const type of ['match', 'word-rain']) {
+    await b.resetStorage({ myenglishlib_motion: 'off' });
+    await b.open(`test.html?type=${type}`);
+    await b.waitFor('#btnStartTest');
+    await b.ev(`document.querySelector('.setup-type[data-type="${type}"]')?.click(); return 1;`);
+    await b.click('#btnStartTest');
+    const playing = type === 'match' ? '.mg-card' : '.wr-board';
+    await b.waitFor(playing);
+    await b.click('#btnReconfigTest');
+    await b.waitUntil(`getComputedStyle(document.getElementById('testSetupView')).display === 'block'`, `${type}: back to setup`);
+    const left = await b.ev(`return !!document.querySelector('${playing}');`);
+    assert(!left, `${type}: game view still mounted after Đổi Thiết Lập Bài`);
+    await b.click('#btnStartTest');
+    await b.waitFor(playing);
+    assert(!b.errors().length, `${type}: console errors ${b.errors().join(' / ')}`);
+    notes.push(type);
+  }
+  return `${notes.join(', ')}: Đổi Thiết Lập Bài mid-game -> setup, start again works, no errors`;
 }
 
 /** The phone bottom nav ships in the HTML (not injected by JS), so it never vanishes and reappears between pages. */
@@ -609,6 +632,7 @@ const SCENARIOS = [
   ['n header stays on scroll', stickyHeader],
   ['o flashcard fits one screen', fitsWithoutScrolling],
   ['p bottom nav ships in HTML', bottomNavInHtml],
+  ['q game reconfigure mid-round', gameReconfigure],
 ];
 
 const only = process.argv[2]; // optional: letter, e.g. `node scripts/e2e/smoke.mjs c`

@@ -270,7 +270,7 @@ export class QuizController {
         <!-- Header -->
         <div class="quiz-header">
           <span class="quiz-progress-text">Câu hỏi ${cur.index + 1} / ${cur.total}</span>
-          <span class="quiz-score-badge">Điểm: ${this.session.score()} đúng</span>
+          <span class="quiz-score-text">Điểm: ${this.session.score()} đúng</span>
         </div>
 
         <!-- Question Prompt -->

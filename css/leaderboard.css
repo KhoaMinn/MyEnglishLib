@@ -169,6 +169,9 @@
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
 }
 
+/* Avatar: component dùng chung .avatar (js/components/avatar.js); ở đây cỡ, viền và màu chữ cái của từng chỗ.
+   .avatar-placeholder chỉ còn cho ô trống "?" của bục. */
+.avatar-circle.avatar-fallback,
 .avatar-placeholder {
   width: 72px;
   height: 72px;
@@ -425,7 +428,7 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
-.avatar-placeholder-sm {
+.avatar-circle-sm.avatar-fallback {
   width: 42px;
   height: 42px;
   border-radius: 50%;
@@ -672,56 +675,13 @@
 }
 
 /* Empty State Card */
-.leaderboard-empty-card {
-  padding: 48px 24px;
-  text-align: center;
-  background: var(--theme-subtle-bg);
-  border: 2px dashed #cbd5e1;
-  border-radius: 20px;
-  margin: 32px 0;
-}
-
-.leaderboard-empty-icon {
-  width: 64px;
-  height: 64px;
-  margin: 0 auto 16px;
-  color: var(--primary-blue, #4786e3);
-}
-
-.leaderboard-empty-card h4 {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--secondary-blue, #507fbd);
-  margin: 0 0 8px;
-}
-
-.leaderboard-empty-card p {
-  font-size: 15px;
-  color: #64748b;
-  max-width: 480px;
-  margin: 0 auto 24px;
-}
+/* Bảng trống: .empty-state dùng chung (components.css) */
 
 /* ==========================================================================
    LEADERBOARD SKELETON LOADING
    Bộ xương hiển thị tức thì khi tải trang hoặc chờ dữ liệu từ Firestore
    ========================================================================== */
-.skeleton-shimmer {
-  background: linear-gradient(90deg, rgba(226, 232, 240, 0.45) 0%, rgba(203, 213, 225, 0.75) 50%, rgba(226, 232, 240, 0.45) 100%);
-  background-size: 200% 100%;
-  animation: lbShimmer 1.5s ease-in-out infinite;
-  border-radius: 8px;
-}
-
-@keyframes lbShimmer {
-  0% {
-    background-position: 100% 0;
-  }
-  100% {
-    background-position: -100% 0;
-  }
-}
-
+/* Hiệu ứng chờ: .skeleton-shimmer dùng chung (components.css); ở đây chỉ kích thước từng mảnh */
 .podium-column.podium-skeleton {
   pointer-events: none;
 }
@@ -828,21 +788,6 @@
 /* Skeleton banner at bottom */
 .leaderboard-skeleton-banner {
   pointer-events: none;
-}
-
-.leaderboard-skeleton-banner .skeleton-shimmer {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.38) 50%, rgba(255, 255, 255, 0.18) 100%);
-  background-size: 200% 100%;
-  animation: lbShimmerWhite 1.5s ease-in-out infinite;
-}
-
-@keyframes lbShimmerWhite {
-  0% {
-    background-position: 100% 0;
-  }
-  100% {
-    background-position: -100% 0;
-  }
 }
 
 .leaderboard-skeleton-banner .skeleton-banner-avatar {

@@ -690,22 +690,18 @@ class MistakesPageApp {
       if (countTextEl) countTextEl.textContent = '–';
       this.setPracticeButtonEnabled(btnPractice, false, 'Không tải được dữ liệu từ vựng');
       grid.innerHTML = `
-        <div class="mistake-empty-card">
-          <div class="mistake-empty-icon" style="color: #c0392b;">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <div class="empty-state">
+          <div class="empty-state-icon is-error" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <circle cx="12" cy="12" r="10"></circle>
               <line x1="12" y1="8" x2="12" y2="12"></line>
               <line x1="12" y1="16" x2="12.01" y2="16"></line>
             </svg>
           </div>
-          <h3 style="font-size: 22px; color: var(--text-dark); margin-bottom: 8px;">
-            Không Tải Được Dữ Liệu Từ Vựng
-          </h3>
-          <p style="font-size: 15px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5;">
-            Không tải được từ điển. Tiến độ vẫn được giữ, hãy tải lại trang.
-          </p>
-          <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
-            <button type="button" class="btn-3d-primary" id="btnReloadMistakes" style="font-size: 14.5px; padding: 10px 22px;">
+          <h3 class="empty-state-title">Không Tải Được Dữ Liệu Từ Vựng</h3>
+          <p class="empty-state-text">Không tải được từ điển. Tiến độ vẫn được giữ, hãy tải lại trang.</p>
+          <div class="empty-state-actions">
+            <button type="button" class="btn-3d-primary" id="btnReloadMistakes">
               Tải Lại Trang
             </button>
           </div>
@@ -752,24 +748,20 @@ class MistakesPageApp {
     // Nếu không có từ sai nào đang cần sửa
     if (activeMistakes.length === 0) {
       grid.innerHTML = `
-        <div class="mistake-empty-card">
-          <div class="mistake-empty-icon">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <div class="empty-state">
+          <div class="empty-state-icon is-success" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
               <polyline points="22 4 12 14.01 9 11.01"></polyline>
             </svg>
           </div>
-          <h3 style="font-size: 22px; color: var(--text-dark); margin-bottom: 8px;">
-            Danh Sách Từ Sai Đang Trống!
-          </h3>
-          <p style="font-size: 15px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5;">
-            Tuyệt vời, bạn không có từ sai nào!
-          </p>
-          <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
-            <a href="flashcard.html" class="btn-3d-primary" style="font-size: 14.5px; padding: 10px 22px; text-decoration: none;">
+          <h3 class="empty-state-title">Danh Sách Từ Sai Đang Trống!</h3>
+          <p class="empty-state-text">Tuyệt vời, bạn không có từ sai nào!</p>
+          <div class="empty-state-actions">
+            <a href="flashcard.html" class="btn-3d-primary">
               Học Thẻ Nhớ
             </a>
-            <a href="test.html" class="btn-3d-secondary" style="font-size: 14.5px; padding: 10px 22px; text-decoration: none;">
+            <a href="test.html" class="btn-3d-secondary">
               Làm Bài Kiểm Tra
             </a>
           </div>

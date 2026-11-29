@@ -197,6 +197,50 @@ function rowHtml(item, index, pickedLabel) {
     + `</div>`;
 }
 
+/**
+ * Danh sách từ dùng chung: màn kết quả bài luyện (từ sai) và màn kết quả mini-game (từ bị lỡ).
+ * Hàng nền xen kẽ: từ + từ loại + nút loa, nghĩa bên dưới, lựa chọn sai (nếu có) bên phải;
+ * quá VISIBLE_ROWS hàng thì ẩn bớt sau nút "Xem thêm". Bấm loa / Xem thêm: handleWordListClick.
+ * @param {{ title: string, note?: string, items: object[], pickedLabel?: string, unit?: string }} opts
+ *   items: { word, pos?, meaning, picked?, speakText? }; note: chữ xám cạnh tiêu đề.
+ */
+export function wordListHtml({ title, note = '', items = [], pickedLabel = 'Bạn chọn', unit = 'từ' } = {}) {
+  if (!Array.isArray(items) || items.length === 0) return '';
+  const extra = items.length - VISIBLE_ROWS;
+  return '<div class="rs-list">'
+    + `<p class="rs-list-title">${escapeHtml(title)}${note ? ` <span>${escapeHtml(note)}</span>` : ''}</p>`
+    + items.map((it, i) => rowHtml(it || {}, i, pickedLabel)).join('')
+    + (extra > 0 ? `<button type="button" class="rs-more">Xem thêm ${extra} ${escapeHtml(unit)}</button>` : '')
+    + '</div>';
+}
+
+/**
+ * Xử lý bấm trong danh sách từ (loa, Xem thêm). Trả về true nếu đã xử lý.
+ * @param {Element} root  phần tử chứa danh sách
+ * @param {EventTarget} target  event.target
+ * @param {object[]} items  cùng mảng đã đưa vào wordListHtml
+ */
+export function handleWordListClick(root, target, items) {
+  if (!target || typeof target.closest !== 'function') return false;
+  const speakBtn = target.closest('[data-rs-speak]');
+  if (speakBtn && root.contains(speakBtn)) {
+    const item = items[Number(speakBtn.getAttribute('data-rs-speak'))];
+    if (item && item.speakText) {
+      import('../shared/audio.js')
+        .then(({ audioPlayer }) => audioPlayer.speak(item.speakText))
+        .catch((err) => console.warn('Word list audio error:', err));
+    }
+    return true;
+  }
+  const moreBtn = target.closest('.rs-more');
+  if (moreBtn && root.contains(moreBtn)) {
+    root.querySelectorAll('.rs-row[hidden]').forEach((row) => { row.hidden = false; });
+    moreBtn.remove();
+    return true;
+  }
+  return false;
+}
+
 function actionHtml(action, className) {
   if (action.type === 'href') {
     return `<a class="${className}" href="${escapeHtml(action.href)}" data-rs-id="${escapeHtml(action.id)}">${escapeHtml(action.label)}</a>`;
@@ -226,15 +270,9 @@ export function renderResultScreen(container, input = {}, handlers = {}, { celeb
   const pickedLabel = input.kind === 'scramble' ? 'Bạn xếp' : 'Bạn chọn';
   const perfect = !layout.status && wrongItems.length === 0;
 
-  let listHtml = '';
-  if (layout.showList && wrongItems.length > 0) {
-    const extra = wrongItems.length - VISIBLE_ROWS;
-    listHtml = `<div class="rs-list">`
-      + `<p class="rs-list-title">${escapeHtml(layout.listTitle)}</p>`
-      + wrongItems.map((it, i) => rowHtml(it || {}, i, pickedLabel)).join('')
-      + (extra > 0 ? `<button type="button" class="rs-more">Xem thêm ${extra} ${input.kind === 'scramble' ? 'câu' : 'từ'}</button>` : '')
-      + `</div>`;
-  }
+  const listHtml = layout.showList
+    ? wordListHtml({ title: layout.listTitle, items: wrongItems, pickedLabel, unit: input.kind === 'scramble' ? 'câu' : 'từ' })
+    : '';
 
   const statusHtml = layout.status
     ? `<span class="rs-status ${layout.status.variant}">${escapeHtml(layout.status.text)}</span>`
@@ -274,22 +312,7 @@ export function renderResultScreen(container, input = {}, handlers = {}, { celeb
       return;
     }
 
-    const speakBtn = target.closest('[data-rs-speak]');
-    if (speakBtn && card.contains(speakBtn)) {
-      const item = wrongItems[Number(speakBtn.getAttribute('data-rs-speak'))];
-      if (item && item.speakText) {
-        import('../shared/audio.js')
-          .then(({ audioPlayer }) => audioPlayer.speak(item.speakText))
-          .catch((err) => console.warn('Result screen audio error:', err));
-      }
-      return;
-    }
-
-    const moreBtn = target.closest('.rs-more');
-    if (moreBtn && card.contains(moreBtn)) {
-      card.querySelectorAll('.rs-row[hidden]').forEach((row) => { row.hidden = false; });
-      moreBtn.remove();
-    }
+    handleWordListClick(card, target, wrongItems);
   };
 
   card?.addEventListener('click', onClick);

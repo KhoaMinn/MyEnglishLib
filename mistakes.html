@@ -83,8 +83,8 @@
       <div class="header-auth">
         <!-- Skeleton loading (hiện khi auth chưa resolve) -->
         <div class="auth-loading-skeleton" id="auth-loading-skeleton">
-          <div class="auth-skeleton-avatar"></div>
-          <div class="auth-skeleton-text"></div>
+          <div class="auth-skeleton-avatar skeleton-shimmer on-color"></div>
+          <div class="auth-skeleton-text skeleton-shimmer on-color"></div>
         </div>
 
         <!-- Widget tài khoản: đã đăng nhập (avatar + tên) hoặc khách ("Khách"); menu có Giao Diện, Âm Thanh, Ứng Dụng, Đăng Nhập/Đăng Xuất -->
@@ -178,9 +178,9 @@
         <!-- MISTAKE BAR: SỐ TỪ CẦN LUYỆN, HÌNH THỨC, SỐ LƯỢNG VÀ NÚT LUYỆN LẠI -->
         <div class="controls-panel dictionary-controls-panel mistake-setup-panel">
           <div class="mistake-setup">
-            <div class="mistake-count-badge" id="resultCountBadge">
+            <div class="count-text is-error" id="resultCountBadge">
               <span>Số từ cần luyện</span>
-              <span class="mistake-count-num" id="mistakeCountText">0</span>
+              <strong id="mistakeCountText">0</strong>
             </div>
 
             <!-- CHỌN HÌNH THỨC LUYỆN -->
@@ -207,7 +207,7 @@
             <button type="button" class="btn-3d-primary mistake-start-btn" id="btnPracticeMistakes">
               Luyện Lại
             </button>
-            <p class="mistake-setup-note">Lượt ôn từ sai không tính vào bảng xếp hạng</p>
+            <p class="help-note mistake-setup-note">Lượt ôn từ sai không tính vào bảng xếp hạng</p>
           </div>
         </div>
 

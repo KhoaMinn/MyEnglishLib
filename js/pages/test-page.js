@@ -803,7 +803,8 @@ class TestPageApp {
         allWords: this.allWords,
         onComplete: () => {
           this.updateHeaderStats();
-        }
+        },
+        signIn: () => authManager.signInWithGoogle()   // nút "Đăng Nhập" trên bảng xếp hạng (engine không import auth)
       });
       this.currentEngine.onReconfigure = () => {
         this.showSetupView();

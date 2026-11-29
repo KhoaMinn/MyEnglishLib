@@ -771,23 +771,15 @@ body {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
   flex-shrink: 0;
-  animation: authSkeletonPulse 1.4s ease-in-out infinite;
 }
 
 .auth-skeleton-text {
   width: 64px;
   height: 12px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.25);
-  animation: authSkeletonPulse 1.4s ease-in-out 0.2s infinite;
 }
-
-@keyframes authSkeletonPulse {
-  0%, 100% { opacity: 0.4; }
-  50%       { opacity: 0.9; }
-}
+/* Hiệu ứng chờ: .skeleton-shimmer.on-color (components.css), gắn trong partials/header.html */
 
 /* Trạng thái cached user (đã đăng nhập): hiện ngay widget, không chớp skeleton / nút Đăng Nhập khi chuyển trang */
 html.has-cached-user #auth-login-btn,

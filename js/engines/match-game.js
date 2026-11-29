@@ -12,13 +12,14 @@ import {
   POWER_CAP, MIN_POOL, buildLevels, levelFor, comboMultiplier, pairPoints, powerEarned, dealTiles, isPair
 } from '../core/practice/match-rules.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
-import { submitGameScore, fetchTopScores, fetchRankInfo, getLocalBest, currentPlayer } from '../core/game-scores.js';
+import { submitGameScore, getLocalBest } from '../core/game-scores.js';
+import { mountScoreBoard } from '../components/score-board.js';
+import { renderGameResult, missedWordItem } from '../components/game-result.js';
 import { promptOf, hintWord } from './word-rain-rules.js';
 import { audioPlayer } from '../shared/audio.js';
 import { sfx } from '../shared/sfx.js';
 import { answerBurst } from '../components/particles.js';
 import { celebrate, launchConfetti } from '../components/confetti.js';
-import { countUp } from '../components/motion.js';
 import { escapeHtml } from '../utils/sanitize.js';
 
 const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path></svg>';
@@ -91,6 +92,10 @@ export class MatchGameEngine {
     this.timers.forEach(t => clearTimeout(t));
     this.timers.clear();
     document.removeEventListener('visibilitychange', this.onVisibility);
+    this.scoreBoard?.destroy();
+    this.scoreBoard = null;
+    this.result?.destroy();
+    this.result = null;
   }
 
   later(fn, ms) {
@@ -385,106 +390,53 @@ export class MatchGameEngine {
     const cleared = this.round - 1;
     const acc = this.pairs + this.wrong ? Math.round((this.pairs / (this.pairs + this.wrong)) * 100) : 0;
     const missed = [...this.missed.values()];
-    this.container.innerHTML = `
-      <div class="mg-result">
-        <div class="mg-result-card">
-          <p class="mg-result-label">Hết giờ</p>
-          <div class="mg-result-score" id="mgResultScore">${this.score}</div>
-          <p class="mg-result-unit">điểm</p>
-          <div class="mg-result-badge" id="mgBestBadge" hidden></div>
-          <p class="mg-result-stats">
-            <span><strong>${this.pairs}</strong>cặp đúng</span>
-            <span><strong>${cleared}</strong>bàn dọn sạch</span>
-            <span><strong>x${this.bestCombo}</strong>combo</span>
-            <span><strong>${acc}%</strong>chính xác</span>
-          </p>
-          ${this.ranked ? `<div class="mg-rank" id="mgRank"><p class="mg-rank-title">Bảng Xếp Hạng Ghép Cặp · ${MATCH_MODE_LABELS[this.mode] || ''}</p><div id="mgRankBody" class="mg-rank-note">Đang tải…</div></div>` : ''}
-          ${missed.length ? `
-          <div class="mg-missed">
-            <p class="mg-missed-head">Ghép sai (${missed.length})<span>đã lưu vào Sổ từ sai</span></p>
-            <ul>${missed.map(w => `<li><strong>${escapeHtml(hintWord(w.word))}</strong><span>${escapeHtml(promptOf(w))}</span></li>`).join('')}</ul>
-          </div>` : ''}
-          <div class="mg-result-actions">
-            <button type="button" class="btn-3d-primary" id="mgAgain">Chơi Lại</button>
-            ${missed.length ? '<button type="button" class="btn-3d-secondary" id="mgRetry">Ôn Từ Ghép Sai</button>' : ''}
-            <button type="button" class="btn-3d-secondary" id="mgReconfig">Thiết Lập Bài Mới</button>
-          </div>
-        </div>
-      </div>`;
-    const scoreEl = this.container.querySelector('#mgResultScore');
-    countUp(scoreEl, this.score, { landClass: 'is-landed' });
-    this.container.querySelector('#mgAgain').addEventListener('click', () => this.start(this.sourceWords, { ranked: this.ranked, mode: this.mode }));
-    this.container.querySelector('#mgRetry')?.addEventListener('click', () => this.start(missed, { ranked: false, mode: this.mode }));
-    this.container.querySelector('#mgReconfig').addEventListener('click', () => this.onReconfigure?.());
+    // Màn kết quả dùng chung (js/components/game-result.js); ô riêng = bảng xếp hạng của chế độ
+    this.container.innerHTML = '<div class="mg-result"></div>';
+    this.result = renderGameResult(this.container.firstElementChild, {
+      label: 'Hết Giờ',
+      score: this.score,
+      unit: 'điểm',
+      record: true,
+      stats: [
+        { value: this.pairs, label: 'cặp đúng' },
+        { value: cleared, label: 'bàn dọn sạch' },
+        { value: `x${this.bestCombo}`, label: 'combo' },
+        { value: `${acc}%`, label: 'chính xác' }
+      ],
+      missed: missed.length ? { title: `Ghép sai (${missed.length})`, note: 'đã lưu vào Sổ từ sai', items: missed.map(missedWordItem) } : null,
+      primary: { label: 'Chơi Lại', onClick: () => this.start(this.sourceWords, { ranked: this.ranked, mode: this.mode }) },
+      secondary: [
+        missed.length ? { label: 'Ôn Từ Ghép Sai', onClick: () => this.start(missed, { ranked: false, mode: this.mode }) } : null,
+        { label: 'Thiết Lập Bài Mới', onClick: () => this.onReconfigure?.() }
+      ]
+    });
     this.onComplete?.({ score: this.score, pairs: this.pairs });
+    this.scoreBoard = this.ranked ? mountScoreBoard(this.result.slot, {
+      gameId: this.gameId,
+      title: ['Ghép Cặp', MATCH_MODE_LABELS[this.mode]],
+      stats: this.scoreStats(),
+      signIn: this.signIn
+    }) : null;
     this.saveScore(prevBest);
   }
 
+  scoreStats() {
+    return { score: this.score, wordsHit: this.pairs, bestCombo: this.bestCombo };
+  }
+
   async saveScore(prevBest) {
-    const badge = this.container.querySelector('#mgBestBadge');
     const score = this.ranked ? this.score : 0;
     let best = Math.max(prevBest, score);
     try {
-      if (score > 0) best = (await submitGameScore(this.gameId, { score, wordsHit: this.pairs, bestCombo: this.bestCombo })).best;
+      if (score > 0) best = (await submitGameScore(this.gameId, this.scoreStats())).best;
     } catch (e) {
       console.warn('[Match] Không lưu được điểm:', e);
     }
     const isNewBest = score > 0 && score > prevBest && score >= best;
-    if (badge && (this.ranked || best > 0)) {
-      badge.hidden = false;
-      badge.className = `mg-result-badge${isNewBest ? ' is-new' : ''}`;
-      badge.textContent = isNewBest ? 'Kỷ lục mới!' : `Kỷ lục của bạn: ${best}`;
-    }
+    if (this.ranked || best > 0) this.result?.setRecord(isNewBest ? 'Kỷ lục mới!' : `Kỷ lục của bạn: ${best}`, isNewBest);
     if (isNewBest) { celebrate(); sfx.fanfare(); }
-    else if (this.score > 0) launchConfetti(this.container.querySelector('.mg-result-card'), { count: 30 });
-    if (this.ranked) this.loadRanking(best);
-  }
-
-  /** Top 5 của chế độ đang chơi; người chơi ngoài top thấy thêm hạng của mình; khách thấy nút đăng nhập. */
-  async loadRanking(best) {
-    const body = this.container.querySelector('#mgRankBody');
-    if (!body) return;
-    const me = currentPlayer();
-    try {
-      const [top, rankInfo] = await Promise.all([
-        fetchTopScores(this.gameId, 5),
-        me && best > 0 ? fetchRankInfo(this.gameId, best) : Promise.resolve(null)
-      ]);
-      if (!this.container.contains(body)) return;
-      const row = (u, pos, isMe) => `<li class="${isMe ? 'is-me' : ''}"><span class="mg-rank-pos">${pos}</span><span class="mg-rank-name">${escapeHtml(u.displayName || 'Học viên')}${isMe ? ' (bạn)' : ''}</span><strong>${Number(u.score) || 0}</strong></li>`;
-      const inTop = me && top.some(u => u.uid === me.uid);
-      let html = top.length
-        ? `<ol>${top.map((u, i) => row(u, i + 1, me && u.uid === me.uid)).join('')}</ol>`
-        : '<p class="mg-rank-note">Chưa có ai trên bảng. Hãy là người đầu tiên!</p>';
-      if (me && !inTop && rankInfo) html += `<ol class="mg-rank-self">${row({ ...me, score: best }, rankInfo.rank, true)}</ol>`;
-      body.className = 'mg-rank-list';
-      body.innerHTML = html + (me ? '' : this.loginHtml());
-    } catch (e) {
-      console.warn('[Match] Không tải được bảng xếp hạng:', e);
-      body.className = 'mg-rank-note';
-      body.innerHTML = 'Chưa tải được bảng xếp hạng. Kiểm tra kết nối mạng rồi thử lại sau.' + (me ? '' : this.loginHtml());
-    }
-    this.bindLogin(body);
-  }
-
-  loginHtml() {
-    if (!this.signIn) return '';
-    return '<p class="mg-rank-login">Đăng nhập để lưu điểm lên bảng. <button type="button" class="btn-3d-secondary" id="mgLoginBtn">Đăng Nhập</button></p>';
-  }
-
-  bindLogin(body) {
-    body.querySelector('#mgLoginBtn')?.addEventListener('click', async () => {
-      try { await this.signIn?.(); } catch (e) { /* authManager tự báo lỗi */ }
-      if (!currentPlayer() || !this.container.contains(body)) return;
-      body.className = 'mg-rank-note';
-      body.textContent = 'Đang tải…';
-      // Vừa đăng nhập: lưu điểm lượt này lên mây rồi tải lại bảng
-      let best = this.score;
-      if (this.score > 0) {
-        try { best = (await submitGameScore(this.gameId, { score: this.score, wordsHit: this.pairs, bestCombo: this.bestCombo })).best; } catch (e) {}
-      }
-      this.loadRanking(best);
-    });
+    else if (this.score > 0) launchConfetti(this.result?.card, { count: 30 });
+    this.scoreBoard?.load(best);   // bảng dùng chung tự lo tải, trống, lỗi, đăng nhập
   }
 }
 

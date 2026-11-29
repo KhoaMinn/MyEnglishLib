@@ -125,8 +125,8 @@ class RoadmapApp {
               <span>Tiến độ chặng:</span>
               <span>${percent}%</span>
             </div>
-            <div class="stage-progress-bar-wrap">
-              <div class="stage-progress-bar-fill" style="width: ${percent}%;"></div>
+            <div class="progress-bar is-md stage-progress">
+              <div class="progress-bar-fill" style="width: ${percent}%;"></div>
             </div>
 
             <div class="stage-actions-row">
@@ -193,8 +193,8 @@ class RoadmapApp {
             <span>Tiến độ mở khóa:</span>
             <span style="color: ${isAllUnlocked ? 'var(--accent-green)' : 'var(--secondary-blue)'}; font-weight: 700;">${learnedTotal}/${grandTotal} từ (${mysteryPercent}%)</span>
           </div>
-          <div class="stage-progress-bar-wrap" style="margin-bottom: 0;">
-            <div class="stage-progress-bar-fill mystery-progress-bar-fill" style="width: ${mysteryPercent}%;"></div>
+          <div class="progress-bar is-md">
+            <div class="progress-bar-fill is-mystery" style="width: ${mysteryPercent}%;"></div>
           </div>
         </div>
       </div>
@@ -286,8 +286,8 @@ class RoadmapApp {
           Bạn đã học <strong>${learnedTotal}</strong> / <strong>${grandTotal}</strong> từ vựng Cambridge
         </p>
         <div class="overall-summary-progress-wrap">
-          <div class="overall-summary-progress-track">
-            <div class="overall-summary-progress-fill" style="width: ${overallPercent}%;"></div>
+          <div class="progress-bar is-lg">
+            <div class="progress-bar-fill is-success" style="width: ${overallPercent}%;"></div>
           </div>
           <span class="overall-summary-percent">${overallPercent}%</span>
         </div>

@@ -15,23 +15,9 @@
   gap: 28px;
 }
 
-/* Badge "Số từ cần luyện N" — màu lỗi cố định (§2.4) */
-.mistake-count-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #dc2626;
-  border-radius: var(--radius-full);
-  font-size: 15px;
-  font-weight: 700;
-  padding: 0;
-}
-
-.mistake-count-num {
-  color: #dc2626;
-  font-size: 15px;
-  font-weight: 800;
-}
+/* "Số từ cần luyện N": .count-text.is-error dùng chung (components.css) */
+/* Panel Sổ từ sai cũng mang .dictionary-controls-panel: bỏ cỡ cố định của số đếm Từ điển */
+.mistake-setup .count-text { width: auto; height: auto; font-size: 15px; padding: 0; }
 
 /* Nhóm chọn: nền trắng không viền trên nền tint của panel */
 .mistake-setup-field {
@@ -65,11 +51,10 @@
   font-size: 15px;
 }
 
+/* Chữ: .help-note dùng chung; ở đây chỉ vị trí trong nhóm chọn */
 .mistake-setup-note {
   margin: -4px 0 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-muted);
+  text-align: left;
 }
 
 @media (max-width: 768px) {

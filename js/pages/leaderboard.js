@@ -16,10 +16,11 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 import { storage } from '../core/storage.js';
 import { authManager } from '../core/auth.js';
-import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
+import { escapeHtml } from '../utils/sanitize.js';
 import { formatStudyTime } from '../utils/format.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
 import { showToast } from '../components/notification-modal.js';
+import { avatarHtml, bindAvatarFallback } from '../components/avatar.js';
 import {
   sortEntries,
   rankOf,
@@ -388,24 +389,24 @@ class LeaderboardController {
         <div class="my-rank-banner leaderboard-skeleton-banner">
           <div class="my-rank-left">
             <div class="my-rank-pos" style="opacity: 0.6;">#-</div>
-            <div class="skeleton-shimmer skeleton-banner-avatar"></div>
+            <div class="skeleton-shimmer on-color skeleton-banner-avatar"></div>
             <div class="my-rank-info">
-              <div class="skeleton-shimmer skeleton-banner-name"></div>
-              <div class="skeleton-shimmer skeleton-banner-badge"></div>
+              <div class="skeleton-shimmer on-color skeleton-banner-name"></div>
+              <div class="skeleton-shimmer on-color skeleton-banner-badge"></div>
             </div>
           </div>
           <div class="my-rank-stats">
             <div class="stat-bubble">
-              <div class="skeleton-shimmer skeleton-stat-label"></div>
-              <div class="skeleton-shimmer skeleton-stat-val"></div>
+              <div class="skeleton-shimmer on-color skeleton-stat-label"></div>
+              <div class="skeleton-shimmer on-color skeleton-stat-val"></div>
             </div>
             <div class="stat-bubble">
-              <div class="skeleton-shimmer skeleton-stat-label" style="width: 58px;"></div>
-              <div class="skeleton-shimmer skeleton-stat-val" style="width: 50px;"></div>
+              <div class="skeleton-shimmer on-color skeleton-stat-label" style="width: 58px;"></div>
+              <div class="skeleton-shimmer on-color skeleton-stat-val" style="width: 50px;"></div>
             </div>
             <div class="stat-bubble">
-              <div class="skeleton-shimmer skeleton-stat-label"></div>
-              <div class="skeleton-shimmer skeleton-stat-val" style="width: 35px;"></div>
+              <div class="skeleton-shimmer on-color skeleton-stat-label"></div>
+              <div class="skeleton-shimmer on-color skeleton-stat-val" style="width: 35px;"></div>
             </div>
           </div>
         </div>
@@ -432,20 +433,21 @@ class LeaderboardController {
             </div>
           </div>
 
-          <div class="leaderboard-empty-card">
-            <div class="leaderboard-empty-icon">
-              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15 8.5 22 9.5 17 14.5 18.5 21.5 12 18 5.5 21.5 7 14.5 2 9.5 9 8.5 12 2"/></svg>
+          <div class="empty-state">
+            <div class="empty-state-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 8.5 22 9.5 17 14.5 18.5 21.5 12 18 5.5 21.5 7 14.5 2 9.5 9 8.5 12 2"/></svg>
             </div>
-            <h4>Chưa có học viên nào trên bảng vàng!</h4>
-            <p>Đăng nhập và học từ vựng để lên bảng đầu tiên!</p>
-            <button class="btn-3d-green" id="btnEmptyLoginLeaderboard">
-              Đăng Nhập Google Để Đua Top
-            </button>
+            <h4 class="empty-state-title">Chưa có học viên nào trên bảng vàng!</h4>
+            <p class="empty-state-text">Đăng nhập và học từ vựng để lên bảng đầu tiên!</p>
+            <div class="empty-state-actions">
+              <button class="btn-3d-green" id="btnEmptyLoginLeaderboard">Đăng Nhập Google Để Đua Top</button>
+            </div>
           </div>
 
           ${this.renderMyRankBanner(myData, myRank)}
         </div>
       `;
+      bindAvatarFallback(this.container);
       return;
     }
 
@@ -487,6 +489,7 @@ class LeaderboardController {
         ${this.renderMyRankBanner(myData, myRank)}
       </div>
     `;
+    bindAvatarFallback(this.container);
   }
 
   renderPodiumStep(user, rank, type) {
@@ -524,7 +527,7 @@ class LeaderboardController {
       <div class="podium-column podium-${type} ${isMe ? 'is-current-user' : ''}">
         ${crownSvg}
         <div class="podium-avatar-box">
-          ${user.photoURL ? `<img src="${sanitizeUrl(user.photoURL)}" alt="${escapeHtml(user.displayName)}" class="avatar-circle">` : `<div class="avatar-placeholder">${escapeHtml((user.displayName || 'U').charAt(0))}</div>`}
+          ${avatarHtml(user.displayName, user.photoURL, 'avatar-circle')}
           <span class="podium-medal-badge medal-${type}">${medalSvg}</span>
         </div>
 
@@ -582,7 +585,7 @@ class LeaderboardController {
         
         <div class="row-user">
           <div class="row-avatar-box">
-            ${user.photoURL ? `<img src="${sanitizeUrl(user.photoURL)}" alt="${escapeHtml(user.displayName)}" class="avatar-circle-sm">` : `<div class="avatar-placeholder-sm">${escapeHtml((user.displayName || 'U').charAt(0))}</div>`}
+            ${avatarHtml(user.displayName, user.photoURL, 'avatar-circle-sm')}
           </div>
           <div class="row-user-details">
             <span class="row-name">${escapeHtml(user.displayName)} ${isMe ? '<span class="tag-you">(Bạn)</span>' : ''}</span>
@@ -610,7 +613,7 @@ class LeaderboardController {
         <div class="my-rank-left">
           <div class="my-rank-pos">#${myRank}</div>
           <div class="my-rank-avatar-wrap">
-            ${myData.photoURL ? `<img src="${sanitizeUrl(myData.photoURL)}" alt="Avatar" class="avatar-circle">` : `<div class="avatar-placeholder">${escapeHtml((myData.displayName || 'B').charAt(0))}</div>`}
+            ${avatarHtml(myData.displayName, myData.photoURL, 'avatar-circle')}
           </div>
           <div class="my-rank-info">
             <div class="my-rank-name">

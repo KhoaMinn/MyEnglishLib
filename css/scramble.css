@@ -26,10 +26,8 @@
   flex-shrink: 0;
 }
 
-.scramble-progress-row .flashcard-progress-bar {
+.scramble-progress-row .progress-bar {
   flex: 1;
-  margin: 0;
-  max-width: none;
 }
 
 .scramble-progress-percent {

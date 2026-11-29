@@ -306,8 +306,8 @@ export class ScrambleEngine {
           <span class="scramble-progress-count">
             Câu ${index + 1} / ${total}
           </span>
-          <div class="flashcard-progress-bar">
-            <div class="flashcard-progress-fill" style="width: ${progressPercent}%"></div>
+          <div class="progress-bar">
+            <div class="progress-bar-fill" style="width: ${progressPercent}%"></div>
           </div>
           <span class="scramble-progress-percent">
             ${progressPercent}%

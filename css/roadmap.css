@@ -61,19 +61,9 @@
   margin-top: 4px;
 }
 
-.overall-summary-progress-track {
+/* Thanh tiến độ: .progress-bar dùng chung (components.css); ở đây chỉ bố cục */
+.overall-summary-progress-wrap .progress-bar {
   flex: 1;
-  height: 12px;
-  background: var(--theme-progress-track);
-  border-radius: var(--radius-full);
-  overflow: hidden;
-}
-
-.overall-summary-progress-fill {
-  height: 100%;
-  background: var(--accent-green);
-  border-radius: var(--radius-full);
-  transition: width 0.4s ease;
 }
 
 .overall-summary-percent {
@@ -217,20 +207,8 @@
   margin-bottom: 16px;
 }
 
-.stage-progress-bar-wrap {
-  background: var(--theme-progress-track);
-  height: 10px;
-  border-radius: var(--radius-full);
-  overflow: hidden;
+.stage-progress {
   margin-bottom: 18px;
-  position: relative;
-}
-
-.stage-progress-bar-fill {
-  height: 100%;
-  border-radius: var(--radius-full);
-  background: linear-gradient(90deg, var(--primary-blue), var(--action-blue));
-  transition: width 0.4s ease;
 }
 
 .stage-progress-text {
@@ -325,10 +303,6 @@
 
 .mystery-status-text.unlocked {
   color: var(--accent-green);
-}
-
-.mystery-progress-bar-fill {
-  background: linear-gradient(90deg, var(--accent-yellow), var(--primary-blue)) !important;
 }
 
 /* SRS Review Today Banner */

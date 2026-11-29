@@ -20,9 +20,11 @@ import {
 import { claimTile, watchClaims, finishRoom, watchWaitingRooms, setPresence, watchPresence } from '../core/duel.js';
 import { auth } from '../core/firebase.js';
 import { storage } from '../core/storage.js';
-import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
+import { escapeHtml } from '../utils/sanitize.js';
 import { ICONS } from '../utils/icons.js';
 import { celebrate as launchCelebration } from '../components/confetti.js';
+import { avatarHtml } from '../components/avatar.js';
+import { renderGameResult, missedWordItem } from '../components/game-result.js';
 
 const TILE_SHADOW = 3;
 const RESULT_DELAY_MS = 2500;      // chờ lượt phá thẻ cuối cùng đồng bộ xong rồi mới chốt điểm
@@ -30,14 +32,6 @@ const TEAM_BEST_PREFIX = 'myenglishlib_team_best_';
 const PRESENCE_THROTTLE_MS = 250;  // gửi chữ đang gõ tối đa ~4 lần/giây (đổi thẻ thì gửi ngay)
 const PRESENCE_BEAT_MS = 3000;     // nhịp "còn sống" trong lượt chơi
 const MATE_GONE_MS = 9000;         // quá lâu không thấy nhịp của đồng đội → coi như đã rời
-
-function avatarHtml(name, photo, cls = '') {
-  const url = sanitizeUrl(photo);
-  const initial = escapeHtml((name || '?').trim().charAt(0).toUpperCase());
-  return url
-    ? `<img class="wr-avatar ${cls}" src="${escapeHtml(url)}" alt="" referrerpolicy="no-referrer">`
-    : `<span class="wr-avatar wr-avatar-fallback ${cls}">${initial}</span>`;
-}
 
 const firstName = (name) => String(name || 'Học viên').trim().split(/\s+/).slice(-1)[0];
 
@@ -99,6 +93,8 @@ export class DuelRainEngine extends WordRainEngine {
     this.running = false;
     this.paused = false;
     this.resultShown = false;
+    this.result?.destroy();
+    this.result = null;   // màn kết quả của lượt này vẽ lần đầu thì đếm điểm lên
 
     // kỷ lục đội (thanh tiến tới kỷ lục của engine gốc)
     this.teamKey = teamBestKey(this.meInfo.uid, this.mate.uid);
@@ -528,46 +524,38 @@ export class DuelRainEngine extends WordRainEngine {
         <span class="wr-duel-words">${t.words} từ · góp ${share(t)}%</span>
       </div>`;
 
-    this.container.innerHTML = `
-      <div class="wr-result">
-        <div class="wr-result-card">
-          <div class="wr-result-head">
-            <p class="wr-result-label">Kết Thúc Lượt Chơi Chung</p>
-            <div class="wr-result-score">${final.score}</div>
-            <p class="wr-result-unit">điểm đội · ${final.words} từ · combo cao nhất x${final.bestCombo}</p>
-            <div class="wr-result-badge ${this.isNewBest ? 'is-new' : ''}">${this.isNewBest ? 'Kỷ lục đội mới!' : `Kỷ lục đội: ${this.prevBest}`}</div>
-          </div>
-          <div class="wr-duel-board">
-            ${player(this.meInfo, mine, true)}
-            <span class="wr-duel-vs">+</span>
-            ${player(this.mate, mates, false)}
-          </div>
-          <div class="wr-duel-invite" id="wrDuelInvite" hidden></div>
-          ${missedWords.length ? `
-            <div class="wr-missed">
-              <div class="wr-missed-head">
-                <span>Từ cả đội để lỡ (${missedWords.length})</span>
-                <span class="wr-missed-tag">Đã lưu vào Sổ từ sai</span>
-              </div>
-              <div class="wr-missed-list">
-                ${missedWords.map(w => `
-                  <div class="wr-missed-item">
-                    <strong>${escapeHtml(w.word)}</strong>
-                    <span>${escapeHtml(promptOf(w))}</span>
-                  </div>`).join('')}
-              </div>
-            </div>` : ''}
-          <div class="wr-result-actions">
-            <button type="button" class="btn-3d-primary" id="wrDuelRematch">Chơi Lại</button>
-            <button type="button" class="btn-3d-secondary" id="wrDuelLobby">Về Phòng Chờ</button>
-            <button type="button" class="btn-3d-secondary" id="wrReconfig">Thiết Lập Bài Mới</button>
-          </div>
-        </div>
-      </div>`;
-
-    this.container.querySelector('#wrDuelRematch').addEventListener('click', () => this.rematch());
-    this.container.querySelector('#wrDuelLobby').addEventListener('click', () => this.onExit?.());
-    this.container.querySelector('#wrReconfig').addEventListener('click', () => this.onReconfigure?.());
+    // Màn kết quả dùng chung (js/components/game-result.js); ô riêng = điểm hai người + lời mời chơi tiếp
+    const redraw = !!this.result;   // lượt phá tới muộn → vẽ lại, không đếm điểm lên lần nữa
+    this.result?.destroy();
+    this.container.innerHTML = '<div class="wr-result"></div>';
+    this.result = renderGameResult(this.container.firstElementChild, {
+      animate: !redraw,
+      label: 'Kết Thúc Lượt Chơi Chung',
+      score: final.score,
+      unit: 'điểm đội',
+      record: { text: this.isNewBest ? 'Kỷ lục đội mới!' : `Kỷ lục đội: ${this.prevBest}`, isNew: this.isNewBest },
+      stats: [
+        { value: final.words, label: 'từ' },
+        { value: `x${final.bestCombo}`, label: 'combo cao nhất' }
+      ],
+      missed: missedWords.length ? {
+        title: `Từ cả đội để lỡ (${missedWords.length})`,
+        note: 'đã lưu vào Sổ từ sai',
+        items: missedWords.map(missedWordItem)
+      } : null,
+      primary: { label: 'Chơi Lại', onClick: () => this.rematch() },
+      secondary: [
+        { label: 'Về Phòng Chờ', onClick: () => this.onExit?.() },
+        { label: 'Thiết Lập Bài Mới', onClick: () => this.onReconfigure?.() }
+      ]
+    });
+    this.result.slot.innerHTML = `
+      <div class="wr-duel-board">
+        ${player(this.meInfo, mine, true)}
+        <span class="wr-duel-vs">+</span>
+        ${player(this.mate, mates, false)}
+      </div>
+      <div class="wr-duel-invite" id="wrDuelInvite" hidden></div>`;
     this.renderInvite();
   }
 

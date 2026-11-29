@@ -6,14 +6,14 @@
 // ==========================================================================
 
 import { storage } from '../core/storage.js';
-import { auth } from '../core/firebase.js';
-import { authManager } from '../core/auth.js';
 import { audioPlayer } from '../shared/audio.js';
-import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
+import { escapeHtml } from '../utils/sanitize.js';
 import { shuffle } from '../utils/shuffle.js';
 import { ICONS } from '../utils/icons.js';
 import { normalizeAnswer, longestTypablePrefix, acceptedAnswers, promptOf, fillHint, hintWord, wordPoints, MAX_COMBO_MULTIPLIER, SPEEDS, speedById } from './word-rain-rules.js';
-import { submitGameScore, fetchTopScores, fetchRankInfo, getLocalBest, fetchMyBest } from '../core/game-scores.js';
+import { submitGameScore, getLocalBest, fetchMyBest } from '../core/game-scores.js';
+import { mountScoreBoard } from '../components/score-board.js';
+import { renderGameResult, missedWordItem } from '../components/game-result.js';
 import { sfx } from '../shared/sfx.js';
 import { launchConfetti, celebrate as launchCelebration } from '../components/confetti.js';
 import { burstAt } from '../components/particles.js';
@@ -40,6 +40,7 @@ export class WordRainEngine {
     this.mistakeBank = !!options.mistakeBank;
     this.onRestart = options.onRestart || null;
     this.backLabel = options.backLabel || 'Thiết Lập Bài Mới';
+    this.signIn = options.signIn || null;   // nút Đăng Nhập trên bảng xếp hạng (trang truyền vào, engine không import auth)
     this.speedCfg = speedById(this.readPref(SPEED_KEY));
     this.rafId = null;
     this.timers = new Set();
@@ -121,6 +122,10 @@ export class WordRainEngine {
     document.removeEventListener('visibilitychange', this._onVisibility);
     this.timers.forEach(t => clearTimeout(t));
     this.timers.clear();
+    this.scoreBoard?.destroy();
+    this.scoreBoard = null;
+    this.result?.destroy();
+    this.result = null;
   }
 
   later(fn, ms) {
@@ -695,78 +700,58 @@ export class WordRainEngine {
     const accuracy = total ? Math.round((this.hits / total) * 100) : 0;
     const uniqueMissed = [...new Map(this.missed.map(w => [w.id, w])).values()];
 
-    this.container.innerHTML = `
-      <div class="wr-result">
-        <div class="wr-result-card">
-          <div class="wr-result-head">
-            ${this.mistakeBank ? '' : `<p class="wr-result-label">${this.practice ? 'Ôn Lại Từ Bị Lỡ' : 'Kết Thúc Lượt Chơi'}</p>`}
-            <div class="wr-result-score">${this.score}</div>
-            <p class="wr-result-unit">điểm</p>
-            <div class="wr-result-badge" id="wrBestBadge" hidden></div>
-          </div>
-          <p class="wr-result-stats">
-            <span><strong>${this.hits}</strong>từ đúng</span>
-            <span><strong>x${this.bestCombo}</strong>combo</span>
-            <span><strong>${accuracy}%</strong>chính xác</span>
-            <span><strong>${uniqueMissed.length}</strong>bị lỡ</span>
-          </p>
-
-          ${(this.mistakeBank || this.practice) ? '' : `
-          <div class="wr-rank-panel" id="wrRankPanel">
-            <div class="wr-rank-title">Bảng Xếp Hạng Mưa Từ</div>
-            ${!this.practice && !this.ranked
-              ? '<p class="wr-rank-unranked">Lượt này không tính xếp hạng: chỉ tính khi chọn <strong>Tất cả 10 chặng</strong> và trạng thái <strong>Tất cả</strong>.</p>'
-              : ''}
-            <div class="wr-rank-body" id="wrRankBody">
-              <div class="wr-rank-loading"><span></span><span></span><span></span></div>
-            </div>
-          </div>`}
-
-          ${uniqueMissed.length ? `
-            <div class="wr-missed">
-              <div class="wr-missed-head">
-                <span>Từ bị lỡ (${uniqueMissed.length})</span>
-                <span class="wr-missed-tag">${this.mistakeBank ? 'vẫn trong Sổ từ sai' : 'đã lưu vào Sổ từ sai'}</span>
-              </div>
-              <div class="wr-missed-list">
-                ${uniqueMissed.map(w => `
-                  <div class="wr-missed-item">
-                    <strong>${escapeHtml(w.word)}</strong>
-                    <span>${escapeHtml(promptOf(w))}</span>
-                  </div>`).join('')}
-              </div>
-            </div>` : ''}
-
-          <div class="wr-result-actions">
-            <button type="button" class="btn-3d-primary" id="wrPlayAgain">Chơi Lại</button>
-            ${uniqueMissed.length ? `<button type="button" class="btn-3d-secondary" id="wrRetryMissed">Ôn ${uniqueMissed.length} Từ Bị Lỡ</button>` : ''}
-            <button type="button" class="btn-3d-secondary" id="wrReconfig">${escapeHtml(this.backLabel)}</button>
-          </div>
-        </div>
-      </div>
-    `;
-
-    this.container.querySelector('#wrPlayAgain').addEventListener('click', () => {
-      if (this.onRestart) this.onRestart();
-      else this.start(this.roundWords || this.sourceWords, { ranked: this.rankedRound });
+    // Màn kết quả dùng chung (js/components/game-result.js); ô riêng = bảng xếp hạng (chỉ lượt tính điểm)
+    this.result?.destroy();
+    this.container.innerHTML = '<div class="wr-result"></div>';
+    this.result = renderGameResult(this.container.firstElementChild, {
+      label: this.mistakeBank ? '' : (this.practice ? 'Ôn Lại Từ Bị Lỡ' : 'Kết Thúc Lượt Chơi'),
+      score: this.score,
+      unit: 'điểm',
+      record: !this.practice,
+      stats: [
+        { value: this.hits, label: 'từ đúng' },
+        { value: `x${this.bestCombo}`, label: 'combo' },
+        { value: `${accuracy}%`, label: 'chính xác' },
+        { value: uniqueMissed.length, label: 'bị lỡ' }
+      ],
+      missed: uniqueMissed.length ? {
+        title: `Từ bị lỡ (${uniqueMissed.length})`,
+        note: this.mistakeBank ? 'vẫn trong Sổ từ sai' : 'đã lưu vào Sổ từ sai',
+        items: uniqueMissed.map(missedWordItem)
+      } : null,
+      primary: {
+        label: 'Chơi Lại',
+        onClick: () => {
+          if (this.onRestart) this.onRestart();
+          else this.start(this.roundWords || this.sourceWords, { ranked: this.rankedRound });
+        }
+      },
+      secondary: [
+        uniqueMissed.length ? { label: `Ôn ${uniqueMissed.length} Từ Bị Lỡ`, onClick: () => this.start(uniqueMissed, { practice: true }) } : null,
+        { label: this.backLabel, onClick: () => this.onReconfigure?.() }
+      ]
     });
-    this.container.querySelector('#wrRetryMissed')?.addEventListener('click', () => this.start(uniqueMissed, { practice: true }));
-    this.container.querySelector('#wrReconfig').addEventListener('click', () => this.onReconfigure?.());
 
     if (this.onComplete) this.onComplete({ score: this.score, hits: this.hits, total });
     // Nhạc hiện kết quả; nếu lượt này phá kỷ lục thì để dành cho kèn chiến thắng
     const likelyNewBest = this.ranked && this.score > 0 && this.score > prevBest;
     if (!this.practice && !likelyNewBest) this.playSfx('result');
     if (this.practice) {
-      launchConfetti(this.container.querySelector('.wr-result-card'));
+      launchConfetti(this.result.card);
       return;
     }
-    await this.loadRanking(prevBest);
+    this.scoreBoard?.destroy();
+    this.scoreBoard = this.ranked ? mountScoreBoard(this.result.slot, {
+      gameId: WORD_RAIN_GAME_ID,
+      title: ['Mưa Từ'],
+      stats: { score: this.score, wordsHit: this.hits, bestCombo: this.bestCombo },
+      signIn: this.signIn
+    }) : null;
+    await this.saveScore(prevBest);
   }
 
-  async loadRanking(prevBest) {
-    const body = this.container.querySelector('#wrRankBody');
-    const badge = this.container.querySelector('#wrBestBadge');
+  /** Lưu điểm (chỉ lượt tính xếp hạng), hiện huy hiệu kỷ lục, rồi để bảng dùng chung tải. */
+  async saveScore(prevBest) {
     const score = this.ranked ? this.score : 0;   // lượt không xếp hạng không lưu điểm
     const stats = { score, wordsHit: this.hits, bestCombo: this.bestCombo };
 
@@ -777,84 +762,13 @@ export class WordRainEngine {
       console.warn('[WordRain] Không lưu được điểm:', e);
     }
     const isNewBest = score > 0 && score > prevBest && score >= best;
-    if (badge && (this.ranked || best > 0)) {
-      badge.hidden = false;
-      badge.className = `wr-result-badge ${isNewBest ? 'is-new' : ''}`;
-      badge.textContent = isNewBest ? 'Kỷ lục mới!' : `Kỷ lục của bạn: ${best}`;
-    }
+    if (this.ranked || best > 0) this.result?.setRecord(isNewBest ? 'Kỷ lục mới!' : `Kỷ lục của bạn: ${best}`, isNewBest);
     if (isNewBest && !this._celebratedResult) {
       this._celebratedResult = true;
       launchCelebration();   // kỷ lục mới: pháo giấy hai góc
       this.playSfx('fanfare');
     }
 
-    if (!body || !this.container.contains(body)) return;
-    try {
-      const [top, rankInfo] = await Promise.all([
-        fetchTopScores(WORD_RAIN_GAME_ID, 10),
-        auth.currentUser ? fetchRankInfo(WORD_RAIN_GAME_ID, best) : Promise.resolve(null)
-      ]);
-      if (!this.container.contains(body)) return;
-      body.innerHTML = this.rankHtml(top, rankInfo, best);
-      this.bindLogin(body, prevBest);
-    } catch (e) {
-      console.warn('[WordRain] Không tải được bảng xếp hạng:', e);
-      body.innerHTML = '<p class="wr-rank-note">Chưa tải được bảng xếp hạng. Kiểm tra kết nối mạng rồi thử lại sau.</p>'
-        + (auth.currentUser ? '' : this.loginPrompt());
-      this.bindLogin(body, prevBest);
-    }
-  }
-
-  bindLogin(body, prevBest) {
-    body.querySelector('#wrLoginBtn')?.addEventListener('click', async () => {
-      try {
-        await authManager.signInWithGoogle();
-      } catch (e) { /* authManager tự báo lỗi */ }
-      if (auth.currentUser) {
-        body.innerHTML = '<div class="wr-rank-loading"><span></span><span></span><span></span></div>';
-        this.loadRanking(prevBest);
-      }
-    });
-  }
-
-  rankHtml(top, rankInfo, best) {
-    const me = auth.currentUser;
-    const medal = (i) => (i < 3 ? `<span class="wr-medal wr-medal-${i + 1}">${i + 1}</span>` : `<span class="wr-rank-no">${i + 1}</span>`);
-    const avatar = (u) => {
-      const url = sanitizeUrl(u.photoURL);
-      const initial = escapeHtml((u.displayName || '?').trim().charAt(0).toUpperCase());
-      return url
-        ? `<img class="wr-avatar" src="${escapeHtml(url)}" alt="" referrerpolicy="no-referrer">`
-        : `<span class="wr-avatar wr-avatar-fallback">${initial}</span>`;
-    };
-    const row = (u, i, isMe) => `
-      <li class="wr-rank-row ${isMe ? 'is-me' : ''} ${i === 0 ? 'is-champion' : ''}">
-        ${medal(i)}
-        ${avatar(u)}
-        <span class="wr-rank-name">${escapeHtml(u.displayName || 'Học viên')}${isMe ? ' <em>(bạn)</em>' : ''}</span>
-        <span class="wr-rank-score">${Number(u.score) || 0}</span>
-      </li>`;
-
-    if (!top.length) {
-      return `<p class="wr-rank-note">Chưa có ai trên bảng. ${me ? 'Hãy chơi để trở thành người đầu tiên!' : ''}</p>${me ? '' : this.loginPrompt()}`;
-    }
-
-    const inTop = me && top.some(u => u.uid === me.uid);
-    let html = `
-      <ol class="wr-rank-list">${top.map((u, i) => row(u, i, me && u.uid === me.uid)).join('')}</ol>`;
-
-    if (me && !inTop && rankInfo && best > 0) {
-      html += `<ol class="wr-rank-list wr-rank-self">${row({ displayName: me.displayName, photoURL: me.photoURL, score: best }, rankInfo.rank - 1, true)}</ol>`;
-    }
-    if (!me) html += this.loginPrompt();
-    return html;
-  }
-
-  loginPrompt() {
-    return `
-      <div class="wr-login-prompt">
-        <span>Đăng nhập để lưu điểm và có tên trên bảng xếp hạng.</span>
-        <button type="button" class="btn-3d-primary" id="wrLoginBtn">Đăng Nhập</button>
-      </div>`;
+    this.scoreBoard?.load(best);
   }
 }
