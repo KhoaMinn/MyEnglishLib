@@ -39,6 +39,7 @@ export function launchConfetti(container, { count = 70, duration = 2600 } = {}) 
 // celebrate(): ăn mừng lớn ở mốc thành tích (style guide §4.3). Pháo giấy vật lý
 // vẽ trên canvas phủ màn hình: bắn từ hai góc dưới, có trọng lực, lực cản, lật 3D.
 // Số mảnh CELEBRATION_PIECES. Tự bỏ qua khi tắt "Chuyển Động Mượt".
+// Trả về hàm stop() để dừng và gỡ canvas sớm (màn kết quả bị thay bằng câu hỏi mới).
 // --------------------------------------------------------------------------
 
 const CANVAS_TOKENS = ['--primary-blue', '--accent-yellow', '--accent-green', '--accent-orange', '--action-blue'];
@@ -46,12 +47,14 @@ const GRAVITY = 0.32;
 const DRAG = 0.985;
 const MAX_FRAMES = 420;     // ~7 giây ở 60fps, chặn trên phòng khi tab bị treo
 
+const noop = () => {};
+
 export function celebrate() {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  if (motionOff()) return;
+  if (typeof window === 'undefined' || typeof document === 'undefined') return noop;
+  if (motionOff()) return noop;
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext?.('2d');
-  if (!ctx) return;
+  if (!ctx) return noop;
   canvas.className = 'fx-canvas';
   canvas.setAttribute('aria-hidden', 'true');
   document.body.appendChild(canvas);
@@ -84,7 +87,9 @@ export function celebrate() {
   }
 
   let frame = 0;
+  let stopped = false;
   const draw = () => {
+    if (stopped) return;
     ctx.clearRect(0, 0, W, H);
     frame++;
     let alive = 0;
@@ -112,4 +117,8 @@ export function celebrate() {
     else canvas.remove();
   };
   requestAnimationFrame(draw);
+  return () => {
+    stopped = true;
+    canvas.remove();
+  };
 }

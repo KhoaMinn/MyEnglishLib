@@ -70,6 +70,9 @@
 
 /* Khung ngoài của phần thiết lập: cùng kiểu .practice-setup-card ở trang Kiểm Tra
    (nền trắng + bóng mềm, không viền). Mobile bỏ khung như trang Kiểm Tra. */
+/* Sổ trống hoặc không tải được từ điển: chỉ còn trạng thái trống (mistakes-page.js thêm .is-empty) */
+#mistakesListView.is-empty .mistake-setup-panel { display: none; }
+
 .mistake-setup-panel {
   max-width: 680px;
   padding: 30px 32px 32px;
@@ -84,4 +87,79 @@
     box-shadow: none;
     border-radius: 0;
   }
+}
+
+/* ==========================================================================
+   KHUNG CÂU HỎI khi luyện Sổ từ sai (MistakePracticeRunner trong mistakes-page.js).
+   Dùng lại .quiz-container / .quiz-option-btn; chỉ chỉnh khoảng cách và dòng tiến độ.
+   Tiến độ khắc phục và phản hồi là chữ trần (§4.4), màu trạng thái theo §2.4.
+   ========================================================================== */
+.quiz-container.mistake-quiz { padding: 28px 32px 24px; }
+
+.mistake-quiz-header {
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.mistake-quiz-header .quiz-progress-text { color: var(--text-primary); }
+
+.mistake-question-box { margin-bottom: 20px; }
+
+.mistake-target-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.mistake-target-word {
+  margin-bottom: 0;
+  font-size: 32px;
+}
+
+.mistake-resolve-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.mistake-resolve-progress strong { color: var(--text-primary); }
+
+.practice-consecutive-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.mistake-options-grid { margin-bottom: 14px; }
+
+.mistake-feedback-box {
+  min-height: 28px;
+  margin-bottom: 10px;
+}
+
+.mistake-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.mistake-feedback.is-correct { color: #16a34a; }
+.mistake-feedback.is-wrong { color: #dc2626; font-weight: 600; }
+
+.mistake-quiz-actions { text-align: center; }
+
+.mistake-next-btn {
+  padding: 11px 30px;
+  font-size: 15px;
+}
+
+@media (max-width: 768px) {
+  .quiz-container.mistake-quiz { padding: 24px 18px; }
 }

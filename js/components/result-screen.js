@@ -19,7 +19,7 @@ const VISIBLE_ROWS = 5;
 const MISTAKES_LINK = Object.freeze({ text: 'Sổ từ sai', href: 'mistakes.html' });
 const HOME_HREF = 'index.html';
 
-const homeLink = () => ({ id: 'home', label: 'Về lộ trình', type: 'href', href: HOME_HREF });
+const homeLink = () => ({ id: 'home', label: 'Về Lộ Trình', type: 'href', href: HOME_HREF });
 const handlerAction = (id, label, handler) => ({ id, label, type: 'handler', handler });
 const hrefAction = (id, label, href) => ({ id, label, type: 'href', href });
 
@@ -47,6 +47,7 @@ export function resultLayout(input = {}) {
   const listTitle = kind === 'scramble' ? 'Câu bạn xếp sai' : 'Từ bạn trả lời sai';
   // Scramble đếm theo câu ở nhãn nút; Sổ từ sai vẫn lưu theo từ nên câu "K từ đã vào Sổ từ sai" giữ nguyên.
   const unit = kind === 'scramble' ? 'câu' : 'từ';
+  const unitTitle = kind === 'scramble' ? 'Câu' : 'Từ';   // nhãn nút: Hoa Đầu Mỗi Chữ (§1)
 
   // 1. Checkpoint đạt
   if (checkpoint && checkpoint.passed) {
@@ -61,8 +62,8 @@ export function resultLayout(input = {}) {
       ? homeLink()
       : hrefAction('next-stage', `Sang Chặng ${N + 1}`, `flashcard.html?stage=${N + 1}`);
     const secondary = [
-      K > 0 ? handlerAction('retry-wrong', `Ôn lại ${K} ${unit} sai`, 'retryWrong') : null,
-      handlerAction('reconfigure', 'Đổi thiết lập', 'reconfigure')
+      K > 0 ? handlerAction('retry-wrong', `Ôn Lại ${K} ${unitTitle} Sai`, 'retryWrong') : null,
+      handlerAction('reconfigure', 'Đổi Thiết Lập', 'reconfigure')
     ].filter(Boolean);
     return {
       tone: 'high', icon: 'check',
@@ -79,17 +80,17 @@ export function resultLayout(input = {}) {
   // 2. Checkpoint chưa đạt
   if (checkpoint && !checkpoint.passed) {
     return {
-      tone: 'low', icon: 'check',
+      tone: 'low', icon: 'retry',
       title: `Chưa qua Checkpoint Chặng ${N}`,
       scoreText,
       status: { variant: 'fail', text: `${percent}% · cần từ ${CHECKPOINT_PASS_PERCENT}%` },
       subtitle: `Ôn ${K} ${unit} sai rồi làm lại để qua Chặng ${N}`,
       subtitleLink: null,
       showList: true, listTitle,
-      primary: handlerAction('retry-wrong', `Ôn lại ${K} ${unit} sai`, 'retryWrong'),
+      primary: handlerAction('retry-wrong', `Ôn Lại ${K} ${unitTitle} Sai`, 'retryWrong'),
       secondary: [
-        handlerAction('restart', 'Làm lại Checkpoint', 'restart'),
-        hrefAction('stage-flashcards', `Học thẻ Chặng ${N}`, `flashcard.html?stage=${N}`)
+        handlerAction('restart', 'Làm Lại Checkpoint', 'restart'),
+        hrefAction('stage-flashcards', `Học Thẻ Chặng ${N}`, `flashcard.html?stage=${N}`)
       ],
       link: homeLink()
     };
@@ -99,22 +100,31 @@ export function resultLayout(input = {}) {
   let tone, icon, title;
   if (percent >= 80) { tone = 'high'; icon = 'check'; title = 'Xuất sắc!'; }
   else if (percent >= 50) { tone = 'mid'; icon = 'check'; title = 'Làm tốt lắm!'; }
-  else { tone = 'low'; icon = 'check'; title = 'Cần ôn thêm một chút'; }
+  else { tone = 'low'; icon = 'retry'; title = 'Cần ôn thêm một chút'; }
 
-  const retryWrong = handlerAction('retry-wrong', `Ôn lại ${K} ${unit} vừa sai`, 'retryWrong');
+  const retryWrong = handlerAction('retry-wrong', `Ôn Lại ${K} ${unitTitle} Vừa Sai`, 'retryWrong');
   let subtitle, subtitleLink = null, primary, secondary;
 
   if (kind === 'mistakes') {
     const resolved = Number(input.resolvedCount) || 0;
-    subtitle = resolved > 0
-      ? `Đã khắc phục ${resolved} từ`
-      : (K > 0 ? `${K} từ cần luyện thêm` : 'Không sai câu nào');
-    const newRun = handlerAction('restart', 'Luyện lượt mới', 'restart');
-    primary = K > 0 ? retryWrong : newRun;
-    secondary = [
-      K > 0 ? newRun : null,
-      handlerAction('back-to-list', 'Về Sổ từ sai', 'backToList')
-    ].filter(Boolean);
+    // remainingCount: số từ còn sai trong sổ sau lượt này (không truyền = không biết)
+    const bankEmpty = K === 0 && input.remainingCount === 0;
+    if (bankEmpty) {
+      // Sổ đã trống: lượt mới / về sổ chỉ dẫn tới danh sách rỗng → mời học thẻ mới
+      subtitle = resolved > 0 ? `Đã khắc phục ${resolved} từ · Sổ từ sai đã trống` : 'Sổ từ sai đã trống';
+      primary = hrefAction('new-flashcards', 'Học Thẻ Mới', 'flashcard.html');
+      secondary = [];
+    } else {
+      subtitle = resolved > 0
+        ? `Đã khắc phục ${resolved} từ`
+        : (K > 0 ? `${K} từ cần luyện thêm` : 'Không sai câu nào');
+      const newRun = handlerAction('restart', 'Luyện Lượt Mới', 'restart');
+      primary = K > 0 ? retryWrong : newRun;
+      secondary = [
+        K > 0 ? newRun : null,
+        handlerAction('back-to-list', 'Về Sổ Từ Sai', 'backToList')
+      ].filter(Boolean);
+    }
   } else {
     if (K > 0) {
       subtitle = `${K} từ đã vào ${MISTAKES_LINK.text} · nhắc ôn lại vào ngày mai`;
@@ -124,12 +134,12 @@ export function resultLayout(input = {}) {
     }
     if (isCheckpoint && isRetry) subtitle += ' · lượt ôn không tính Checkpoint';
     const restart = handlerAction('restart',
-      isCheckpoint ? 'Làm lại Checkpoint' : `Làm ${restartCount} câu khác`, 'restart');
-    const reconfigure = handlerAction('reconfigure', 'Đổi thiết lập', 'reconfigure');
+      isCheckpoint ? 'Làm Lại Checkpoint' : `Làm ${restartCount} Câu Khác`, 'restart');
+    const reconfigure = handlerAction('reconfigure', 'Đổi Thiết Lập', 'reconfigure');
     primary = K > 0 ? retryWrong : restart;
     secondary = K > 0
       ? [restart, reconfigure]
-      : [reconfigure, hrefAction('new-flashcards', 'Học thẻ mới', 'flashcard.html')];
+      : [reconfigure, hrefAction('new-flashcards', 'Học Thẻ Mới', 'flashcard.html')];
   }
 
   return {
@@ -146,29 +156,39 @@ export function resultLayout(input = {}) {
 // DOM
 // --------------------------------------------------------------------------
 
+// Đạt / làm tốt: dấu tích; chưa đạt (< 50%, trượt Checkpoint): mũi tên làm lại.
 const ICON_SVG = {
-  check: () => ICONS.checkCircle(44, 2.2)
+  check: () => ICONS.checkCircle(44, 2.2),
+  retry: () => ICONS.refresh(44, 2.2)
 };
 
 /**
  * Vừa làm xong: các khối hiện lần lượt (CSS .rs-enter), điểm đếm lên rồi "đáp" xuống,
  * xong thì tông "high" bắn pháo giấy hai góc + kèn, còn lại là hợp âm kết quả.
+ * Trả về stop(): màn kết quả bị thay (bấm "Ôn lại" ngay) thì không bắn nữa và gỡ pháo giấy đang rơi.
  */
 function celebrateResult(card, high) {
   card.classList.add('rs-enter');
   const num = card.querySelector('.rs-score-num');
+  let stopped = false;
+  let stopConfetti = null;
   Promise.all([import('../shared/sfx.js'), import('./motion.js'), high ? import('./confetti.js') : null])
     .then(([{ sfx }, { countUp }, confetti]) => {
+      if (stopped) return;
       if (!high) sfx.result();
       const finish = () => {
-        if (!high) return;
+        if (!high || stopped) return;
         sfx.fanfare();
-        confetti?.celebrate();
+        stopConfetti = confetti?.celebrate() || null;
       };
       if (num) countUp(num, num.textContent, { landClass: 'is-landed', onDone: finish });
       else finish();
     })
     .catch((err) => console.warn('Result screen celebrate error:', err));
+  return () => {
+    stopped = true;
+    if (typeof stopConfetti === 'function') stopConfetti();
+  };
 }
 
 function subtitleHtml(layout) {
@@ -182,7 +202,7 @@ function subtitleHtml(layout) {
 }
 
 function rowHtml(item, index, pickedLabel) {
-  const pos = item.pos ? ` <span class="rs-pos">${escapeHtml(item.pos)}</span>` : '';
+  const pos = item.pos ? ` <span class="rs-pos" title="${escapeHtml(item.pos)}">${escapeHtml(item.pos)}</span>` : '';
   const speak = item.speakText
     ? ` <button type="button" class="rs-speak" data-rs-speak="${index}" aria-label="Nghe phát âm">${ICONS.speakerSmall(16, 2.2)}</button>`
     : '';
@@ -299,7 +319,7 @@ export function renderResultScreen(container, input = {}, handlers = {}, { celeb
   const card = container.querySelector('.rs-card');
   // Vừa làm xong (không phải khôi phục kết quả cũ): tông "high" (≥ 80% / qua Checkpoint)
   // → kèn + pháo giấy, còn lại → hợp âm kết quả. Âm tự im khi tắt "Âm Hiệu Ứng".
-  if (celebrate && card) celebrateResult(card, layout.tone === 'high');
+  const stopCelebrate = celebrate && card ? celebrateResult(card, layout.tone === 'high') : null;
 
   const onClick = (event) => {
     const target = event.target;
@@ -319,6 +339,7 @@ export function renderResultScreen(container, input = {}, handlers = {}, { celeb
 
   return {
     destroy() {
+      if (stopCelebrate) stopCelebrate();
       if (!card) return;
       card.removeEventListener('click', onClick);
       if (card.parentNode === container) card.remove();

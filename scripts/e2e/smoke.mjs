@@ -78,7 +78,7 @@ async function quizResultRetry(b) {
   await b.shot('a-result');
   assert((await b.count('.rs-score')) === 1, 'result screen should show exactly one .rs-score');
   const label = await retryLabel(b);
-  assert(label && label.includes(`Ôn lại ${wrong} `), `retry button label "${label}" does not say Ôn lại ${wrong}`);
+  assert(label && label.includes(`Ôn Lại ${wrong} `), `retry button label "${label}" does not say Ôn Lại ${wrong}`);
   await b.click('[data-rs-id="retry-wrong"]');
   await b.waitFor('.quiz-option-btn');
   const progress = await b.text('.quiz-progress-text');
@@ -455,7 +455,8 @@ async function dictionaryFilters(b) {
   const n = Number((await badge()).match(/\d+/)[0]);
   assert(n > 0 && n < 880, `"cat" matched ${n} words`);
   assert(await cards() === Math.min(n, 24), `${n} matches but ${await cards()} cards rendered`);
-  const miss = await b.ev(`return [...document.querySelectorAll('#vocabGrid .vocab-card')].filter(c => !c.textContent.toLowerCase().includes('cat')).length`);
+  // tìm không phân biệt dấu: "cat" khớp cả "cắt"
+  const miss = await b.ev(`return [...document.querySelectorAll('#vocabGrid .vocab-card')].filter(c => !c.textContent.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').includes('cat')).length`);
   assert(miss === 0, `${miss} rendered cards do not contain "cat"`);
   await b.click('#searchClearBtn');
   await b.waitUntil(`document.querySelector('#resultCountBadge').textContent.trim() === ${JSON.stringify(all)}`, 'clear to restore 880');
@@ -550,15 +551,21 @@ async function mistakesPractice(b) {
   const score = await b.text('.rs-score');
   assert(score === '6 / 6 đúng', `score "${score}"`);
   assert((await b.text('.rs-sub, .rs-perfect')) === 'Đã khắc phục 2 từ', `subtitle "${await b.text('.rs-sub, .rs-perfect')}" (words 11 and 12 reached 3/3)`);
-  assert(await b.storage(MISTAKE_RUN) === null, 'a finished run must clear the saved state');
+  assert((await b.storage(MISTAKE_RUN))?.session?.result, 'a finished run keeps its result until the learner leaves it');
   const wp = await b.storage(WP);
   assert(wp[11].consecutiveCorrect === 3 && wp[13].consecutiveCorrect === 1 && wp[13].wrongCount === 3, `progress after run: 11=${JSON.stringify(wp[11])}`);
   assert(!b.errors().length, `console errors ${b.errors().join(' / ')}`);
 
+  // F5 on the result screen shows the same result again (not recorded twice)
+  await b.reload(); await b.waitFor('.rs-card[data-rs-kind="mistakes"]');
+  assert((await b.text('.rs-score')) === '6 / 6 đúng', `result after F5: "${await b.text('.rs-score')}"`);
+  assert(JSON.stringify((await b.storage(WP))[11]) === JSON.stringify(wp[11]), 'reloading the result must not record answers again');
+
   await b.click('[data-rs-id="back-to-list"]'); // 2 words resolved -> 4 left
   await b.waitUntil(`document.querySelector('#mistakeCountText').textContent.trim() === '4' && document.querySelector('#mistakesListView').style.display !== 'none'`, 'list with 4 mistakes');
   assert(await b.count('#mistakesGrid .vocab-card') === 4, 'resolved words should leave the list');
-  return '6 listed (worst first); one run all correct -> 6 / 6, 2 fixed; dots +1 per answer; reload restores Q4 before and after answering';
+  assert(await b.storage(MISTAKE_RUN) === null, 'leaving the result clears the saved run');
+  return '6 listed (worst first); one run all correct -> 6 / 6, 2 fixed; dots +1 per answer; reload restores Q4 before and after answering; F5 keeps the result';
 }
 
 async function logoutCleanup(b) {
