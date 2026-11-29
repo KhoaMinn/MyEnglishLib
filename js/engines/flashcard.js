@@ -8,6 +8,7 @@ import { sfx } from '../shared/sfx.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { storage } from '../core/storage.js';
 import { starBurst } from '../components/particles.js';
+import { SRS_STAGE_KEY } from '../core/practice/flashcard-resume.js';
 
 // Sau mỗi lần chấm/chuyển thẻ, bỏ qua thao tác trong khoảng ngắn này: nút của thẻ kế hiện
 // đúng chỗ cũ nên cú chạm đúp sẽ chấm luôn thẻ chưa xem (cùng cách với notification-modal.js).
@@ -169,6 +170,14 @@ export class FlashcardController {
   }
 
   showStageCompletion() {
+    // Ôn Hôm Nay không phải một chặng: chữ theo ngữ cảnh ôn, nút kiểm tra mở bài ôn từ đến hạn như banner ở Tiến Trình
+    const isReview = this.currentStage === SRS_STAGE_KEY;
+    const desc = isReview
+      ? `Bạn đã ôn hết <strong>${this.wordsList.length}</strong> từ đến hạn hôm nay.`
+      : `Bạn đã học hết <strong>${this.wordsList.length}</strong> từ của <strong>Chặng ${escapeHtml(this.currentStage)}</strong>.<br>
+          Làm <strong>Bài Kiểm Tra</strong> để củng cố nhé!`;
+    const testHref = isReview ? 'test.html?mode=srs&autostart=1' : `test.html?stage=${encodeURIComponent(this.currentStage)}`;
+    const restartLabel = isReview ? 'Ôn Lại Từ Đầu' : 'Học lại thẻ chặng này từ đầu';
     this.container.innerHTML = `
       <div class="flashcard-completion-card">
         <div class="completion-icon-wrapper">
@@ -179,12 +188,11 @@ export class FlashcardController {
         </div>
         <h3 class="completion-title">Tuyệt Vời! Đã Hoàn Thành Thẻ Ghi Nhớ</h3>
         <p class="completion-desc">
-          Bạn đã học hết <strong>${this.wordsList.length}</strong> từ của <strong>Chặng ${this.currentStage}</strong>.<br>
-          Làm <strong>Bài Kiểm Tra</strong> để củng cố nhé!
+          ${desc}
         </p>
 
         <div class="completion-actions-container">
-          <a href="test.html?stage=${this.currentStage}" class="btn-3d-primary completion-btn-main">
+          <a href="${testHref}" class="btn-3d-primary completion-btn-main">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
             Làm Bài Kiểm Tra
           </a>
@@ -192,7 +200,7 @@ export class FlashcardController {
           <div>
             <button type="button" class="btn-text-restart" id="btnRestartFlashcard">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-              Học lại thẻ chặng này từ đầu
+              ${restartLabel}
             </button>
           </div>
         </div>
