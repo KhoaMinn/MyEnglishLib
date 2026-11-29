@@ -2790,10 +2790,6 @@ html.has-active-test #testSetupView {
   transition: all 0.25s ease;
 }
 
-[data-theme="dark"] .dot-indicator {
-  background: rgba(255, 255, 255, 0.2);
-}
-
 .dot-indicator.dot-active {
   background: #2ecc71;
   transform: scale(1.15);
