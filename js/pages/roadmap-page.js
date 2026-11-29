@@ -220,7 +220,7 @@ class RoadmapApp {
             </div>
             <div class="daily-goal-text"><strong>${title}</strong><span>${sub}</span></div>
           </div>
-          <button type="button" class="daily-goal-edit" data-goal-edit aria-expanded="false">Đổi mục tiêu</button>
+          <button type="button" class="daily-goal-edit" data-goal-edit aria-expanded="false">Đổi Mục Tiêu</button>
           <div class="daily-goal-picker" data-goal-picker hidden>
             <p class="daily-goal-picker-title">Mỗi ngày bạn muốn luyện bao nhiêu từ?</p>
             <div class="chip-selector">${chips}</div>
@@ -228,7 +228,7 @@ class RoadmapApp {
         </div>`;
   }
 
-  /** "Đổi mục tiêu" và chọn mục tiêu: gắn một lần lên khung tổng quan (nội dung vẽ lại nhiều lần). */
+  /** "Đổi Mục Tiêu" và chọn mục tiêu: gắn một lần lên khung tổng quan (nội dung vẽ lại nhiều lần). */
   bindDailyGoal(container) {
     if (container.dataset.goalBound) return;
     container.dataset.goalBound = '1';

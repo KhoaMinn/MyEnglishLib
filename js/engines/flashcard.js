@@ -181,7 +181,7 @@ export class FlashcardController {
       : `Bạn đã học hết <strong>${this.wordsList.length}</strong> từ của <strong>Chặng ${escapeHtml(this.currentStage)}</strong>.<br>
           Làm <strong>Bài Kiểm Tra</strong> để củng cố nhé!`;
     const testHref = isReview ? 'test.html?mode=srs&autostart=1' : `test.html?stage=${encodeURIComponent(this.currentStage)}`;
-    const restartLabel = isReview ? 'Ôn Lại Từ Đầu' : 'Học lại thẻ chặng này từ đầu';
+    const restartLabel = isReview ? 'Ôn Lại Từ Đầu' : 'Học Lại Chặng Này Từ Đầu';
     this.container.innerHTML = `
       <div class="flashcard-completion-card">
         <div class="completion-icon-wrapper">
@@ -308,11 +308,11 @@ export class FlashcardController {
           </div>
         </div>
 
-        <!-- Một hàng dưới thẻ: Quay lại · Chưa Nhớ · Đã Nhớ · Tiếp theo (Kiểm Tra ở thẻ cuối). Nút chấm SRS Leitner chỉ bấm được khi thẻ đã lật -->
+        <!-- Một hàng dưới thẻ: Quay Lại · Chưa Nhớ · Đã Nhớ · Tiếp Theo (Kiểm Tra ở thẻ cuối). Nút chấm SRS Leitner chỉ bấm được khi thẻ đã lật -->
         <div class="flashcard-controls">
           <button class="btn-3d-secondary btn-card-nav" id="btnPrevCard" ${this.currentIndex === 0 ? 'disabled' : ''}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
-            Quay lại
+            Quay Lại
           </button>
 
           <div class="flashcard-srs-actions">
@@ -331,7 +331,7 @@ export class FlashcardController {
             </button>
           ` : `
             <button class="btn-3d-secondary btn-card-nav" id="btnNextCard">
-              Tiếp theo
+              Tiếp Theo
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
           `}
