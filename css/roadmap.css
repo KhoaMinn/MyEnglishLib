@@ -41,7 +41,7 @@
 .overall-summary-title {
   font-size: 20px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   margin: 0;
 }
 
@@ -120,7 +120,7 @@
 .roadmap-stage-node .node-number {
   font-size: 12px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   margin-top: 4px;
 }
 
@@ -181,13 +181,13 @@
 
 .stage-tag.a2 {
   background: var(--bg-light-blue);
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .stage-badge-name {
   font-size: 13px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   background: var(--theme-chip-bg);
   padding: 4px 12px;
   border-radius: var(--radius-full);
@@ -216,7 +216,7 @@
   justify-content: space-between;
   font-size: 13px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   margin-bottom: 8px;
 }
 
@@ -256,7 +256,7 @@
   width: 18px;
   height: 18px;
   background: var(--primary-blue);
-  color: var(--white);
+  color: var(--on-primary);
   border-radius: 50%;
   font-size: 11px;
   font-weight: 800;
@@ -281,11 +281,11 @@
 
 .stage-tag.mystery {
   background: var(--theme-chip-bg);
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
 }
 
 .stage-badge-name.mystery {
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   background: var(--theme-pill-active);
 }
 
@@ -319,7 +319,7 @@
 .srs-today-title {
   font-size: 18px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   margin: 0 0 4px 0;
   font-family: var(--font-family-base);
 }
@@ -385,7 +385,7 @@
 .checkpoint-badge-pass {
   font-size: 12px;
   font-weight: 700;
-  color: var(--primary-blue);
+  color: var(--primary-text);
   background: var(--theme-pill-active);
   border: 1.5px solid var(--theme-card-border);
   padding: 3px 10px;
@@ -551,7 +551,7 @@
 }
 
 .daily-goal-edit:hover {
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .daily-goal-picker {

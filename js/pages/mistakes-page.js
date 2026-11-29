@@ -807,7 +807,7 @@ class MistakesPageApp {
             ${word.example_en ? `
               <div class="vocab-example-box">
                 <div class="example-en">“${escapeHtml(word.example_en)}”</div>
-                <div class="example-vi"><strong style="color: var(--secondary-blue);">Dịch:</strong> ${escapeHtml(word.example_vi)}</div>
+                <div class="example-vi"><strong style="color: var(--secondary-text);">Dịch:</strong> ${escapeHtml(word.example_vi)}</div>
               </div>
             ` : ''}
 

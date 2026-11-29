@@ -32,7 +32,7 @@
 .mistake-setup-label {
   font-size: 15px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
 }
 
 .mistake-setup-field .chip-selector {

@@ -131,10 +131,10 @@ class DictionaryPageApp {
     if (batch.length === 0) {
       grid.innerHTML = `
         <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px;">
-          <div style="margin-bottom: 16px; color: var(--secondary-blue); display: flex; justify-content: center;">
+          <div style="margin-bottom: 16px; color: var(--secondary-text); display: flex; justify-content: center;">
             <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           </div>
-          <h3 style="color: var(--secondary-blue); font-size: 20px;">Không tìm thấy từ vựng phù hợp</h3>
+          <h3 style="color: var(--secondary-text); font-size: 20px;">Không tìm thấy từ vựng phù hợp</h3>
           <p style="color: var(--text-muted); margin-top: 8px;">Thử từ khóa hoặc bộ lọc khác.</p>
         </div>
       `;
@@ -174,7 +174,7 @@ class DictionaryPageApp {
           <div>
             <div class="vocab-example-box">
               <div class="example-en">“${escapeHtml(w.example_en)}”</div>
-              <div class="example-vi"><strong style="color: var(--secondary-blue);">Dịch:</strong> ${escapeHtml(w.example_vi)}</div>
+              <div class="example-vi"><strong style="color: var(--secondary-text);">Dịch:</strong> ${escapeHtml(w.example_vi)}</div>
             </div>
             <div class="card-topic-tag">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: -1px; margin-right: 4px;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>${escapeHtml(w.topic)}

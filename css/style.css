@@ -16,13 +16,19 @@
   --white: #ffffff;
   --text-primary: #0f1114;
   --text-body: #2d3748;
-  --text-muted: #718096;
+  --text-muted: #64748b;
   --accent-yellow: #ffcb08;
   --accent-yellow-shadow: #d4a000;
   --badge-red: #ffb2b2;
   --accent-green: #2ecc71;
   --accent-green-shadow: #219653;
   --accent-orange: #ff9f43;
+
+  /* Chữ màu chủ đạo (style guide §2.1): --primary-text / --secondary-text đọc được trên nền trắng và nền tint
+     (>= 4.5:1), --on-primary là chữ/icon đặt trên nền --primary-blue. Theme có màu chủ đạo sáng tự đặt lại. */
+  --primary-text: var(--primary-blue);
+  --secondary-text: var(--secondary-blue);
+  --on-primary: var(--white);
 
   /* Theme Dynamic RGB Values for Alpha Shadows & Overlays */
   --primary-rgb: 217, 56, 80;
@@ -85,12 +91,14 @@
   --primary-blue: #4786e3;
   --primary-shadow-blue: #0950ae;
   --secondary-blue: #507fbd;
-  --action-blue: #2c9dff;
+  --action-blue: #0083f5;
   --bg-light-blue: #f1f7ff;
   --primary-rgb: 71, 134, 227;
   --primary-shadow-rgb: 9, 80, 174;
   --secondary-rgb: 80, 127, 189;
-  --action-rgb: 44, 157, 255;
+  --action-rgb: 0, 131, 245;
+  --primary-text: #2a73df;
+  --secondary-text: #4778ba;
   --theme-subtle-bg: #f8fbfe;
   --theme-hover-bg: #f2f7ff;
   --theme-chip-bg: #ebf3fd;
@@ -124,6 +132,9 @@
   --primary-shadow-rgb: 186, 148, 39;
   --secondary-rgb: 212, 175, 59;
   --action-rgb: 158, 121, 19;
+  --primary-text: #785600;
+  --secondary-text: #785600;
+  --on-primary: #3b2a00;
   --theme-subtle-bg: #fffef9;
   --theme-hover-bg: #fef9e8;
   --theme-chip-bg: #faeed2;
@@ -178,11 +189,6 @@
 [data-theme="chamomile"] #auth-user-widget-btn::after {
   border-color: #3b2a00;
 }
-[data-theme="chamomile"] .btn-3d-primary,
-[data-theme="chamomile"] .btn-srs-remembered,
-[data-theme="chamomile"] .chip-btn.active {
-  color: #3b2a00;
-}
 [data-theme="chamomile"] .hero-badge {
   background: #faeed2;
   color: #785600;
@@ -202,12 +208,14 @@
   --primary-blue: #2ea664;
   --primary-shadow-blue: #1c7342;
   --secondary-blue: #3d9863;
-  --action-blue: #3cd07f;
+  --action-blue: #239054;
   --bg-light-blue: #f0faf4;
   --primary-rgb: 46, 166, 100;
   --primary-shadow-rgb: 28, 115, 66;
   --secondary-rgb: 61, 152, 99;
-  --action-rgb: 60, 208, 127;
+  --action-rgb: 35, 144, 84;
+  --primary-text: #258651;
+  --secondary-text: #358456;
   --theme-subtle-bg: #f3fbf6;
   --theme-hover-bg: #e5f7ed;
   --theme-chip-bg: #e2f7eb;
@@ -270,6 +278,7 @@
   --primary-shadow-rgb: 79, 51, 168;
   --secondary-rgb: 132, 104, 219;
   --action-rgb: 157, 128, 248;
+  --secondary-text: #7f62da;
   --theme-subtle-bg: #f9f7ff;
   --theme-hover-bg: #eee8fd;
   --theme-chip-bg: #ece6fd;
@@ -295,12 +304,14 @@
   --primary-blue: #e06853;
   --primary-shadow-blue: #a33e2b;
   --secondary-blue: #c96e5d;
-  --action-blue: #f87d69;
+  --action-blue: #f65136;
   --bg-light-blue: #fef4f2;
   --primary-rgb: 224, 104, 83;
   --primary-shadow-rgb: 163, 62, 43;
   --secondary-rgb: 201, 110, 93;
-  --action-rgb: 248, 125, 105;
+  --action-rgb: 246, 81, 54;
+  --primary-text: #d54026;
+  --secondary-text: #c05642;
   --theme-subtle-bg: #fff7f6;
   --theme-hover-bg: #fdebe7;
   --theme-chip-bg: #fde6e2;
@@ -363,6 +374,9 @@
   --primary-shadow-rgb: 207, 128, 120;
   --secondary-rgb: 224, 147, 139;
   --action-rgb: 184, 78, 68;
+  --primary-text: #a24037;
+  --secondary-text: #a24037;
+  --on-primary: #42201c;
   --theme-subtle-bg: #fffaf9;
   --theme-hover-bg: #fdedec;
   --theme-chip-bg: #fce2df;
@@ -413,11 +427,6 @@
 [data-theme="coral-pink"] #auth-user-widget-btn::after {
   border-color: #42201c;
 }
-[data-theme="coral-pink"] .btn-3d-primary,
-[data-theme="coral-pink"] .btn-srs-remembered,
-[data-theme="coral-pink"] .chip-btn.active {
-  color: #42201c;
-}
 [data-theme="coral-pink"] .hero-badge {
   background: #fce2df;
   color: #a84239;
@@ -443,6 +452,9 @@
   --primary-shadow-rgb: 196, 165, 137;
   --secondary-rgb: 219, 188, 158;
   --action-rgb: 138, 98, 63;
+  --primary-text: #7d5635;
+  --secondary-text: #7d5635;
+  --on-primary: #3d2d1f;
   --theme-subtle-bg: #fffdfb;
   --theme-hover-bg: #fdf5ed;
   --theme-chip-bg: #f8ede1;
@@ -493,11 +505,6 @@
 [data-theme="cream-sand"] #auth-user-widget-btn::after {
   border-color: #3d2d1f;
 }
-[data-theme="cream-sand"] .btn-3d-primary,
-[data-theme="cream-sand"] .btn-srs-remembered,
-[data-theme="cream-sand"] .chip-btn.active {
-  color: #3d2d1f;
-}
 [data-theme="cream-sand"] .hero-badge {
   background: #f8ede1;
   color: #7d5635;
@@ -523,6 +530,9 @@
   --primary-shadow-rgb: 199, 134, 82;
   --secondary-rgb: 224, 157, 105;
   --action-rgb: 158, 81, 22;
+  --primary-text: #91480f;
+  --secondary-text: #91480f;
+  --on-primary: #422209;
   --theme-subtle-bg: #fffbf8;
   --theme-hover-bg: #fef3ea;
   --theme-chip-bg: #fde7d4;
@@ -572,11 +582,6 @@
 }
 [data-theme="apricot-orange"] #auth-user-widget-btn::after {
   border-color: #422209;
-}
-[data-theme="apricot-orange"] .btn-3d-primary,
-[data-theme="apricot-orange"] .btn-srs-remembered,
-[data-theme="apricot-orange"] .chip-btn.active {
-  color: #422209;
 }
 [data-theme="apricot-orange"] .hero-badge {
   background: #fde7d4;
@@ -730,7 +735,7 @@ body {
 
 .nav-tab-btn.active {
   background: var(--white);
-  color: var(--primary-blue);
+  color: var(--primary-text);
   box-shadow: var(--shadow-3d-white);
   text-decoration: none !important;
 }
@@ -1021,7 +1026,7 @@ html.has-cached-user #auth-user-widget {
   font-size: 13px;
   text-transform: none;
   letter-spacing: 0;
-  color: var(--primary-blue);
+  color: var(--primary-text);
   white-space: nowrap;
 }
 
@@ -1105,7 +1110,7 @@ html.has-cached-user #auth-user-widget {
   font-family: var(--font-family-base);
   font-size: 17px;
   font-weight: 700;
-  color: var(--white);
+  color: var(--on-primary);
   background-color: var(--primary-blue);
   padding: 12px 32px;
   border-radius: var(--radius-pill);
@@ -1253,7 +1258,7 @@ html.has-cached-user #auth-user-widget {
   align-items: center;
   gap: 8px;
   background: var(--theme-pill-active);
-  color: var(--primary-blue);
+  color: var(--primary-text);
   padding: 6px 16px;
   border-radius: var(--radius-full);
   font-weight: 700;
@@ -1265,7 +1270,7 @@ html.has-cached-user #auth-user-widget {
   font-size: clamp(26px, 3.2vw, 38px);
   font-weight: 700;
   line-height: 1.25;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   margin-bottom: 14px;
 }
 
@@ -1763,34 +1768,17 @@ html.has-cached-user #auth-user-widget {
 
 /* ==========================================================================
    PASTEL LIGHT THEMES — Text contrast fix
-   Với 4 theme nền sáng (Chamomile, Hồng San Hô, Kem Be, Cam Pastel),
-   --primary-blue là màu pastel nhạt không đọc được khi dùng làm TEXT trên nền trắng.
-   Block này override tất cả các element dùng color: var(--primary-blue)
-   sang dùng --action-blue (màu đậm hơn đã định nghĩa trong mỗi theme).
+   Với 4 theme nền sáng (Chamomile, Hồng San Hô, Kem Be, Cam Pastel), --primary-blue là màu pastel
+   nhạt. Chữ màu chủ đạo dùng --primary-text / --secondary-text, chữ trên nền màu chủ đạo dùng
+   --on-primary: các theme này tự đặt token đó trong khối màu của mình (style guide §2.3).
    ========================================================================== */
 
-/* Hero badge */
-[data-theme="chamomile"] .hero-badge,
-[data-theme="coral-pink"] .hero-badge,
-[data-theme="cream-sand"] .hero-badge,
-[data-theme="apricot-orange"] .hero-badge {
-  color: var(--action-blue);
-}
-
-/* Tên màu đang chọn trong menu tài khoản */
-[data-theme="chamomile"] .auth-theme-current,
-[data-theme="coral-pink"] .auth-theme-current,
-[data-theme="cream-sand"] .auth-theme-current,
-[data-theme="apricot-orange"] .auth-theme-current {
-  color: var(--action-blue);
-}
-
-/* Nav tab active (trên header) - đã có riêng nhưng bổ sung fallback */
+/* Nav tab active trên header: thắng màu riêng (!important) trong khối header của từng theme */
 [data-theme="chamomile"] .nav-tab-btn.active,
 [data-theme="coral-pink"] .nav-tab-btn.active,
 [data-theme="cream-sand"] .nav-tab-btn.active,
 [data-theme="apricot-orange"] .nav-tab-btn.active {
-  color: var(--action-blue) !important;
+  color: var(--primary-text) !important;
 }
 
 /* ==========================================================================

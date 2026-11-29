@@ -32,7 +32,9 @@ Tên biến giữ chữ `blue` vì lịch sử (từ bản Mochi gốc) — **`-
 | `--primary-blue` | Màu chủ đạo: nền header, nút chính, chip/tab active, viền focus, chữ nhấn |
 | `--primary-shadow-blue` | Bóng 3D đáy của nút chính, viền đáy chip active |
 | `--secondary-blue` | Tiêu đề phụ, label của setup field, icon search, bóng nút phụ |
-| `--action-blue` | Chữ của nút phụ (`.btn-3d-secondary`) |
+| `--action-blue` | Chữ của nút phụ (`.btn-3d-secondary`), nền nút Checkpoint (chữ trắng ≥ 3:1) |
+| `--primary-text` / `--secondary-text` | **Màu chủ đạo dùng làm chữ** trên nền trắng/tint (≥ 4.5:1 trên nền trắng). Mọi `color:` mang màu chủ đạo dùng hai token này, không dùng `--primary-blue`/`--secondary-blue` (hai màu đó để làm nền, viền, bóng). Mặc định bằng `--primary-blue`/`--secondary-blue`; theme có màu chủ đạo quá sáng để làm chữ (ocean, greenish, peach, purplish và 4 theme pastel) tự đặt bản đậm hơn |
+| `--on-primary` | Chữ/icon đặt trên nền `--primary-blue` (nút chính, chip/segmented đang chọn, banner hạng). Mặc định trắng, theme pastel là nâu đậm |
 | `--bg-light-blue` | Nền nhạt khi hover chip |
 | `--primary-rgb` / `--primary-shadow-rgb` | Dùng trong `rgba(var(--primary-rgb), 0.08)` cho bóng mờ, overlay, focus ring |
 | `--theme-subtle-bg` / `--theme-hover-bg` | Nền khối phụ (setup field, nút option) / nền khi hover |
@@ -40,7 +42,7 @@ Tên biến giữ chữ `blue` vì lịch sử (từ bản Mochi gốc) — **`-
 | `--theme-subtle-border` / `--theme-card-border` / `--theme-hover-border` | Viền nhạt → viền card → viền hover |
 | `--theme-interactive-shadow` | Bóng 3D nhạt của nút option / chip chưa chọn |
 | `--shadow-card` / `--shadow-card-hover` | Bóng mềm của card thường / khi hover |
-| `--text-primary` `#0f1114` · `--text-body` `#2d3748` · `--text-muted` `#718096` | Chữ tiêu đề · chữ thân · chữ phụ |
+| `--text-primary` `#0f1114` · `--text-body` `#2d3748` · `--text-muted` `#64748b` | Chữ tiêu đề · chữ thân · chữ phụ (muted vẫn ≥ 4.5:1 trên nền trắng và tint nhạt) |
 | `--white`, `--accent-yellow` (+`-shadow`), `--accent-green` (+`-shadow`), `--accent-orange` | Màu cố định, không đổi theo theme |
 
 Toàn bộ định nghĩa: [`css/style.css`](../css/style.css) phần `:root` và `THEME COLOR PALETTES`.
@@ -53,12 +55,12 @@ Khai báo trong [`js/components/theme.js`](../js/components/theme.js) (`THEMES`)
 
 ### 2.3 Theme pastel — bẫy tương phản
 
-4 theme `chamomile`, `coral-pink`, `cream-sand`, `apricot-orange` có màu chủ đạo **rất sáng** → chữ trắng trên `--primary-blue` không đọc được. Các theme này có khối override chữ tối riêng:
+4 theme `chamomile`, `coral-pink`, `cream-sand`, `apricot-orange` có màu chủ đạo **rất sáng** → chữ trắng trên `--primary-blue` và chữ `--primary-blue` trên nền trắng đều không đọc được (≈ 1.3–2:1). Cách xử lý là **ở tầng token**, không override từng component:
 
-- `style.css`: ngay sau khối token của từng theme pastel (ví dụ `.btn-3d-primary` + `.chip-btn.active` dùng chung chữ tối), và phần `PASTEL LIGHT THEMES — Text contrast fix` cuối file.
-- `components.css`: phần `PASTEL LIGHT THEMES — Components text contrast fix` cuối file.
+- Chữ màu chủ đạo: `color: var(--primary-text)` / `var(--secondary-text)`; chữ trên nền màu chủ đạo: `color: var(--on-primary)`. Khối token của mỗi theme pastel đặt ba token này (nâu/đỏ đậm cùng tông, ≥ 4.5:1 trên nền tint `--theme-pill-active`).
+- Phần override còn lại (`PASTEL LIGHT THEMES` cuối `style.css` và `components.css`, khối header ngay sau token mỗi theme) chỉ dành cho header và những file CSS chưa chuyển sang token (fill-blank, scramble, match-game, word-rain).
 
-**Khi tạo component mới có nền `--primary-blue` + chữ trắng (hoặc chữ màu `--primary-blue` trên nền trắng), thêm override cho cả 4 theme pastel vào đúng phần trên**, rồi tự kiểm tra bằng cách đổi sang theme `chamomile`.
+**Component mới không cần override pastel** nếu dùng đúng token trên; tự kiểm tra bằng cách đổi sang theme `cream-sand` (sáng nhất) và `chamomile`. Đo tương phản cả 10 theme: chữ thường ≥ 4.5:1, chữ đậm/lớn của nút và nhãn ≥ 3:1.
 
 ### 2.4 Màu ngữ nghĩa (cố định, không theo theme)
 
@@ -307,7 +309,7 @@ Dùng lại class có sẵn trước khi viết CSS mới.
 
 ## 8. Checklist trước khi coi là xong
 
-- [ ] Mọi màu thương hiệu qua token (§2.1); màu trạng thái theo bảng §2.4.
+- [ ] Mọi màu thương hiệu qua token (§2.1); chữ màu chủ đạo dùng `--primary-text`/`--secondary-text`, chữ trên nền chủ đạo dùng `--on-primary`; màu trạng thái theo bảng §2.4.
 - [ ] Đã xem giao diện ở ít nhất 3 theme: `dusty-rose`, `ocean`, `chamomile` (pastel), và thêm override pastel nếu chữ bị chìm.
 - [ ] Font size từ thang §3, bo góc bằng token §4.1.
 - [ ] **Không outline/viền để nhấn mạnh (§4.4):** nhấn bằng màu chủ đạo hoặc in đậm; `<kbd>`, đoạn trích, banner, ghi chú, số liệu không có viền và không có nền.

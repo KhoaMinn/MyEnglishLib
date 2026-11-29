@@ -243,7 +243,7 @@ export class QuizController {
         `;
       } else {
         feedbackBox.innerHTML = `
-          <span style="color: var(--secondary-blue); font-weight: 600; font-family: var(--font-family-base);">Chưa chính xác. Đáp án đúng là: <strong>${correctAnswerText(q)}</strong></span>
+          <span style="color: var(--secondary-text); font-weight: 600; font-family: var(--font-family-base);">Chưa chính xác. Đáp án đúng là: <strong>${correctAnswerText(q)}</strong></span>
         `;
       }
     }
