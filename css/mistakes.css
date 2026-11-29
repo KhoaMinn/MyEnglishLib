@@ -70,6 +70,9 @@
 
 /* Khung ngoài của phần thiết lập: cùng kiểu .practice-setup-card ở trang Kiểm Tra
    (nền trắng + bóng mềm, không viền). Mobile bỏ khung như trang Kiểm Tra. */
+/* Sổ trống hoặc không tải được từ điển: chỉ còn trạng thái trống (mistakes-page.js thêm .is-empty) */
+#mistakesListView.is-empty .mistake-setup-panel { display: none; }
+
 .mistake-setup-panel {
   max-width: 680px;
   padding: 30px 32px 32px;

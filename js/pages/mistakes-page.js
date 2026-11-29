@@ -729,7 +729,11 @@ class MistakesPageApp {
     if (!grid) return;
 
     // Không tải được từ điển: không thể biết từ nào còn sai → báo lỗi, không báo "danh sách trống"
+    // Sổ trống / không tải được: ẩn phần thiết lập, chỉ còn trạng thái trống (mistakes.css .is-empty)
+    const listView = document.getElementById('mistakesListView');
+
     if (this.vocabularyFailed) {
+      listView?.classList.add('is-empty');
       if (countTextEl) countTextEl.textContent = '–';
       this.setPracticeButtonEnabled(btnPractice, false, 'Không tải được dữ liệu từ vựng');
       grid.innerHTML = `
@@ -764,6 +768,9 @@ class MistakesPageApp {
     if (countTextEl) {
       countTextEl.textContent = `${activeCount}`;
     }
+    // Số đỏ chỉ khi còn từ cần luyện
+    document.getElementById('resultCountBadge')?.classList.toggle('is-error', activeCount > 0);
+    listView?.classList.toggle('is-empty', activeCount === 0);
     // Đồng bộ badge navbar theo đúng số thực tế có trong vocab
     const mistakeNavBadges = document.querySelectorAll('.badge-mistakes-count, #statMistakesCount');
     mistakeNavBadges.forEach(el => {
@@ -798,8 +805,7 @@ class MistakesPageApp {
               <polyline points="22 4 12 14.01 9 11.01"></polyline>
             </svg>
           </div>
-          <h3 class="empty-state-title">Danh Sách Từ Sai Đang Trống!</h3>
-          <p class="empty-state-text">Tuyệt vời, bạn không có từ sai nào!</p>
+          <h3 class="empty-state-title">Không Còn Từ Sai Nào</h3>
           <div class="empty-state-actions">
             <a href="flashcard.html" class="btn-3d-primary">
               Học Thẻ Nhớ
