@@ -370,10 +370,29 @@ class TestPageApp {
       }
     });
 
-    // Đổi thiết lập: chuyển thẳng về màn thiết lập (showSetupView tự bỏ bài đang làm dở)
+    // Đổi thiết lập: showSetupView bỏ bài đang làm dở → đang làm/đang chơi thì hỏi trước
     document.getElementById('btnReconfigTest')?.addEventListener('click', () => {
-      this.showSetupView();
+      if (!this.isRunInProgress()) {
+        this.showSetupView();
+        return;
+      }
+      const eng = this.currentEngine;
+      if (eng?.running && !eng.paused && typeof eng.pause === 'function') eng.pause(); // Mưa Từ một mình
+      this.showConfirmModal({
+        title: 'Hủy Bài Đang Làm?',
+        desc: 'Bài này chưa xong. Hủy để đổi thiết lập?',
+        confirmText: 'Hủy & Đổi Thiết Lập',
+        cancelText: 'Làm Tiếp',
+        onConfirm: () => this.showSetupView()
+      });
     });
+  }
+
+  /** Bài luyện chưa xong, hoặc mini-game (Mưa Từ, Ghép Cặp, Chơi Chung) đang chạy. */
+  isRunInProgress() {
+    const eng = this.currentEngine;
+    const unfinishedSession = typeof eng?.session?.isFinished === 'function' && !eng.session.isFinished();
+    return unfinishedSession || this.hasActiveUnfinishedTest() || !!(eng?.running || eng?.engine?.running);
   }
 
   hasActiveUnfinishedTest() {
