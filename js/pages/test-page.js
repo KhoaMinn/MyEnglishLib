@@ -425,65 +425,17 @@ class TestPageApp {
     }
   }
 
-  showConfirmModal({ title, desc, confirmText, cancelText, onConfirm, onCancel }) {
-    const modal = document.getElementById('testConfirmModal');
-    const titleEl = document.getElementById('testConfirmTitle');
-    const descEl = document.getElementById('testConfirmDesc');
-    const confirmBtn = document.getElementById('btnConfirmNewTest');
-    const cancelBtn = document.getElementById('btnConfirmKeepTest');
-
-    if (!modal) {
-      if (confirm(desc || 'Bạn có chắc chắn muốn hủy bài cũ để tạo bài mới không?')) {
-        onConfirm?.();
-      } else {
-        onCancel?.();
-      }
-      return;
-    }
-
-    if (titleEl) titleEl.textContent = title || 'Hủy Bài Kiểm Tra Đang Làm?';
-    if (descEl) descEl.textContent = desc || 'Bài cũ chưa xong. Tạo bài mới sẽ xóa tiến độ bài hiện tại.';
-    if (confirmBtn && confirmText) confirmBtn.textContent = confirmText;
-    if (cancelBtn && cancelText) cancelBtn.textContent = cancelText;
-
-    const cleanup = () => {
-      modal.style.display = 'none';
-      modal.setAttribute('aria-hidden', 'true');
-      confirmBtn?.removeEventListener('click', handleConfirm);
-      cancelBtn?.removeEventListener('click', handleCancel);
-      modal.removeEventListener('click', handleBackdropClick);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-
-    const handleConfirm = () => {
-      cleanup();
-      onConfirm?.();
-    };
-
-    const handleCancel = () => {
-      cleanup();
-      onCancel?.();
-    };
-
-    const handleBackdropClick = (e) => {
-      if (e.target === modal) {
-        handleCancel();
-      }
-    };
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        handleCancel();
-      }
-    };
-
-    confirmBtn?.addEventListener('click', handleConfirm);
-    cancelBtn?.addEventListener('click', handleCancel);
-    modal.addEventListener('click', handleBackdropClick);
-    document.addEventListener('keydown', handleKeyDown);
-
-    modal.style.display = 'flex';
-    modal.setAttribute('aria-hidden', 'false');
+  /** Hỏi trước khi bỏ bài đang làm: modal dùng chung (đóng bằng nền/Esc = chọn nút phụ). */
+  async showConfirmModal({ title, desc, confirmText, cancelText, onConfirm, onCancel }) {
+    const ok = await showNotificationModal({
+      title,
+      message: desc,
+      type: 'warning',
+      confirmText,
+      secondaryText: cancelText
+    });
+    if (ok) onConfirm?.();
+    else onCancel?.();
   }
 
   getMatchingWords() {

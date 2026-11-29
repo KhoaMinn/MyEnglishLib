@@ -1470,98 +1470,6 @@ html.has-active-test #testSetupView {
   100% { opacity: 0; translate: var(--drift) 520px; rotate: var(--spin); }
 }
 
-/* ==========================================================================
-   TEST CONFIRMATION MODAL (Cancel / New Test Prompt)
-   ========================================================================== */
-.test-confirm-modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  z-index: 1200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.test-confirm-card {
-  background: var(--white);
-  border: 3px solid var(--theme-card-border);
-  border-radius: var(--radius-round);
-  padding: 32px 28px;
-  max-width: 440px;
-  width: 100%;
-  text-align: center;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
-  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.test-confirm-icon-wrap {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  background: #fef3c7;
-  color: #d97706;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 18px;
-  box-shadow: 0 8px 16px rgba(217, 119, 6, 0.15);
-}
-
-.test-confirm-title {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--primary-blue);
-  margin-bottom: 10px;
-}
-
-.test-confirm-desc {
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--text-muted);
-  margin-bottom: 24px;
-}
-
-.test-confirm-actions {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.btn-danger-3d {
-  font-family: var(--font-family-base);
-  font-size: 14.5px;
-  font-weight: 700;
-  padding: 10px 20px;
-  border-radius: var(--radius-md);
-  border: none;
-  cursor: pointer;
-  background: #ef4444;
-  color: #ffffff;
-  box-shadow: 0 4px 0 0 #b91c1c;
-  transition: all 0.15s ease;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-
-.btn-danger-3d:hover {
-  background: #dc2626;
-  box-shadow: 0 4px 0 0 #991b1b;
-  transform: translateY(-1px);
-}
-
-.btn-danger-3d:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 0 #991b1b;
-}
-
 /* Responsive adjustments for controls-panel & flashcard */
 @media (max-width: 820px) {
   .dictionary-controls-panel {
@@ -3049,14 +2957,6 @@ html.has-active-test #testSetupView {
 [data-theme="coral-pink"] .quiz-target-word,
 [data-theme="cream-sand"] .quiz-target-word,
 [data-theme="apricot-orange"] .quiz-target-word {
-  color: var(--action-blue);
-}
-
-/* Test confirm modal title */
-[data-theme="chamomile"] .test-confirm-title,
-[data-theme="coral-pink"] .test-confirm-title,
-[data-theme="cream-sand"] .test-confirm-title,
-[data-theme="apricot-orange"] .test-confirm-title {
   color: var(--action-blue);
 }
 

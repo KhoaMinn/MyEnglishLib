@@ -339,7 +339,7 @@ Số liệu đo ngày 2026-11-28. Đây là hiện trạng cần dọn dần, **
 | 7 | Biến CSS chưa định nghĩa | Trung bình | `--text-dark` (3 chỗ CSS + JS), `--card-bg`, `--radius-card` (fill-blank, scramble) → rơi về giá trị mặc định của trình duyệt |
 | 8 | Breakpoint không thống nhất | Thấp | 12 media query khác nhau (380, 440, 480, 600, 640, 768, 820, 900, 1060…) |
 | 9 | Accessibility | Trung bình | Chỉ dropdown có `:focus-visible`; 7 chỗ `outline: none`; không có `prefers-reduced-motion`; `aria-*` rất ít (0 ở index, leaderboard, mistakes) |
-| 10 | `confirm()` của trình duyệt | Thấp | `js/pages/test-page.js:372` — nên đổi sang `showNotificationModal` |
+| 10 | ~~`confirm()` của trình duyệt~~ | Đã xử lý | Modal riêng `#testConfirmModal` của `test.html` (kèm `confirm()` dự phòng) đã thay bằng `showNotificationModal` |
 | 11 | ~~Lệch phiên bản cache-busting~~ | Đã xử lý | Bỏ toàn bộ `?v=`, thay bằng header `Cache-Control: no-cache` trong `firebase.json` |
 | 12 | Fallback màu ocean trong `var()` | Thấp | `leaderboard.css` dùng `var(--primary-blue, #4786e3)` — fallback không bao giờ đúng theme; bỏ fallback |
 | 13 | z-index không có thang | Thấp | Giá trị rải rác 1 → 999999; nên có token `--z-dropdown`, `--z-modal`, `--z-toast` |
