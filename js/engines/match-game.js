@@ -9,7 +9,7 @@
 
 import {
   matchGameId, MATCH_MODE_LABELS, comboTimeBonus, ROUND_SECONDS, CLEAR_BONUS_SECONDS, WRONG_PENALTY_SECONDS, FREEZE_SECONDS,
-  POWER_CAP, MIN_POOL, buildLevels, levelFor, comboMultiplier, pairPoints, powerEarned, dealTiles, isPair
+  POWER_CAP, MIN_POOL, buildLevels, levelFor, comboMultiplier, pairPoints, powerEarned, dealTiles, isPair, takeDistinctWords
 } from '../core/practice/match-rules.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
 import { submitGameScore, getLocalBest } from '../core/game-scores.js';
@@ -137,13 +137,15 @@ export class MatchGameEngine {
     return `<button type="button" class="mg-tile is-${t.kind}" data-key="${t.key}"${label}>${inner}</button>`;
   }
 
-  /** Lấy `n` từ khác nhau cho bàn mới; hết thì xáo lại cả bộ. */
+  /** Lấy `n` từ khác nhau (không trùng chữ Anh / nghĩa trên bàn) cho bàn mới; hết thì xáo lại cả bộ. */
   takeWords(n) {
     if (this.deck.length < n) {
       const rest = shuffle(this.pool.filter(w => !this.deck.includes(w)));
       this.deck = this.deck.concat(rest);
     }
-    return this.deck.splice(-n);
+    const { words, rest } = takeDistinctWords(this.deck, n, w => [hintWord(w.word), promptOf(w)]);
+    this.deck = rest;
+    return words;
   }
 
   deal() {
