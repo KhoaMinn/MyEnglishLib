@@ -16,7 +16,8 @@ import { mountScoreBoard } from '../components/score-board.js';
 import { renderGameResult, missedWordItem } from '../components/game-result.js';
 import { sfx } from '../shared/sfx.js';
 import { launchConfetti, celebrate as launchCelebration } from '../components/confetti.js';
-import { burstAt } from '../components/particles.js';
+import { burstAt, motionOff } from '../components/particles.js';
+import { countValue } from '../core/motion/feedback.js';
 
 export const WORD_RAIN_GAME_ID = 'wordRain';
 
@@ -303,18 +304,21 @@ export class WordRainEngine {
     sfx[name](...args);
   }
 
-  // Điểm trên HUD đếm dần lên giá trị mới và nảy nhẹ
+  // Điểm trên HUD đếm dần lên giá trị mới và nảy nhẹ (tắt "Chuyển Động Mượt" thì hiện ngay)
   animateScore() {
     const el = this.container.querySelector('#wrScore');
     if (!el) return;
     const from = Number(el.textContent) || 0;
     const to = this.score;
-    const t0 = performance.now();
     cancelAnimationFrame(this._scoreRaf);
+    if (motionOff()) {
+      el.textContent = String(to);
+      return;
+    }
+    const t0 = performance.now();
     const step = (now) => {
-      const k = Math.min((now - t0) / 450, 1);
-      el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
-      if (k < 1) this._scoreRaf = requestAnimationFrame(step);
+      el.textContent = String(countValue(from, to, now - t0, 450));
+      if (now - t0 < 450) this._scoreRaf = requestAnimationFrame(step);
     };
     this._scoreRaf = requestAnimationFrame(step);
     const wrap = el.closest('.wr-score');
