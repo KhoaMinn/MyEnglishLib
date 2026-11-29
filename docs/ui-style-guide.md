@@ -258,7 +258,7 @@ Dùng lại class có sẵn trước khi viết CSS mới.
 | Chip lựa chọn (setup) | `.chip-selector > .chip-btn` (+`.active`) | components.css |
 | Segmented control | `.status-selector-group > .status-btn` (+`.active`) | components.css |
 | Ô tìm kiếm | `.search-input-wrapper` (+`.search-icon`, `.search-clear-btn`) | components.css |
-| Dropdown | `<select class="custom-select">` + [`custom-select.js`](../js/components/custom-select.js) tự thay bằng dropdown tuỳ biến | components.css |
+| Dropdown | `<select class="custom-select">` + [`custom-select.js`](../js/components/custom-select.js) tự thay bằng dropdown tuỳ biến. Menu rộng theo nội dung (ít nhất bằng nút, tối đa màn hình trừ 16px mỗi bên; tràn mép phải thì tự dịch sang trái), đóng khi cuộn trang hoặc đổi cỡ màn hình | components.css |
 | Quản lý menu mở/đóng | `registerDropdown`, `openDropdown`, `closeDropdown`, `closeAllDropdowns` (classic script dùng `window.MyDropdowns`) | [`dropdowns.js`](../js/components/dropdowns.js) |
 | Nút icon tròn | `.icon-btn` (+`.favorite.active`) | components.css |
 | Card từ vựng | `.vocab-grid > .vocab-card` (+`.learned`) | components.css |

@@ -456,12 +456,15 @@ body:has(#flashcardContainer) .controls-panel {
 }
 
 /* Custom Dropdown Menu Container */
+/* Rộng theo nội dung (không cắt chữ khi còn chỗ), ít nhất bằng nút, tối đa bằng màn hình trừ lề;
+   custom-select.js dịch menu sang trái nếu tràn mép phải và đóng menu khi cuộn trang. */
 .custom-dropdown-menu {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
-  width: 100%;
+  width: max-content;
   min-width: 100%;
+  max-width: calc(100vw - 32px);
   background: var(--white);
   border-radius: 16px;
   border: 2px solid var(--theme-subtle-border);
