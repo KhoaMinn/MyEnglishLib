@@ -88,8 +88,8 @@ class SoundEffects {
   /** Gõ phím: "chuông pha lê" — một nốt chuông nhỏ ngẫu nhiên trên thang ngũ cung */
   key() {
     const f = KEY_NOTES[Math.floor(Math.random() * KEY_NOTES.length)];
-    this.tone(f, { dur: 0.12, type: 'sine', gain: 0.12 });
-    this.tone(f * 2, { dur: 0.06, type: 'sine', gain: 0.03 });
+    this.tone(f, { dur: 0.12, type: 'sine', gain: 0.25 });
+    this.tone(f * 2, { dur: 0.06, type: 'sine', gain: 0.06 });
   }
 
   /** Hiện màn kết quả: hợp âm rải nhẹ nhàng */
@@ -99,19 +99,25 @@ class SoundEffects {
 
   /** Đấu 2 người: đối thủ giành mất thẻ — "tưng" đi xuống, nhẹ hơn tiếng lỡ */
   taken() {
-    this.tone(520, { dur: 0.09, type: 'triangle', gain: 0.5 });
-    this.tone(390, { at: 0.07, dur: 0.14, type: 'triangle', gain: 0.45 });
+    this.tone(520, { dur: 0.09, type: 'triangle', gain: 0.7 });
+    this.tone(390, { at: 0.07, dur: 0.14, type: 'triangle', gain: 0.63 });
   }
 
-  /** Lỡ từ: tiếng "bụp" trầm */
+  /**
+   * Lỡ từ: tiếng "bụp" trầm. Cao độ đủ để loa điện thoại (cắt dưới ~400 Hz) vẫn phát ra,
+   * thêm bồi âm quãng tám cho rõ.
+   */
   miss() {
-    this.tone(220, { dur: 0.28, type: 'sine', gain: 0.9, slideTo: 90 });
+    this.tone(330, { dur: 0.28, type: 'triangle', gain: 0.9, slideTo: 165 });
+    this.tone(660, { dur: 0.16, type: 'sine', gain: 0.35, slideTo: 330 });
   }
 
   /** Trả lời sai / gõ sai / Enter sai: "uh-oh" nhẹ, hai nốt tròn đi xuống (La → Fa) */
   wrong() {
-    this.tone(440, { dur: 0.13, type: 'sine', gain: 0.4 });
-    this.tone(349.2, { at: 0.12, dur: 0.2, type: 'sine', gain: 0.38 });
+    this.tone(440, { dur: 0.13, type: 'triangle', gain: 0.6 });
+    this.tone(880, { dur: 0.1, type: 'sine', gain: 0.2 });
+    this.tone(349.2, { at: 0.12, dur: 0.2, type: 'triangle', gain: 0.57 });
+    this.tone(698.5, { at: 0.12, dur: 0.14, type: 'sine', gain: 0.19 });
   }
 
   /**
@@ -131,8 +137,8 @@ class SoundEffects {
    */
   milestone(combo = STREAK_MILESTONE, at = 0.12) {
     const top = comboNotes(combo)[1] * 2;
-    this.tone(top, { at, dur: 0.14, type: 'sine', gain: 0.45 });
-    this.tone(top, { at: at + 0.1, dur: 0.22, type: 'sine', gain: 0.35 });
+    this.tone(top, { at, dur: 0.14, type: 'sine', gain: 0.63 });
+    this.tone(top, { at: at + 0.1, dur: 0.22, type: 'sine', gain: 0.5 });
   }
 
   /** Phá kỷ lục: kèn chiến thắng ngắn */
