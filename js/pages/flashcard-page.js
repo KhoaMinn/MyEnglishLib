@@ -11,6 +11,7 @@ import { getVocabularyWords } from '../utils/data-loader.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
 import { showNotificationModal } from '../components/notification-modal.js';
+import { flashcardStartPosition, keepsFlashcardProgress } from '../core/practice/flashcard-resume.js';
 
 // Thẻ nhớ không có chế độ 'all': thiếu hoặc sai chặng → Chặng 1.
 const DEFAULT_FLASHCARD_STAGE = 1;
@@ -84,6 +85,8 @@ class FlashcardPageApp {
 
   saveCurrentProgress(stage, currentIndex, isCompleted) {
     const stgKey = String(stage);
+    // Ôn Hôm Nay không lưu vị trí: danh sách đến hạn đổi sau mỗi lần chấm (flashcard-resume.js)
+    if (!keepsFlashcardProgress(stgKey)) return;
     this.flashcardState.lastStage = stgKey;
     if (!this.flashcardState.stages) this.flashcardState.stages = {};
 
@@ -157,10 +160,9 @@ class FlashcardPageApp {
 
     if (this.flashcardController) {
       const savedStageData = this.flashcardState.stages?.[this.currentStage];
-      const initialIndex = savedStageData?.currentIndex ?? 0;
-      const isCompleted = !!savedStageData?.isCompleted;
+      const start = flashcardStartPosition(this.currentStage, savedStageData, this.currentWords.length);
 
-      this.flashcardController.setWords(this.currentWords, this.currentStage, initialIndex, isCompleted);
+      this.flashcardController.setWords(this.currentWords, this.currentStage, start.index, start.isCompleted);
     }
   }
 
