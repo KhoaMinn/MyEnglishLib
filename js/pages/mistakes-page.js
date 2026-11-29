@@ -19,6 +19,7 @@ import { buildChoiceQuestions } from '../core/session/choice-questions.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
 import { renderResultScreen } from '../components/result-screen.js';
 import { mountAutoAdvanceSwitch, autoAdvanceAfterCorrect } from '../components/auto-advance.js';
+import { createTapGuard } from '../core/practice/tap-guard.js';
 import { WordRainEngine } from '../engines/word-rain.js';
 import { acceptedAnswers } from '../engines/word-rain-rules.js';
 import {
@@ -106,6 +107,8 @@ class MistakePracticeRunner {
     this.session = null;
     this.resolvedIds = new Set();
     this.resultView = null;
+    // Chạm đúp "Luyện Lại" / "Ôn lại" / "Câu Tiếp Theo" không được trả lời hộ câu vừa hiện
+    this.tapGuard = createTapGuard();
   }
 
   /**
@@ -268,8 +271,12 @@ class MistakePracticeRunner {
     if (answer) {
       this.applyAnsweredState(q, answer.payload?.selectedId ?? null);
     } else {
+      this.tapGuard.arm();
       this.container.querySelectorAll('.quiz-option-btn').forEach(btn => {
-        btn.addEventListener('click', () => this.handleAnswer(parseInt(btn.dataset.id, 10)));
+        btn.addEventListener('click', (event) => {
+          if (this.tapGuard.blocks(event)) return;
+          this.handleAnswer(parseInt(btn.dataset.id, 10));
+        });
       });
     }
   }
