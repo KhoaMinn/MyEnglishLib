@@ -135,8 +135,18 @@ class FlashcardPageApp {
         this.flashcardState.lastStage = this.currentStage;
         setStoredFlashcardState(this.flashcardState);
       }
+      this.syncUrlToStage();
       this.filterWordsAndReload();
     });
+  }
+
+  /** Ghi chặng đang chọn vào URL (không thêm lịch sử) để F5 / chia sẻ link mở đúng chặng đó. */
+  syncUrlToStage() {
+    const url = new URL(window.location.href);
+    ['mode', 'filter', 'stage'].forEach(k => url.searchParams.delete(k));
+    if (this.currentStage === 'srs') url.searchParams.set('mode', 'srs');
+    else url.searchParams.set('stage', this.currentStage);
+    history.replaceState(history.state, '', url);
   }
 
   filterWordsAndReload() {
