@@ -192,14 +192,14 @@ export function scopeBadgeText(setup, countNum, { totalStages = TOTAL_STAGES } =
   const { type, status, stage, count, mode, isCheckpoint } = setup || {};
 
   let stageLabel = stage === 'all' || stage == null ? `Toàn bộ ${totalStages} chặng` : `Chặng ${stage}`;
-  if (isCheckpoint) stageLabel = `🎯 Checkpoint Chặng ${stage} (Vượt ải >= ${CHECKPOINT_PASS_PERCENT}%)`;
+  if (isCheckpoint) stageLabel = `Checkpoint Chặng ${stage}`;
   else stageLabel += statusSuffix(status);
 
   const countText = count === 'all' && !isCheckpoint ? `Tất cả ${countNum} câu` : `${countNum} câu`;
 
   if (type === 'quiz') {
     return isCheckpoint
-      ? `🎯 Checkpoint Chặng ${stage} • ${countNum} câu trắc nghiệm (Ngưỡng đạt ${CHECKPOINT_PASS_PERCENT}%)`
+      ? `Checkpoint Chặng ${stage} • ${countNum} câu • Đạt ${CHECKPOINT_PASS_PERCENT}%`
       : `${stageLabel} • Trắc nghiệm (${modeLabel('quiz', mode)}) • ${countText}`;
   }
   if (type === 'scramble') {

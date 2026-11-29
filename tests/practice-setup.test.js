@@ -257,10 +257,12 @@ describe('scopeBadgeText', () => {
     const cp = { ...base, stage: 4, count: CHECKPOINT_QUESTION_COUNT, isCheckpoint: true, status: 'due' };
     assert.equal(
       scopeBadgeText(cp, 17),
-      `🎯 Checkpoint Chặng 4 • 17 câu trắc nghiệm (Ngưỡng đạt ${CHECKPOINT_PASS_PERCENT}%)`
+      `Checkpoint Chặng 4 • 17 câu • Đạt ${CHECKPOINT_PASS_PERCENT}%`
     );
     // count 'all' on a checkpoint never prints "Tất cả"
     assert.ok(!scopeBadgeText({ ...cp, count: 'all' }, 17).includes('Tất cả'));
+    // no emoji icons (§1 of the UI style guide)
+    assert.ok(!/\p{Extended_Pictographic}/u.test(scopeBadgeText(cp, 17)));
   });
 
   test('scramble', () => {

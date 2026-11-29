@@ -599,6 +599,7 @@ class TestPageApp {
       this.currentStage = saved.stage;
       this.currentCount = saved.count;
       this.currentSubmode = saved.submode;
+      this.isCheckpoint = !!saved.engineState?.session?.meta?.isCheckpoint;
 
       // Synchronize setup UI inputs
       const stageSelect = document.getElementById('setupTestStage');
@@ -617,8 +618,11 @@ class TestPageApp {
         exerciseView.dataset.testType = this.currentType;
       }
       if (scopeBadge && saved.scopeBadgeText) {
-        scopeBadge.textContent = saved.scopeBadgeText;
+        scopeBadge.textContent = this.isCheckpoint
+          ? scopeBadgeText(this.getSetup(), saved.engineState.session.questions?.length ?? saved.count)
+          : saved.scopeBadgeText;
       }
+      if (scopeBadge) scopeBadge.hidden = !this.isCheckpoint;
 
       const engine = this.mountEngine(this.currentType);
       const wordsById = new Map(this.allWords.map(w => [w.id, w]));
@@ -704,6 +708,7 @@ class TestPageApp {
 
     this.destroyEngine();
     this.syncUrlToSetup();
+    if (scopeBadge) scopeBadge.hidden = !this.isCheckpoint; // chỉ Checkpoint cần báo đang làm bài gì
     if (setupView) setupView.style.display = 'none';
     if (exerciseView) {
       exerciseView.style.display = 'block';

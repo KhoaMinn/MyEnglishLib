@@ -2250,6 +2250,12 @@ html.has-active-test #testSetupView {
   gap: 12px;
 }
 
+/* Nhãn "Checkpoint Chặng N" trên thanh làm bài (chỉ hiện khi làm Checkpoint): tag nền tint, không viền */
+.exercise-scope-badge {
+  background: var(--theme-chip-bg);
+  color: var(--action-blue);
+}
+
 .btn-reconfigure {
   font-family: var(--font-family-base);
   font-size: 13.5px;
