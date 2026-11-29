@@ -386,9 +386,8 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--primary-blue);
-  background: var(--theme-pill-active);
-  border: 1.5px solid var(--theme-card-border);
-  padding: 3px 10px;
+  background: var(--theme-pill-active);   /* tag: nền tint, không viền (§4.4) */
+  padding: 4px 12px;
   border-radius: var(--radius-full);
   display: inline-flex;
   align-items: center;
