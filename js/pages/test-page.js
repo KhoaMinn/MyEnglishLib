@@ -16,8 +16,12 @@ import { QuizController } from '../engines/quiz.js';
 import { ScrambleEngine } from '../engines/scramble.js';
 import { FillBlankEngine } from '../engines/fill-blank.js';
 import { WordRainEngine } from '../engines/word-rain.js';
+import { MatchGameEngine } from '../engines/match-game.js';
+import { isRankedMatch, normalizeMatchMode, MATCH_MODES, MATCH_MODE_LABELS } from '../core/practice/match-rules.js';
+import { authManager } from '../core/auth.js';
 import { DuelLobby } from '../engines/duel-lobby.js';
 import { showNotificationModal, showToast } from '../components/notification-modal.js';
+import { mountAutoAdvanceSwitch } from '../components/auto-advance.js';
 import { TOTAL_STAGES, CHECKPOINT_QUESTION_COUNT, DEFAULT_QUESTION_COUNT } from '../core/progress/policy.js';
 
 /** Đánh dấu nút đang chọn trong một nhóm: class active + aria-checked (nhóm là role=radiogroup) */
@@ -29,12 +33,14 @@ function markActive(buttons, isActive) {
   });
 }
 
+const capitalize = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
 const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu bài dở
 
 class TestPageApp {
   constructor() {
     this.allWords = [];
-    this.currentType = 'quiz';      // 'quiz' | 'scramble' | 'fill-blank' | 'word-rain'
+    this.currentType = 'quiz';      // 'quiz' | 'scramble' | 'fill-blank' | 'word-rain' | 'match'
     this.currentStatus = 'all';    // Trạng thái học: 'all', 'due', 'learned', 'unlearned', 'mistakes'
     this.currentStage = 'all';     // Lộ trình bài học
     this.currentCount = DEFAULT_QUESTION_COUNT; // Số lượng câu hỏi
@@ -87,6 +93,14 @@ class TestPageApp {
           { mode: 'solo', label: 'Một Mình' },
           { mode: 'duel', label: 'Chung 2 Người' }
         ]
+      },
+      match: {
+        typeDesc: 'Chạm hai thẻ cùng nghĩa để ghép. Mỗi lượt 60 giây; dọn sạch bàn hoặc ghép đúng 5 cặp liên tiếp được thêm 5 giây.',
+        label: 'Chế Độ',
+        desc: '',
+        btnText: 'Bắt Đầu Ghép Cặp',
+        unit: 'từ',
+        modes: MATCH_MODES.map(mode => ({ mode, label: MATCH_MODE_LABELS[mode] }))
       }
     };
 
@@ -94,6 +108,7 @@ class TestPageApp {
   }
 
   async init() {
+    mountAutoAdvanceSwitch(document.getElementById('autoAdvanceSlot'));
     this.updateHeaderStats();
     this.checkUrlParams();
     this.populateSetupControls();
@@ -375,7 +390,7 @@ class TestPageApp {
       const saved = JSON.parse(raw);
       // Bản lưu định dạng cũ (engineState không có v:2) không dựng lại được: coi như không có,
       // để không mời "Tiếp Tục Bài Cũ" rồi báo hết hạn.
-      if (!saved || !saved.type || saved.type === 'word-rain' || !saved.engineState || saved.engineState.v !== 2) {
+      if (!saved || !saved.type || saved.type === 'word-rain' || saved.type === 'match' || !saved.engineState || saved.engineState.v !== 2) {
         this.clearActiveTest();
         return false;
       }
@@ -475,7 +490,8 @@ class TestPageApp {
 
     // Mưa Từ chơi theo lượt 2 phút nên không cần chọn số câu
     const countField = document.getElementById('setupTestCountField');
-    if (countField) countField.hidden = this.currentType === 'word-rain';
+    const timedGame = this.currentType === 'word-rain' || this.currentType === 'match';
+    if (countField) countField.hidden = timedGame;
 
     // Giải thích trạng thái học đang chọn ("Cần ôn", "Từ sai"… không tự nói nghĩa)
     // Nghĩa của "Cần ôn", "Từ sai"… hiện khi rê chuột lên nút
@@ -487,10 +503,15 @@ class TestPageApp {
     const rankNote = document.getElementById('setupTestRankNote');
     if (rankNote) {
       const solo = this.currentType === 'word-rain' && this.currentSubmode === 'solo';
-      rankNote.hidden = !solo;
+      const match = this.currentType === 'match';
+      rankNote.hidden = !solo && !match;
       if (solo) {
         rankNote.textContent = isRankedWordRain(this.getSetup())
           ? 'Lượt này được tính xếp hạng.'
+          : `Không tính xếp hạng. Muốn ghi điểm, chọn "Tất cả" và "Tất cả ${TOTAL_STAGES} chặng".`;
+      } else if (match) {
+        rankNote.textContent = isRankedMatch(this.getSetup())
+          ? 'Lượt này được tính xếp hạng riêng cho chế độ này.'
           : `Không tính xếp hạng. Muốn ghi điểm, chọn "Tất cả" và "Tất cả ${TOTAL_STAGES} chặng".`;
       }
     }
@@ -501,6 +522,12 @@ class TestPageApp {
         ? 'Vào Phòng Chơi Chung'
         : cfg.btnText;
     }
+  }
+
+  /** Công tắc "Tự Chuyển Câu" cạnh nút Đổi Thiết Lập Bài: ẩn ở Mưa Từ. */
+  setAutoAdvanceVisible(visible) {
+    const slot = document.getElementById('autoAdvanceSlot');
+    if (slot) slot.hidden = !visible;
   }
 
   /** Tạo engine cho dạng bài, hiện đúng khung chứa. Ba engine có cùng interface. */
@@ -518,6 +545,7 @@ class TestPageApp {
 
     const topBar = document.querySelector('#testExerciseView .exercise-top-bar');
     if (topBar) topBar.style.display = '';
+    this.setAutoAdvanceVisible(true);
 
     const Engine = engines[kind];
     this.currentEngine = new Engine(document.getElementById(boxIds[kind]), {
@@ -584,7 +612,7 @@ class TestPageApp {
       const raw = localStorage.getItem('myenglishlib_active_test');
       if (!raw) return false;
       const saved = JSON.parse(raw);
-      if (!saved || !saved.type || !saved.engineState || saved.type === 'word-rain') {
+      if (!saved || !saved.type || !saved.engineState || saved.type === 'word-rain' || saved.type === 'match') {
         this.clearActiveTest();
         return false;
       }
@@ -723,6 +751,8 @@ class TestPageApp {
       if (el) { el.style.display = 'none'; el.innerHTML = ''; }
     }
     if (wordRainBox) { wordRainBox.style.display = 'none'; wordRainBox.innerHTML = ''; }
+    const matchBox = document.getElementById('matchContainer');
+    if (matchBox) { matchBox.style.display = 'none'; matchBox.innerHTML = ''; }
 
     // Nhãn phạm vi cho badge Mưa Từ (3 dạng còn lại dùng scopeBadgeText)
     const stageLabel = (this.currentStage === 'all' ? `Toàn bộ ${TOTAL_STAGES} chặng` : `Chặng ${this.currentStage}`)
@@ -733,8 +763,26 @@ class TestPageApp {
       matchingWords.length
     );
 
+    if (this.currentType === 'match') {
+      if (matchBox) matchBox.style.display = 'block';
+      this.setAutoAdvanceVisible(false);             // game 60 giây: không có câu để tự chuyển
+      if (scopeBadge) scopeBadge.textContent = `${stageLabel} • Ghép Cặp (${this.submodesConfig.match.modes.find(m => m.mode === this.currentSubmode)?.label || 'Chữ Anh ↔ Việt'}) • ${matchingWords.length} từ`;
+      this.currentEngine = new MatchGameEngine(matchBox, {
+        allWords: this.allWords,
+        onComplete: () => this.updateHeaderStats(),
+        signIn: () => authManager.signInWithGoogle()   // nút "Đăng Nhập" trên bảng xếp hạng (engine không import auth)
+      });
+      this.currentEngine.onReconfigure = () => this.showSetupView();
+      // Chỉ lượt chơi đủ (mọi từ, mọi chặng) mới lên bảng xếp hạng của chế độ đang chọn
+      const ranked = isRankedMatch(this.getSetup());
+      this.currentEngine.start(matchingWords, { ranked, mode: normalizeMatchMode(this.currentSubmode) });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return; // Game thời gian thực: không lưu để khôi phục
+    }
+
     if (this.currentType === 'word-rain') {
       if (wordRainBox) wordRainBox.style.display = 'block';
+      this.setAutoAdvanceVisible(false);             // Mưa Từ không có câu hỏi để tự chuyển
       if (scopeBadge) scopeBadge.textContent = `${stageLabel} • Mưa Từ • ${matchingWords.length} từ`;
 
       if (this.currentSubmode === 'duel') {
@@ -811,6 +859,8 @@ class TestPageApp {
     if (fillBlankBox) fillBlankBox.innerHTML = '';
     const wordRainBox = document.getElementById('wordRainContainer');
     if (wordRainBox) { wordRainBox.style.display = 'none'; wordRainBox.innerHTML = ''; }
+    const matchBox = document.getElementById('matchContainer');
+    if (matchBox) { matchBox.style.display = 'none'; matchBox.innerHTML = ''; }
 
     this.updateLivePreview();
     window.scrollTo({ top: 0, behavior: 'smooth' });

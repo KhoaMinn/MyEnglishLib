@@ -8,7 +8,7 @@ import {
   RESOLVE_STREAK
 } from '../progress/policy.js';
 
-export const PRACTICE_TYPES = ['quiz', 'scramble', 'fill-blank', 'word-rain'];
+export const PRACTICE_TYPES = ['quiz', 'scramble', 'fill-blank', 'word-rain', 'match'];
 export const STATUSES = ['all', 'due', 'learned', 'unlearned', 'mistakes'];
 
 const DEFAULT_MODE = 'mixed';
@@ -150,6 +150,8 @@ export function modeLabel(type, mode) {
       return '4 lựa chọn';
     case 'word-rain':
       return 'Mưa Từ';
+    case 'match':
+      return 'Ghép Cặp';
     default:
       return '';
   }
@@ -175,6 +177,9 @@ export function scopeBadgeText(setup, countNum, { totalStages = TOTAL_STAGES } =
   }
   if (type === 'word-rain') {
     return `${stageLabel} • Mưa Từ • ${countNum} từ`;
+  }
+  if (type === 'match') {
+    return `${stageLabel} • Ghép Cặp • ${countNum} từ`;
   }
   return `${stageLabel} • Điền từ 4 lựa chọn • ${countText}`;
 }

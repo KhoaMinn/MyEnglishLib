@@ -9,6 +9,7 @@ import { getVocabularyWords, clearVocabularyCache } from '../utils/data-loader.j
 import { renderErrorBoundary } from '../components/error-boundary.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
 import { CHECKPOINT_PASS_PERCENT, CHECKPOINT_QUESTION_COUNT, TOTAL_STAGES } from '../core/progress/policy.js';
+import { DAILY_GOAL_OPTIONS, dailyGoalProgress } from '../core/progress/daily-goal.js';
 
 function percentOf(part, total) {
   return total > 0 ? Math.round((part / total) * 100) : 0;
@@ -202,9 +203,56 @@ class RoadmapApp {
     container.innerHTML = stagesHtml + mysteryGiftHtml;
   }
 
+  /** Mục tiêu hôm nay: vòng tiến độ (từ đã luyện trong ngày / mục tiêu) và chọn mục tiêu (ẩn sẵn). */
+  dailyGoalHtml() {
+    const p = dailyGoalProgress(storage.getTodayLearnedCount(), storage.getDailyGoal());
+    const title = p.done ? 'Đạt mục tiêu hôm nay!' : 'Mục tiêu hôm nay';
+    const sub = p.done ? 'Học thêm vẫn được tính' : `Còn ${p.left} từ nữa`;
+    const chips = DAILY_GOAL_OPTIONS.map(n =>
+      `<button type="button" class="chip-btn${n === p.goal ? ' active' : ''}" data-goal="${n}" aria-pressed="${n === p.goal}">${n} từ</button>`
+    ).join('');
+    return `
+        <div class="daily-goal${p.done ? ' is-done' : ''}" style="--goal-ratio: ${p.ratio}">
+          <div class="daily-goal-row">
+            <div class="daily-goal-ring" role="img" aria-label="Đã luyện ${p.count} trên ${p.goal} từ hôm nay">
+              <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="daily-goal-track" cx="60" cy="60" r="50"></circle><circle class="daily-goal-value" cx="60" cy="60" r="50"></circle></svg>
+              <div class="daily-goal-num"><strong>${p.count}</strong><small>/ ${p.goal} từ</small></div>
+            </div>
+            <div class="daily-goal-text"><strong>${title}</strong><span>${sub}</span></div>
+          </div>
+          <button type="button" class="daily-goal-edit" data-goal-edit aria-expanded="false">Đổi mục tiêu</button>
+          <div class="daily-goal-picker" data-goal-picker hidden>
+            <p class="daily-goal-picker-title">Mỗi ngày bạn muốn luyện bao nhiêu từ?</p>
+            <div class="chip-selector">${chips}</div>
+          </div>
+        </div>`;
+  }
+
+  /** "Đổi mục tiêu" và chọn mục tiêu: gắn một lần lên khung tổng quan (nội dung vẽ lại nhiều lần). */
+  bindDailyGoal(container) {
+    if (container.dataset.goalBound) return;
+    container.dataset.goalBound = '1';
+    container.addEventListener('click', (e) => {
+      const edit = e.target.closest('[data-goal-edit]');
+      if (edit) {
+        const picker = container.querySelector('[data-goal-picker]');
+        if (!picker) return;
+        picker.hidden = !picker.hidden;
+        edit.setAttribute('aria-expanded', String(!picker.hidden));
+        return;
+      }
+      const chip = e.target.closest('[data-goal]');
+      if (chip) {
+        storage.setDailyGoal(Number(chip.dataset.goal));
+        this.renderOverallSummary();
+      }
+    });
+  }
+
   renderOverallSummary() {
     const summaryContainer = document.getElementById('overallSummaryCard');
     if (!summaryContainer) return;
+    this.bindDailyGoal(summaryContainer);
 
     const learnedTotal = storage.getLearnedWords().length;
     const grandTotal = this.allWords.length;
@@ -243,6 +291,7 @@ class RoadmapApp {
           </div>
           <span class="overall-summary-percent">${overallPercent}%</span>
         </div>
+        ${this.dailyGoalHtml()}
         <p class="help-note overall-summary-note">
           ${learnedTotal === 0
             ? 'Mới bắt đầu? Bấm <strong>Học Thẻ</strong> ở Chặng 1.'

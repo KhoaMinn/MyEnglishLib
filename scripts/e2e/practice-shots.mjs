@@ -1,5 +1,6 @@
 // Chụp lại 4 ảnh màn chơi dùng ở màn thiết lập test.html (images/practice/*.png).
-// Chạy lại khi giao diện màn chơi đổi:  node scripts/e2e/practice-shots.mjs
+// Chạy lại khi giao diện màn chơi đổi:  node scripts/e2e/practice-shots.mjs [dạng...]
+// (không truyền dạng nào = chụp lại tất cả; ví dụ: node scripts/e2e/practice-shots.mjs match)
 // Ảnh 390×844 (khung điện thoại), theme Rose Đỏ; màn thiết lập chỉ hiện phần trên (tỉ lệ 5:4).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,6 +23,8 @@ const SHOTS = [
   { type: 'quiz', mode: 'en_to_vi' },
   { type: 'scramble', mode: 'vi_to_en', setup: `[...document.querySelectorAll('[data-uid]')].slice(0, 2).forEach(x => x.click()); return 1;` },
   { type: 'fill-blank' },
+  // Ghép Cặp: bỏ dải "Đổi Thiết Lập", thẻ thấp lại để cả bàn 4×4 lọt vào ảnh (không còn ô trống), một thẻ đang chọn
+  { type: 'match', wait: 1400, setup: `const st = document.createElement('style'); st.textContent = '#autoAdvanceSlot{display:none!important}.mg-tile{min-height:46px!important;padding:3px!important;border-radius:12px!important}.mg-board{gap:6px!important}.mg-level{display:none!important}'; document.head.appendChild(st); const s = document.querySelector('#autoAdvanceSlot')?.parentElement; if (s) s.style.display = 'none'; document.querySelector('.mg-tile.is-en')?.click(); return 1;` },
   { type: 'word-rain', wait: 6500, setup: `const i = document.querySelector('#wrInput'); i.value = document.querySelector('.wr-tile .wr-tile-hint').textContent.trim()[0]; i.dispatchEvent(new Event('input', { bubbles: true })); return 1;` },
 ];
 
@@ -29,7 +32,8 @@ const b = await launch();
 try {
   await b.mobile(true);
   fs.mkdirSync(OUT, { recursive: true });
-  for (const s of SHOTS) {
+  const only = process.argv.slice(2);
+  for (const s of SHOTS.filter(x => !only.length || only.includes(x.type))) {
     await b.resetStorage({ myenglishlib_theme: 'dusty-rose' });
     await b.open('test.html?type=' + s.type);
     await b.waitUntil(`document.querySelector('#setupTestStage option')?.textContent.includes('(')`);

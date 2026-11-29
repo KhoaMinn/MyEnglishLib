@@ -56,6 +56,7 @@
   <link rel="stylesheet" href="css/scramble.css">
   <link rel="stylesheet" href="css/fill-blank.css">
   <link rel="stylesheet" href="css/word-rain.css">
+  <link rel="stylesheet" href="css/match-game.css">
   <script>
     try {
       if (localStorage.getItem('myenglishlib_active_test')) document.documentElement.classList.add('has-active-test');
@@ -173,6 +174,7 @@
     </nav>
     <script type="module" src="js/components/sound-settings.js"></script>
     <script type="module" src="js/components/app-settings.js"></script>
+    <script type="module" src="js/components/daily-goal-celebrate.js"></script>
     <!-- /shell:header -->
 
     <!-- MAIN CONTENT CONTAINER -->
@@ -203,6 +205,10 @@
             <button type="button" class="setup-type" data-type="word-rain" role="radio" aria-checked="false">
               <span class="setup-type-shot"><img src="images/practice/word-rain.png" alt="" width="390" height="844" loading="lazy"></span>
               <span class="setup-type-name">Mưa Từ</span>
+            </button>
+            <button type="button" class="setup-type" data-type="match" role="radio" aria-checked="false">
+              <span class="setup-type-shot"><img src="images/practice/match.png" alt="" width="390" height="844" loading="lazy"></span>
+              <span class="setup-type-name">Ghép Cặp<span class="setup-type-new">Mới</span></span>
             </button>
           </div>
 
@@ -265,12 +271,14 @@
             </svg>
             Đổi Thiết Lập Bài
           </button>
+          <span class="auto-advance-slot" id="autoAdvanceSlot"></span>
         </div>
 
         <div id="quizContainer" style="display: none;"></div>
         <div id="scrambleContainer" style="display: none;"></div>
         <div id="fillBlankContainer" style="display: none;"></div>
         <div id="wordRainContainer" style="display: none;"></div>
+        <div id="matchContainer" style="display: none;"></div>
       </section>
 
       <!-- CONFIRM CANCEL / NEW TEST MODAL -->

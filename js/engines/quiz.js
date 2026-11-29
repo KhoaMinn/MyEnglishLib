@@ -14,6 +14,7 @@ import { storageRecorder } from '../core/session/storage-recorder.js';
 import { renderResultScreen } from '../components/result-screen.js';
 import { answerBurst } from '../components/particles.js';
 import { withViewTransition } from '../components/motion.js';
+import { autoAdvanceAfterCorrect } from '../components/auto-advance.js';
 
 const KIND = 'quiz';
 const STATE_VERSION = 2;
@@ -184,6 +185,7 @@ export class QuizController {
       const btn = this.container.querySelector(`.quiz-option-btn[data-id="${optionId}"]`);
       btn?.classList.add('is-just-correct');   // nén/giãn một lần, không chạy lại khi khôi phục
       answerBurst(btn, this.session.streak());
+      autoAdvanceAfterCorrect(this.container.querySelector('#btnQuizNext'), 'quiz');
     }
     this.notifyStateChange();
   }

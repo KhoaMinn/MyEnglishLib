@@ -88,6 +88,12 @@ export async function fetchMyBest(gameId) {
   return best;
 }
 
+/** Người đang đăng nhập (để tô dòng "bạn" trên bảng), null nếu là khách. */
+export function currentPlayer() {
+  const u = auth.currentUser;
+  return u ? { uid: u.uid, displayName: u.displayName || 'Học viên', photoURL: u.photoURL || '' } : null;
+}
+
 /** Top N người điểm cao nhất */
 export async function fetchTopScores(gameId, n = 10) {
   const snap = await getDocs(query(scoresCol(gameId), orderBy('score', 'desc'), limit(n)));

@@ -15,7 +15,7 @@ const DEFAULT_SETUP = {
 
 describe('constants', () => {
   test('types and statuses', () => {
-    assert.deepEqual(PRACTICE_TYPES, ['quiz', 'scramble', 'fill-blank', 'word-rain']);
+    assert.deepEqual(PRACTICE_TYPES, ['quiz', 'scramble', 'fill-blank', 'word-rain', 'match']);
     assert.deepEqual(STATUSES, ['all', 'due', 'learned', 'unlearned', 'mistakes']);
   });
 });
@@ -285,6 +285,14 @@ describe('scopeBadgeText', () => {
       scopeBadgeText({ ...base, type: 'word-rain', stage: 1 }, 80),
       'Chặng 1 • Mưa Từ • 80 từ'
     );
+  });
+
+  test('match', () => {
+    assert.equal(
+      scopeBadgeText({ ...base, type: 'match', stage: 1 }, 80),
+      'Chặng 1 • Ghép Cặp • 80 từ'
+    );
+    assert.equal(modeLabel('match', 'mixed'), 'Ghép Cặp');
   });
 });
 

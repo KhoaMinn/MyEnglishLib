@@ -18,6 +18,7 @@ import { createPracticeSession, restorePracticeSession } from '../core/session/p
 import { buildChoiceQuestions } from '../core/session/choice-questions.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
 import { renderResultScreen } from '../components/result-screen.js';
+import { mountAutoAdvanceSwitch, autoAdvanceAfterCorrect } from '../components/auto-advance.js';
 import { WordRainEngine } from '../engines/word-rain.js';
 import { acceptedAnswers } from '../engines/word-rain-rules.js';
 import {
@@ -290,6 +291,7 @@ class MistakePracticeRunner {
     }
 
     this.applyAnsweredState(q, selectedId);
+    if (isCorrect) autoAdvanceAfterCorrect(this.container.querySelector('#btnNextQuestion'), 'mistakes');
     this.emitState();
   }
 
@@ -424,6 +426,7 @@ class MistakesPageApp {
   }
 
   async init() {
+    mountAutoAdvanceSwitch(document.getElementById('autoAdvanceSlot'));
     updateHeaderStats();
     await this.loadData();
     this.setupPracticeRunner();
@@ -589,6 +592,8 @@ class MistakesPageApp {
     if (!rainBox) return;
     rainBox.hidden = false;
     this.setExitButtonVisible(true);
+    const autoSlot = document.getElementById('autoAdvanceSlot');
+    if (autoSlot) autoSlot.hidden = true;            // Mưa Từ không có câu hỏi để tự chuyển
 
     this.wordRain = new WordRainEngine(rainBox, {
       allWords: this.allWords,
@@ -615,6 +620,8 @@ class MistakesPageApp {
     if (rainBox) { rainBox.hidden = true; rainBox.innerHTML = ''; }
     const quizBox = document.getElementById('mistakesPracticeContainer');
     if (quizBox) quizBox.hidden = false;
+    const autoSlot = document.getElementById('autoAdvanceSlot');
+    if (autoSlot) autoSlot.hidden = false;
   }
 
   tryRestorePracticeSession() {

@@ -14,6 +14,7 @@ import { tokenizeSentence, scrambleTokens } from '../core/session/scramble-quest
 import { renderResultScreen } from '../components/result-screen.js';
 import { answerBurst } from '../components/particles.js';
 import { withViewTransition } from '../components/motion.js';
+import { autoAdvanceAfterCorrect } from '../components/auto-advance.js';
 
 const KIND = 'scramble';
 const ENGINE_STATE_VERSION = 2;
@@ -1092,7 +1093,10 @@ export class ScrambleEngine {
     }
 
     this.renderFeedbackBar();
-    if (this.isCorrect) answerBurst(this.container.querySelector('#scrambleAnswerTray'), this.session.streak());
+    if (this.isCorrect) {
+      answerBurst(this.container.querySelector('#scrambleAnswerTray'), this.session.streak());
+      autoAdvanceAfterCorrect(this.container.querySelector('#btnCheckAnswer'), 'scramble', { sentence: q.example_en });
+    }
     this.notifyStateChange();
   }
 

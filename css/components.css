@@ -2084,7 +2084,7 @@ html.has-active-test #testSetupView {
 /* --- Màn thiết lập test.html (mockup duyệt 2026-11-29): ảnh màn chơi → 3 hàng tuỳ chọn → một nút --- */
 .setup-types {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -2256,6 +2256,7 @@ html.has-active-test #testSetupView {
 
 @media (max-width: 600px) {
   .setup-types {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
     margin-bottom: 20px;
   }
@@ -3395,4 +3396,74 @@ html.motion-off .toggle-switch::after {
 /* Thả tim yêu thích: tim nảy từ nhỏ (dictionary-page.js thêm .is-popping, kèm Hạt trái tim) */
 .icon-btn.favorite.is-popping svg {
   animation: motionPop var(--motion-pop) var(--spring-base);
+}
+
+/* ==========================================================================
+   TỰ CHUYỂN CÂU (js/components/auto-advance.js)
+   Công tắc chỉ chữ + công tắc, không khung, cạnh nút "Đổi Thiết Lập Bài";
+   chữ màu chủ đạo khi bật, xám khi tắt. Nút "Câu tiếp theo" chạy thanh sáng đếm ngược.
+   ========================================================================== */
+.auto-advance-slot {
+  display: inline-flex;
+  align-items: center;
+}
+
+.auto-advance-slot[hidden] {
+  display: none;
+}
+
+#mistakesPracticeView .auto-advance-slot {
+  margin-left: 12px;
+}
+
+.auto-advance-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  font-family: var(--font-family-base);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.auto-advance-switch[aria-checked="true"] {
+  color: var(--primary-blue);
+}
+
+.auto-advance-switch[aria-checked="true"] .toggle-switch {
+  background: var(--primary-blue);
+}
+
+.auto-advance-switch[aria-checked="true"] .toggle-switch::after {
+  transform: translateX(16px);
+}
+
+.auto-advance-switch:focus-visible {
+  outline: 3px solid var(--primary-blue);
+  outline-offset: 3px;
+  border-radius: var(--radius-pill);
+}
+
+/* Đếm ngược trong nút "Câu tiếp theo" (thời gian ở --auto-advance-ms) */
+.is-auto-advancing {
+  position: relative;
+  overflow: hidden;
+}
+
+.is-auto-advancing::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 0;
+  background: rgba(255, 255, 255, 0.3);
+  pointer-events: none;
+  animation: autoAdvanceFill var(--auto-advance-ms, 1s) linear forwards;
+}
+
+@keyframes autoAdvanceFill {
+  to { width: 100%; }
 }

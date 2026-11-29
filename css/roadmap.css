@@ -459,3 +459,144 @@
   max-width: 640px;
   margin: -8px auto 28px;
 }
+
+/* ==========================================================================
+   MỤC TIÊU HÔM NAY (roadmap-page.js dailyGoalHtml): vòng tiến độ trong thẻ Tổng Quan.
+   --goal-ratio (0..1) do JS đặt; chữ trần, không khung riêng (style guide §4.4).
+   ========================================================================== */
+.daily-goal {
+  --ring-c: 314.16;   /* chu vi vòng r=50 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 18px 0 6px;
+}
+
+.daily-goal-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.daily-goal-ring {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  flex: none;
+}
+
+.daily-goal-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.daily-goal-ring circle {
+  fill: none;
+  stroke-width: 12;
+}
+
+.daily-goal-track {
+  stroke: var(--theme-progress-track, #ffe4e8);
+}
+
+.daily-goal-value {
+  stroke: var(--primary-blue);
+  stroke-linecap: round;
+  stroke-dasharray: var(--ring-c);
+  stroke-dashoffset: calc(var(--ring-c) * (1 - var(--goal-ratio, 0)));
+  animation: dailyGoalFill 0.9s var(--spring-base) both;
+}
+
+@keyframes dailyGoalFill {
+  from { stroke-dashoffset: var(--ring-c); }
+}
+
+.daily-goal.is-done .daily-goal-value {
+  stroke: var(--accent-green);
+}
+
+.daily-goal-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.daily-goal-num strong {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-goal-num small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.daily-goal-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.daily-goal-text strong {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.daily-goal.is-done .daily-goal-text strong {
+  color: var(--accent-green-shadow, #219653);
+}
+
+.daily-goal-text span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.daily-goal-edit {
+  padding: 4px 8px;
+  font-family: var(--font-family-base);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.daily-goal-edit:hover {
+  color: var(--primary-blue);
+}
+
+.daily-goal-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 4px;
+}
+
+.daily-goal-picker[hidden] {
+  display: none;
+}
+
+.daily-goal-picker-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}

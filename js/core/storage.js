@@ -15,11 +15,11 @@ import {
   TOTAL_STAGES
 } from './progress/policy.js';
 import { createWordProgress } from './progress/word-progress.js';
+import { DEFAULT_DAILY_GOAL, normalizeDailyGoal, reachedGoalNow } from './progress/daily-goal.js';
 
 // Re-export để các module cũ vẫn import từ storage.js được
 export { WORD_STATUS, INTERVAL_DAYS, RESOLVE_STREAK, CHECKPOINT_PASS_PERCENT, TOTAL_STAGES };
 
-const DEFAULT_DAILY_GOAL = 10;
 const MAX_ATTEMPTS = 50;
 const defaultStages = () => ({ '1': { unlocked: true, completed: false, bestScore: 0, attempts: 0 } });
 const defaultStage = () => ({ completed: false, bestScore: 0, attempts: 0 });
@@ -286,7 +286,12 @@ export class StorageManager {
     const result = wordProgress.record(id, action);
     if (!result) return null;
     const numId = Number(id);
-    if (result.newlyLearned) this.recordTodayLearned(numId);
+    // Mục tiêu hôm nay đếm MỌI từ đã luyện trong ngày (xem thẻ, trả lời đúng/sai), mỗi từ một lần
+    const goal = this.getDailyGoal();
+    const before = this.getTodayLearnedCount();
+    this.recordTodayLearned(numId);
+    const after = this.getTodayLearnedCount();
+    if (reachedGoalNow(before, after, goal)) eventBus.emit(EVENTS.DAILY_GOAL_REACHED, { count: after, goal });
 
     markGuestProgress();
     triggerSync();
@@ -409,6 +414,7 @@ export class StorageManager {
     return record;
   }
 
+  /** Ghi một từ đã luyện hôm nay (danh sách todayLearned đi cặp với lastDate). */
   recordTodayLearned(id) {
     try {
       const today = new Date().toDateString();
@@ -417,6 +423,10 @@ export class StorageManager {
       if (lastDate === today) {
         const stored = localStorage.getItem(STORAGE_KEYS.TODAY_LEARNED);
         list = stored ? JSON.parse(stored) : [];
+      } else {
+        // Ngày mới mà lastDate chưa được cập nhật: cập nhật ngay (kèm streak), nếu không
+        // getTodayLearnedCount() so lastDate với hôm nay sẽ luôn trả 0
+        this.checkStreak();
       }
       if (!list.includes(id)) {
         list.push(id);
@@ -441,7 +451,7 @@ export class StorageManager {
   }
 
   getDailyGoal() {
-    return parseInt(localStorage.getItem(STORAGE_KEYS.DAILY_GOAL) || String(DEFAULT_DAILY_GOAL), 10);
+    return normalizeDailyGoal(localStorage.getItem(STORAGE_KEYS.DAILY_GOAL) || DEFAULT_DAILY_GOAL);
   }
 
   setDailyGoal(amount) {

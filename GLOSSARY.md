@@ -20,10 +20,16 @@ _Avoid_: gọi mọi bài luyện là "checkpoint".
 _Câu hỏi mở_: "đã học" hiện nghĩa là "đã thấy", chưa nghĩa là "nhớ được" (xem vấn đề 4 trong `docs/ke-hoach-cai-thien.md`). Có nên nâng ngưỡng (ví dụ phải trả lời đúng một lần, hoặc `review` trở lên) không? Đổi định nghĩa sẽ đổi hạng của mọi người trên Leaderboard.
 _Avoid_: dùng "đã học" như "đã thuộc". Từ đã thuộc là `mastered`.
 
+**Mục tiêu hôm nay (daily goal)**: số từ người học muốn luyện mỗi ngày (30 / 50 / 100, mặc định 30). Tính **mọi từ đã luyện trong ngày**: xem thẻ hoặc trả lời đúng/sai, từ mới hay ôn lại, mỗi từ một lần. Hiện bằng vòng tiến độ trên trang Tiến Trình; vừa đạt thì ăn mừng một lần trong ngày.
+_Avoid_: "từ học hôm nay" (dễ hiểu là chỉ từ mới); "chuỗi ngày" (streak là khái niệm khác, không hiện trên giao diện).
+
 **Sổ từ sai (mistake bank)**: các từ từng trả lời sai (`wrongCount > 0`) ở bất kỳ dạng nào. Một từ còn "sai" (active) cho đến khi trả lời đúng liên tiếp `RESOLVE_STREAK` (3) lần thì được "đã khắc phục" (resolved), nhưng vẫn nằm trong sổ. Ôn bằng trắc nghiệm hoặc Mưa Từ ở `mistakes.html`.
 _Avoid_: "từ sai" (nhãn nav) và "Sổ từ sai" là một thứ. Không gọi từ đã khắc phục là đã xóa.
 
 ## Luyện tập
+
+**Ghép Cặp (match)**: mini-game 60 giây chọn ở trang Kiểm Tra (dạng thứ 5). Bàn 16 thẻ trộn lẫn, chạm hai thẻ cùng nghĩa để ghép (thẻ "từ": chữ Anh hoặc **thẻ loa**; thẻ "gợi": nghĩa Việt). Mỗi lượt chọn **một chế độ**: **Ghép Thẻ** (chữ Anh ↔ nghĩa Việt), **thẻ loa** hoặc **thẻ úp** (nhớ vị trí). Dọn sạch bàn được +5 giây, ghép đúng liên tiếp 5, 10, 15… cặp cũng được +5 giây và chia bàn mới khó hơn từng bậc trong chế độ đó. Ghép liên tiếp được phần thưởng **Đóng Băng** (dừng giờ 3 giây) và **Gợi Ý** (một cặp sáng lên). Mỗi chế độ có bảng xếp hạng riêng (`games/matchPairs|matchAudio|matchMemory/scores/{uid}`), chỉ tính khi chơi mọi từ, mọi chặng.
+_Avoid_: "memory game" (thẻ úp chỉ là một mức bàn).
 
 **Practice Session**: một lượt luyện tập thuần dữ liệu (`js/core/session/practice-session.js`): danh sách Question, đáp án đã chọn, điểm, kết thúc, chính sách Checkpoint/làm lại, và state JSON để khôi phục. Mỗi Engine dùng một session, `kind` là `quiz`, `fill-blank`, `scramble` hoặc `mistakes`.
 _Avoid_: "bài kiểm tra" cho mọi lượt. Trang `test.html` (nav "Kiểm Tra") chứa mọi dạng luyện; chỉ Checkpoint là bài có cổng. Gọi chung là "bài luyện" hoặc "lượt luyện tập".
@@ -33,6 +39,9 @@ _Avoid_: "bài kiểm tra" cho mọi lượt. Trang `test.html` (nav "Kiểm Tra
 **Recorder**: đối tượng Practice Session gọi để ghi kết quả ra ngoài (`recordAnswer`, `finishCheckpoint`, `recordAttempt`, `incrementCompletedTests`). Bản thật là `storageRecorder`; test dùng bản in-memory. Lỗi của recorder không làm hỏng session.
 
 **Engine**: lớp trong `js/engines/` vẽ một dạng bài và nối giao diện với session (quiz, fill-blank, scramble). Engine không tự tính điểm hay ghi storage. Flashcard và Mưa Từ cũng nằm ở `js/engines/` nhưng chưa đi qua Practice Session.
+
+**Tự Chuyển Câu (auto-advance)**: trả lời **đúng** thì sau một nhịp ngắn tự sang câu kế (hoặc màn kết quả nếu là câu cuối), không cần bấm "Tiếp theo". Trả lời sai thì vẫn dừng chờ bấm. Có ở Trắc Nghiệm (cả Checkpoint), Điền Từ, Ghép Câu và luyện Sổ từ sai; bật/tắt bằng công tắc cạnh nút "Đổi Thiết Lập Bài", mặc định bật.
+_Avoid_: "tự next", "auto skip" (không bỏ qua câu nào).
 
 **Result screen**: màn kết quả dùng chung cho mọi dạng luyện (`js/components/result-screen.js`); `resultLayout` quyết định chữ, tông màu và nút, `renderResultScreen` chỉ vẽ.
 

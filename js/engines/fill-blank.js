@@ -13,6 +13,7 @@ import { renderResultScreen } from '../components/result-screen.js';
 import { sfx } from '../shared/sfx.js';
 import { answerBurst } from '../components/particles.js';
 import { withViewTransition } from '../components/motion.js';
+import { autoAdvanceAfterCorrect } from '../components/auto-advance.js';
 
 const KIND = 'fill-blank';
 const ENGINE_STATE_VERSION = 2;
@@ -353,6 +354,7 @@ export class FillBlankEngine {
       const btn = this.container.querySelector('.fill-blank-option-btn.correct');
       btn?.classList.add('is-just-correct');
       answerBurst(btn, this.session.streak());
+      autoAdvanceAfterCorrect(this.container.querySelector('#btnNextQuestion'), 'fill-blank');
     }
     this.notifyStateChange();
   }

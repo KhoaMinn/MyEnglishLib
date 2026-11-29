@@ -12,7 +12,8 @@ export const EVENTS = {
   DATA_LOAD_ERROR: 'data-load-error',
   WORD_PROGRESS_UPDATED: 'word_progress_updated',
   STAGES_UPDATED: 'stages_updated',
-  CHECKPOINT_FINISHED: 'checkpoint_finished'
+  CHECKPOINT_FINISHED: 'checkpoint_finished',
+  DAILY_GOAL_REACHED: 'daily_goal_reached'
 };
 
 class EventBus {

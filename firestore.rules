@@ -56,13 +56,13 @@ service cloud.firestore {
                    && request.resource.data.lastActive <= request.time.toMillis() + 300000;
     }
 
-    // Bảng xếp hạng mini-game (vd. games/wordRain/scores/{uid}):
+    // Bảng xếp hạng mini-game (games/{wordRain|matchPairs|matchAudio|matchMemory}/scores/{uid}; ba id Ghép Cặp = MATCH_GAME_IDS trong js/core/practice/match-rules.js):
     // ai cũng đọc được, chính chủ ghi và chỉ được ghi điểm cao hơn điểm cũ
     match /games/{gameId}/scores/{userId} {
       allow read: if true;
       allow write: if request.auth != null
                    && request.auth.uid == userId
-                   && gameId in ['wordRain']
+                   && gameId in ['wordRain', 'matchPairs', 'matchAudio', 'matchMemory']
                    && request.resource.data.keys().hasOnly([
                         'uid', 'displayName', 'photoURL', 'score', 'wordsHit', 'bestCombo', 'updatedAt'
                       ])
