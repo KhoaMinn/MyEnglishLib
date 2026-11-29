@@ -395,7 +395,7 @@ async function flashcardRating(b) {
   await b.resetStorage();
   await b.open('flashcard.html');
   await b.waitFor('.flashcard-big-word');
-  const [w0, w1, w2] = await stageWords(b, 1, 3);
+  const [w0, w1, w2, w3, w4] = await stageWords(b, 1, 5);
   const bigWord = () => b.text('.flashcard-big-word');
   const rec = async (w) => (await b.storage(WP))?.[w.id];
   const flipAndRate = async (btn, nextWord) => {
@@ -408,8 +408,14 @@ async function flashcardRating(b) {
 
   assert(await bigWord() === w0.word, `first card is "${await bigWord()}", expected "${w0.word}"`);
   let r = await rec(w0);
+  assert(r === undefined, `an unflipped card must record nothing, got ${JSON.stringify(r)}`);
+  await b.click('#flashcardElement');
+  await b.waitFor('.card-flipper.flipped');
+  r = await rec(w0);
   assert(r?.status === 'learning' && r.box === 1 && r.correctCount === 0 && r.wrongCount === 0,
-    `viewing a card should give learning/box 1, got ${JSON.stringify(r)}`);
+    `flipping a card should give learning/box 1, got ${JSON.stringify(r)}`);
+  await b.click('#flashcardElement'); // back to the front: flipAndRate flips again (no second 'view')
+  await b.waitUntil("!document.querySelector('.card-flipper.flipped')", 'card back on its front');
 
   await flipAndRate('#btnSrsRemembered', w1); // Đã Nhớ on a word that is not due yet
   r = await rec(w0);
@@ -420,7 +426,7 @@ async function flashcardRating(b) {
   r = await rec(w1);
   assert(r.wrongCount === 1 && r.consecutiveCorrect === 0 && r.correctCount === 0, `Chưa nhớ: ${JSON.stringify(r)}`);
   assert(r.status === 'learning' && r.box === 1 && r.lastWrongAt, `Chưa nhớ should reset to learning/box 1 with lastWrongAt: ${JSON.stringify(r)}`);
-  assert((await rec(w2))?.status === 'learning', 'the card shown next should be viewed (learning)');
+  assert((await rec(w2)) === undefined, 'the card shown next is not flipped yet: nothing recorded');
   const saved = (await b.storage('myenglishlib_flashcard_state'))?.stages?.['1'];
   assert(saved?.currentIndex === 2, `flashcard state should resume at card 3, got ${JSON.stringify(saved)}`);
   // Rating needs no flip: both buttons are enabled on the front face and work straight away.
@@ -428,6 +434,10 @@ async function flashcardRating(b) {
   await b.click('#btnSrsRemembered');
   await b.waitUntil(`document.querySelector('.flashcard-big-word')?.textContent.trim() !== ${JSON.stringify(w2.word)}`, 'card after rating without flip');
   assert((await rec(w2))?.correctCount === 1, `rating without flipping should record correct, got ${JSON.stringify(await rec(w2))}`);
+  await b.sleep(350);
+  await b.click('#btnNextCard'); // Tiếp Theo past an unflipped card records nothing
+  await b.waitUntil(`document.querySelector('.flashcard-big-word')?.textContent.trim() === ${JSON.stringify(w4.word)}`, `card "${w4.word}"`);
+  assert((await rec(w3)) === undefined, `skipping an unflipped card must record nothing, got ${JSON.stringify(await rec(w3))}`);
   assert(!b.errors().length, `console errors ${b.errors().join(' / ')}`);
 
   await b.open('mistakes.html'); // only the "Chưa nhớ" word is a mistake
@@ -435,7 +445,7 @@ async function flashcardRating(b) {
   assert(await b.count('#mistakesGrid .vocab-card') === 1, 'Sổ từ sai should list exactly 1 word');
   assert(await b.count(`#mistakesGrid .vocab-card[data-id="${w1.id}"]`) === 1, `mistake list is missing "${w1.word}"`);
   assert(await b.count(`#mistakesGrid .vocab-card[data-id="${w0.id}"]`) === 0, `"${w0.word}" (Đã nhớ) must not be a mistake`);
-  return `view -> learning/box 1; Đã nhớ keeps box 1 (correct 1, streak 1); Chưa nhớ -> wrong 1 and listed in Sổ từ sai`;
+  return `unflipped -> nothing; flip -> learning/box 1; Đã nhớ keeps box 1 (correct 1, streak 1); Chưa nhớ -> wrong 1 and listed in Sổ từ sai`;
 }
 
 async function dictionaryFilters(b) {

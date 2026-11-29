@@ -9,6 +9,7 @@ import { escapeHtml } from '../utils/sanitize.js';
 import { storage } from '../core/storage.js';
 import { starBurst } from '../components/particles.js';
 import { SRS_STAGE_KEY } from '../core/practice/flashcard-resume.js';
+import { flashcardOutcome } from '../core/practice/flashcard-view.js';
 import { ICONS } from '../utils/icons.js';
 
 // Sau mỗi lần chấm/chuyển thẻ, bỏ qua thao tác trong khoảng ngắn này: nút của thẻ kế hiện
@@ -28,6 +29,7 @@ export class FlashcardController {
     this.currentStage = '1';
     this._keyHandler = null;
     this._ignoreInputUntil = 0;
+    this._viewCounted = false;   // thẻ đang hiện đã ghi 'view' chưa (reset mỗi lần vẽ thẻ)
     this.bindKeyboardShortcuts();
   }
 
@@ -82,8 +84,12 @@ export class FlashcardController {
   }
 
   flipCard() {
+    if (this.isCompleted || !this.getCurrentWord()) return;   // màn hoàn thành / trống không có thẻ để lật
     this.isFlipped = !this.isFlipped;
     sfx.key();
+    // Thẻ chỉ tính khi người học thấy mặt sau (lần lật đầu của thẻ này); lướt qua thẻ úp không ghi gì
+    const outcome = flashcardOutcome('flip', { showingBack: this.isFlipped, viewCounted: this._viewCounted });
+    if (this.recordCard(this.getCurrentWord(), outcome)) this._viewCounted = true;
     const flipper = this.container.querySelector('.card-flipper');
     if (flipper) {
       if (this.isFlipped) {
@@ -98,12 +104,24 @@ export class FlashcardController {
   rateCard(word, remembered) {
     // Màn hoàn thành không có thẻ: phím 1/2 không được chấm lại từ cuối
     if (!word || this.isCompleted || !this.acceptCardInput()) return;
-    storage.recordWordInteraction(word.id, remembered ? 'correct' : 'wrong', { source: 'flashcard' });
+    this.recordCard(word, flashcardOutcome(remembered ? 'remembered' : 'forgot'), { source: 'flashcard' });
     if (remembered) {
       sfx.hit();
       starBurst(this.container.querySelector('#btnSrsRemembered'));   // trước khi vẽ thẻ kế (nút còn trên màn)
     }
     this.goNext();
+  }
+
+  /** Ghi outcome (của flashcardOutcome) vào tiến độ của từ; null thì bỏ qua. true khi đã ghi. */
+  recordCard(word, outcome, details) {
+    if (!word || !outcome) return false;
+    try {
+      storage.recordWordInteraction(word.id, outcome, details);
+      return true;
+    } catch (e) {
+      console.warn('[Flashcard] Lỗi recordWordInteraction:', e);
+      return false;
+    }
   }
 
   /** false khi thao tác đến quá sát lần chấm/chuyển thẻ trước (chạm đúp); true thì mở khoá lượt kế. */
@@ -239,12 +257,8 @@ export class FlashcardController {
       return;
     }
 
-    // Pha 1: Ghi nhận tương tác xem từ (từ mới -> learning)
-    try {
-      storage.recordWordInteraction(word.id, 'view');
-    } catch (e) {
-      console.warn('[Flashcard] Lỗi recordWordInteraction:', e);
-    }
+    // Vẽ thẻ không ghi gì: 'view' chỉ ghi khi lật sang mặt sau (flipCard, flashcard-view.js)
+    this._viewCounted = false;
 
     const progressPercent = Math.round(((this.currentIndex + 1) / this.wordsList.length) * 100);
     const isLastCard = this.currentIndex === this.wordsList.length - 1;
