@@ -114,10 +114,9 @@ class SoundEffects {
 
   /** Trả lời sai / gõ sai / Enter sai: "uh-oh" nhẹ, hai nốt tròn đi xuống (La → Fa) */
   wrong() {
-    this.tone(440, { dur: 0.13, type: 'triangle', gain: 0.6 });
-    this.tone(880, { dur: 0.1, type: 'sine', gain: 0.2 });
-    this.tone(349.2, { at: 0.12, dur: 0.2, type: 'triangle', gain: 0.57 });
-    this.tone(698.5, { at: 0.12, dur: 0.14, type: 'sine', gain: 0.19 });
+    // Sóng tam giác: bồi âm lẻ giúp loa điện thoại phát rõ mà nốt chính vẫn thấp hơn mọi tiếng "ting"
+    this.tone(440, { dur: 0.13, type: 'triangle', gain: 0.8 });
+    this.tone(349.2, { at: 0.12, dur: 0.2, type: 'triangle', gain: 0.75 });
   }
 
   /**
