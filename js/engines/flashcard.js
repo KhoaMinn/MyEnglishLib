@@ -9,15 +9,18 @@ import { escapeHtml } from '../utils/sanitize.js';
 import { storage } from '../core/storage.js';
 import { starBurst } from '../components/particles.js';
 import { SRS_STAGE_KEY } from '../core/practice/flashcard-resume.js';
+import { ICONS } from '../utils/icons.js';
 
 // Sau mỗi lần chấm/chuyển thẻ, bỏ qua thao tác trong khoảng ngắn này: nút của thẻ kế hiện
 // đúng chỗ cũ nên cú chạm đúp sẽ chấm luôn thẻ chưa xem (cùng cách với notification-modal.js).
 const CARD_INPUT_GUARD_MS = 300;
 
 export class FlashcardController {
-  constructor(containerElement, onProgressChange) {
+  /** @param {{ onPickStage?: () => void }} [opts] onPickStage: nút "Chọn Chặng" ở trạng thái trống */
+  constructor(containerElement, onProgressChange, { onPickStage = null } = {}) {
     this.container = containerElement;
     this.onProgressChange = onProgressChange;
+    this.onPickStage = onPickStage;
     this.wordsList = [];
     this.currentIndex = 0;
     this.isFlipped = false;
@@ -216,14 +219,23 @@ export class FlashcardController {
   render() {
     const word = this.getCurrentWord();
     if (!word) {
+      // Trạng thái trống dùng chung (.empty-state, style guide §6); nút mở ô chọn chặng do trang truyền vào
+      const isReview = this.currentStage === SRS_STAGE_KEY;
       this.container.innerHTML = `
-        <div style="text-align: center; padding: 60px 20px;">
-          <h3>${this.currentStage === 'srs' ? 'Hôm nay chưa có từ nào đến hạn ôn.' : 'Chặng này chưa có từ nào.'}</h3>
-          <p style="margin-top: 8px; color: var(--text-muted);">${this.currentStage === 'srs'
-            ? 'Hãy chọn một chặng để học từ mới.'
-            : 'Hãy chọn chặng khác.'}</p>
+        <div class="empty-state">
+          ${isReview ? `<div class="empty-state-icon is-success" aria-hidden="true">${ICONS.checkCircle(44)}</div>` : ''}
+          <h3 class="empty-state-title">${isReview ? 'Hôm Nay Không Có Từ Cần Ôn' : 'Chặng Này Chưa Có Từ'}</h3>
+          <p class="empty-state-text">${isReview ? 'Chọn một chặng để học từ mới.' : 'Chọn chặng khác.'}</p>
+          ${this.onPickStage ? `
+          <div class="empty-state-actions">
+            <button type="button" class="btn-3d-primary" id="btnPickStage">Chọn Chặng</button>
+          </div>` : ''}
         </div>
       `;
+      this.container.querySelector('#btnPickStage')?.addEventListener('click', (e) => {
+        e.stopPropagation();   // cú click này không được tính là "bấm ra ngoài" làm đóng menu vừa mở
+        this.onPickStage();
+      });
       return;
     }
 

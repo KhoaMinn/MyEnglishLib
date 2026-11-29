@@ -182,6 +182,13 @@ class FlashcardPageApp {
 
     this.flashcardController = new FlashcardController(container, (info) => {
       this.saveCurrentProgress(info.stage, info.currentIndex, info.isCompleted);
+    }, {
+      // Trạng thái trống → mở ô chọn chặng (dropdown tuỳ biến của custom-select.js)
+      onPickStage: () => {
+        const toggle = document.querySelector('.flashcard-controls-panel .custom-dropdown-toggle');
+        if (toggle) { toggle.click(); toggle.focus(); }
+        else document.getElementById('selectFlashcardStage')?.focus();
+      }
     });
 
     this.filterWordsAndReload();
