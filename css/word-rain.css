@@ -441,6 +441,12 @@
   display: flex;
 }
 
+/* Tạm dừng: giấu thẻ để không nhìn đáp án/gợi ý trong lúc đồng hồ đứng yên */
+.wr-area.is-paused .wr-tile,
+.wr-area.is-paused .wr-score-pop {
+  visibility: hidden;
+}
+
 .wr-countdown {
   font-size: 36px;
   font-weight: 700;

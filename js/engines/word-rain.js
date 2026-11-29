@@ -356,10 +356,12 @@ export class WordRainEngine {
     this.rafId = requestAnimationFrame(ts => this.loop(ts));
   }
 
+  // Tạm dừng thì giấu thẻ (đồng hồ đứng yên, không cho dừng để nghĩ đáp án lượt tính điểm)
   pause() {
     this.paused = true;
     this.stopLoop();
     this.input.disabled = true;
+    this.area.classList.add('is-paused');
     this.showOverlay(`
       <div class="wr-overlay-title">Tạm dừng</div>
       <button type="button" class="btn-3d-primary" id="wrResumeBtn">Chơi Tiếp</button>
@@ -370,6 +372,7 @@ export class WordRainEngine {
   resume() {
     if (!this.running) return;
     this.paused = false;
+    this.area.classList.remove('is-paused');
     this.hideOverlay();
     this.input.disabled = false;
     this.input.focus();
