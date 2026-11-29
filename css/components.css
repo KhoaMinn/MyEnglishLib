@@ -1992,32 +1992,9 @@ html.has-active-test #testSetupView {
   border-top: 2px dashed var(--theme-subtle-border);
 }
 
+/* Nút Bắt Đầu: kiểu, bóng 3D và lún khi bấm lấy từ .btn-3d-primary (§4.2); ở đây chỉ cỡ */
 .setup-btn-start {
-  font-family: var(--font-family-base);
-  font-size: 17px;
-  font-weight: 800;
   padding: 16px 48px;
-  background: var(--primary-blue);
-  color: var(--white);
-  border: none;
-  border-radius: var(--radius-pill);
-  border-bottom: 4px solid var(--primary-shadow-blue);
-  cursor: pointer;
-  box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.3);
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  transition: all 0.15s ease;
-}
-
-.setup-btn-start:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(var(--primary-rgb), 0.4);
-}
-
-.setup-btn-start:active {
-  transform: translateY(2px);
-  border-bottom-width: 1px;
 }
 
 /* --- Màn thiết lập test.html (mockup duyệt 2026-11-29): ảnh màn chơi → 3 hàng tuỳ chọn → một nút --- */
@@ -2153,7 +2130,17 @@ html.has-active-test #testSetupView {
   color: var(--text-body);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease,
+    transform var(--motion-release) var(--spring-fast), box-shadow var(--motion-release) var(--spring-fast);
+}
+
+/* Bấm: lún 2px như nút trong segmented control (§4.2) */
+.setup-seg button:active,
+.setup-seg button.active:active {
+  transform: translateY(2px) scale(0.98, 0.96);
+  box-shadow: none;
+  transition-duration: 0.15s, 0.15s, var(--motion-press), var(--motion-press);
+  transition-timing-function: ease, ease, ease-out, ease-out;
 }
 
 .setup-seg button small {
