@@ -101,7 +101,7 @@ class FlashcardPageApp {
     if (!this.allWords || this.allWords.length === 0) {
       showNotificationModal({
         title: 'Không thể tải từ vựng thẻ nhớ',
-        message: 'Không thể kết nối đến máy chủ để tải dữ liệu từ vựng. Vui lòng kiểm tra kết nối mạng và tải lại trang.',
+        message: 'Không tải được từ vựng. Kiểm tra mạng rồi thử lại.',
         type: 'error',
         confirmText: 'Tải lại trang',
         onConfirm: () => window.location.reload()
@@ -114,7 +114,7 @@ class FlashcardPageApp {
     if (!select) return;
 
     const dueCount = storage.getDueReviewCount();
-    const srsOption = `<option value="srs">⏰ Ôn Hôm Nay (${dueCount} từ đến hạn SRS)</option>`;
+    const srsOption = `<option value="srs">Ôn Hôm Nay (${dueCount} từ đến hạn)</option>`;
 
     const counts = stageWordCounts(this.allWords);
     const stagesOptions = getStages().map(stg => `

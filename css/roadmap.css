@@ -187,13 +187,11 @@
 .stage-tag.a1 {
   background: var(--theme-subtle-bg);
   color: var(--accent-green);
-  border: 1px solid var(--theme-subtle-border);
 }
 
 .stage-tag.a2 {
   background: var(--bg-light-blue);
   color: var(--primary-blue);
-  border: 1px solid var(--theme-card-border);
 }
 
 .stage-badge-name {
@@ -306,13 +304,11 @@
 .stage-tag.mystery {
   background: var(--theme-chip-bg);
   color: var(--secondary-blue);
-  border: 1px solid var(--theme-subtle-border);
 }
 
 .stage-badge-name.mystery {
   color: var(--secondary-blue);
   background: var(--theme-pill-active);
-  border: 1px solid var(--theme-card-border);
 }
 
 .mystery-status-text {
@@ -337,17 +333,13 @@
 
 /* SRS Review Today Banner */
 .srs-today-banner {
-  background: var(--bg-light-blue);
-  border: 2px solid var(--theme-card-border);
-  border-radius: var(--radius-round);
-  padding: 20px 28px;
   max-width: 640px;
   margin: 0 auto 32px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 18px;
-  box-shadow: var(--shadow-card);
+  padding: 0;
 }
 
 .srs-today-title {
@@ -372,29 +364,12 @@
   flex-shrink: 0;
 }
 
-/* Locked stage state */
-.roadmap-stage-card.locked {
-  opacity: 0.72;
-}
-
-.roadmap-stage-card.locked .roadmap-stage-node {
-  border-color: var(--theme-subtle-border);
-  box-shadow: 0 6px 0 0 var(--theme-card-border);
-  background: var(--theme-subtle-bg);
-  filter: grayscale(0.8);
-}
-
-.roadmap-stage-card.locked .stage-actions-row a {
-  pointer-events: none;
-  opacity: 0.45;
-  filter: grayscale(1);
-}
-
-.stage-locked-badge {
+/* Chặng nên học tiếp: nhãn nền tint, không viền (docs/ui-style-guide.md §4.4) */
+.stage-next-badge {
   font-size: 12px;
   font-weight: 700;
-  color: var(--text-muted);
-  background: var(--theme-chip-bg);
+  color: var(--text-primary);
+  background: var(--theme-pill-active);
   padding: 4px 12px;
   border-radius: var(--radius-full);
   display: inline-flex;
@@ -444,38 +419,6 @@
   font-family: var(--font-family-base);
 }
 
-/* Unlock Controls header */
-.roadmap-controls-bar {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 12px;
-  max-width: 1200px;
-  width: 70%;
-  margin: -10px auto 20px;
-}
-
-.unlock-toggle-btn {
-  background: var(--white);
-  border: 1.5px solid var(--theme-card-border);
-  border-radius: var(--radius-full);
-  padding: 6px 16px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-muted);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-family-base);
-  transition: all 0.2s;
-}
-
-.unlock-toggle-btn:hover {
-  background: var(--theme-hover-bg);
-  color: var(--primary-blue);
-  border-color: var(--primary-blue);
-}
-
 /* Responsive */
 @media (max-width: 900px) {
   .roadmap-container {
@@ -502,8 +445,15 @@
   .srs-today-actions {
     justify-content: center;
   }
-  .roadmap-controls-bar {
-    width: 100%;
-    justify-content: center;
-  }
+}
+
+/* Hướng dẫn ngắn (dùng .help-note ở components.css) */
+.overall-summary-note {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.roadmap-howto {
+  max-width: 640px;
+  margin: -8px auto 28px;
 }

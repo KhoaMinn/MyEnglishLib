@@ -4,6 +4,7 @@
 // ==========================================================================
 
 import { audioPlayer } from '../shared/audio.js';
+import { sfx } from '../shared/sfx.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { storage } from '../core/storage.js';
 
@@ -72,6 +73,7 @@ export class FlashcardController {
 
   flipCard() {
     this.isFlipped = !this.isFlipped;
+    sfx.key();
     const flipper = this.container.querySelector('.card-flipper');
     if (flipper) {
       if (this.isFlipped) {
@@ -80,6 +82,14 @@ export class FlashcardController {
         flipper.classList.remove('flipped');
       }
     }
+  }
+
+  /** Chấm thẻ hiện tại (Chưa thuộc / Đã thuộc) rồi sang thẻ sau; "Đã thuộc" có tiếng "ting" */
+  rateCard(word, remembered) {
+    if (!word) return;
+    storage.recordWordInteraction(word.id, remembered ? 'correct' : 'wrong', { source: 'flashcard' });
+    if (remembered) sfx.hit();
+    this.nextCard();
   }
 
   nextCard() {
@@ -127,21 +137,9 @@ export class FlashcardController {
         const word = this.getCurrentWord();
         if (word) audioPlayer.speak(word.word);
       } else if (e.code === 'Digit1' || e.code === 'Numpad1') {
-        if (this.isFlipped) {
-          const word = this.getCurrentWord();
-          if (word) {
-            storage.recordWordInteraction(word.id, 'wrong', { source: 'flashcard' });
-            this.nextCard();
-          }
-        }
+        if (this.isFlipped) this.rateCard(this.getCurrentWord(), false);
       } else if (e.code === 'Digit2' || e.code === 'Numpad2') {
-        if (this.isFlipped) {
-          const word = this.getCurrentWord();
-          if (word) {
-            storage.recordWordInteraction(word.id, 'correct', { source: 'flashcard' });
-            this.nextCard();
-          }
-        }
+        if (this.isFlipped) this.rateCard(this.getCurrentWord(), true);
       }
     };
 
@@ -159,8 +157,8 @@ export class FlashcardController {
         </div>
         <h3 class="completion-title">Tuyệt Vời! Đã Hoàn Thành Thẻ Ghi Nhớ</h3>
         <p class="completion-desc">
-          Bạn đã học xong toàn bộ <strong>${this.wordsList.length}</strong> từ vựng của <strong>Chặng ${this.currentStage}</strong>.<br>
-          Bước tiếp theo trong lộ trình: Hãy tiến hành <strong>Bài Kiểm Tra</strong> để củng cố và đánh giá mức độ ghi nhớ!
+          Bạn đã học hết <strong>${this.wordsList.length}</strong> từ của <strong>Chặng ${this.currentStage}</strong>.<br>
+          Làm <strong>Bài Kiểm Tra</strong> để củng cố nhé!
         </p>
 
         <div class="completion-actions-container">
@@ -189,7 +187,10 @@ export class FlashcardController {
     if (!word) {
       this.container.innerHTML = `
         <div style="text-align: center; padding: 60px 20px;">
-          <h3>Không tìm thấy từ vựng nào trong danh mục này.</h3>
+          <h3>${this.currentStage === 'srs' ? 'Hôm nay chưa có từ nào đến hạn ôn.' : 'Chặng này chưa có từ nào.'}</h3>
+          <p style="margin-top: 8px; color: var(--text-muted);">${this.currentStage === 'srs'
+            ? 'Hãy chọn một chặng để học từ mới.'
+            : 'Hãy chọn chặng khác.'}</p>
         </div>
       `;
       return;
@@ -234,7 +235,7 @@ export class FlashcardController {
 
               <div class="flashcard-flip-prompt">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 21h5v-5"></path></svg>
-                Nhấp chuột hoặc ấn phím Space để xem nghĩa
+                Chạm vào thẻ hoặc nhấn Space để xem nghĩa
               </div>
             </div>
 
@@ -252,15 +253,16 @@ export class FlashcardController {
 
               <div class="flashcard-example-quote">
                 <p>"${escapeHtml(word.example_en)}"</p>
-                <span><strong style="color: var(--secondary-blue);">Dịch:</strong> ${escapeHtml(word.example_vi)}</span>
+                <span><strong>Dịch:</strong> ${escapeHtml(word.example_vi)}</span>
               </div>
 
               <!-- Nút đánh giá ghi nhớ SRS Leitner -->
+              <p class="flashcard-srs-caption">Bạn nhớ từ này không? Chọn để hẹn lịch ôn lại.</p>
               <div class="flashcard-srs-actions">
-                <button type="button" class="btn-srs-rate btn-srs-forgot" id="btnSrsForgot" title="Chưa thuộc - Reset về Hộp 1 (Phím 1)">
+                <button type="button" class="btn-srs-rate btn-srs-forgot" id="btnSrsForgot" title="Chưa nhớ: từ sẽ quay lại ôn sau 1 ngày (phím 1)">
                   Chưa Nhớ (1)
                 </button>
-                <button type="button" class="btn-srs-rate btn-srs-remembered" id="btnSrsRemembered" title="Đã thuộc - Thăng Hộp (Phím 2)">
+                <button type="button" class="btn-srs-rate btn-srs-remembered" id="btnSrsRemembered" title="Đã nhớ: ôn lại theo lịch, khoảng cách giãn dần khi bạn nhớ đúng hạn (phím 2)">
                   Đã Nhớ (2)
                 </button>
               </div>
@@ -305,14 +307,12 @@ export class FlashcardController {
 
     this.container.querySelector('#btnSrsForgot')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      storage.recordWordInteraction(word.id, 'wrong', { source: 'flashcard' });
-      this.nextCard();
+      this.rateCard(word, false);
     });
 
     this.container.querySelector('#btnSrsRemembered')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      storage.recordWordInteraction(word.id, 'correct', { source: 'flashcard' });
-      this.nextCard();
+      this.rateCard(word, true);
     });
 
     const btnAudioFront = this.container.querySelector('#btnAudioFront');

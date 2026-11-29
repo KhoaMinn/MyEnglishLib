@@ -211,7 +211,7 @@ class LeaderboardController {
       console.warn('[Leaderboard] Chưa thể đọc từ Firestore:', err.message);
       if (this.ready) return; // giữ dữ liệu cũ thay vì xoá bảng
       showToast({
-        message: 'Chưa thể tải dữ liệu bảng xếp hạng từ đám mây. Đang hiển thị kết quả ngoại tuyến.',
+        message: 'Chưa tải được bảng xếp hạng, đang hiện dữ liệu ngoại tuyến.',
         type: 'warning',
         duration: 4000
       });
@@ -270,7 +270,7 @@ class LeaderboardController {
         <div class="leaderboard-header">
           <div class="leaderboard-title-group">
             <h3>Những chú ong chăm chỉ</h3>
-            <p>Vinh danh những học viên xuất sắc và kiên trì nhất cộng đồng mỗi ngày.</p>
+            <p>Xếp theo số từ đã học, bằng nhau thì xét thời gian học. Top 20.</p>
           </div>
         </div>
 
@@ -428,7 +428,7 @@ class LeaderboardController {
           <div class="leaderboard-header">
             <div class="leaderboard-title-group">
            <h3>Những chú ong chăm chỉ</h3>
-              <p>Vinh danh những học viên xuất sắc và kiên trì nhất cộng đồng mỗi ngày.</p>
+              <p>Xếp theo số từ đã học, bằng nhau thì xét thời gian học. Top 20.</p>
             </div>
           </div>
 
@@ -437,7 +437,7 @@ class LeaderboardController {
               <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15 8.5 22 9.5 17 14.5 18.5 21.5 12 18 5.5 21.5 7 14.5 2 9.5 9 8.5 12 2"/></svg>
             </div>
             <h4>Chưa có học viên nào trên bảng vàng!</h4>
-            <p>Dữ liệu đua top được cập nhật trực tiếp từ người dùng thực tế. Hãy đăng nhập và bắt đầu học từ vựng để ghi tên mình lên vị trí Quán quân Top 1 ngay hôm nay!</p>
+            <p>Đăng nhập và học từ vựng để lên bảng đầu tiên!</p>
             <button class="btn-3d-green" id="btnEmptyLoginLeaderboard">
               Đăng Nhập Google Để Đua Top
             </button>
@@ -460,7 +460,7 @@ class LeaderboardController {
         <div class="leaderboard-header">
           <div class="leaderboard-title-group">
             <h3>Những chú ong chăm chỉ</h3>
-            <p>Vinh danh những học viên xuất sắc và kiên trì nhất cộng đồng mỗi ngày.</p>
+            <p>Xếp theo số từ đã học, bằng nhau thì xét thời gian học. Top 20.</p>
           </div>
         </div>
 
@@ -616,9 +616,9 @@ class LeaderboardController {
             <div class="my-rank-name">
               <strong>${escapeHtml(myData.displayName)}</strong>
             </div>
-            <div class="my-rank-badge status-online">
+            <div class="my-rank-badge ${myData.isGuest ? 'status-offline' : 'status-online'}">
               <span class="status-indicator-dot"></span>
-              Đang hoạt động
+              ${myData.isGuest ? 'Chưa đăng nhập, hạng chỉ để tham khảo' : 'Đang hoạt động'}
             </div>
           </div>
         </div>

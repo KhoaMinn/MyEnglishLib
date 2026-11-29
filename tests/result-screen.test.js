@@ -18,13 +18,13 @@ const labels = (actions) => actions.map(a => a.label);
 describe('resultLayout — checkpoint đạt', () => {
   const input = base({
     score: 17, total: 20, isCheckpoint: true, stageId: 3, wrongItems: wrong(3), restartCount: 20,
-    checkpoint: { passed: true, percent: 85, nextStage: 4, nextStageUnlocked: true }
+    checkpoint: { passed: true, percent: 85, nextStage: 4 }
   });
 
   test('tông, icon, tiêu đề, trạng thái', () => {
     const l = resultLayout(input);
     assert.equal(l.tone, 'high');
-    assert.equal(l.icon, 'trophy');
+    assert.equal(l.icon, 'check');
     assert.equal(l.title, 'Vượt qua Checkpoint Chặng 3');
     assert.deepEqual(l.scoreText, { value: '17', suffix: ' / 20 đúng' });
     assert.deepEqual(l.status, { variant: 'pass', text: `Đạt · cần từ ${CHECKPOINT_PASS_PERCENT}%` });
@@ -32,7 +32,7 @@ describe('resultLayout — checkpoint đạt', () => {
 
   test('subtitle có link Sổ từ sai khi có từ sai', () => {
     const l = resultLayout(input);
-    assert.equal(l.subtitle, 'Chặng 4 đã mở khóa · 3 từ sai đã vào Sổ từ sai');
+    assert.equal(l.subtitle, 'Bạn có thể học tiếp Chặng 4 · 3 từ sai đã vào Sổ từ sai');
     assert.deepEqual(l.subtitleLink, { text: 'Sổ từ sai', href: 'mistakes.html' });
     assert.ok(l.subtitle.includes(l.subtitleLink.text));
   });
@@ -50,7 +50,7 @@ describe('resultLayout — checkpoint đạt', () => {
 
   test('không sai câu nào: không link, không ôn lại, ẩn danh sách', () => {
     const l = resultLayout({ ...input, score: 20, wrongItems: [] });
-    assert.equal(l.subtitle, 'Chặng 4 đã mở khóa');
+    assert.equal(l.subtitle, 'Bạn có thể học tiếp Chặng 4');
     assert.equal(l.subtitleLink, null);
     assert.deepEqual(labels(l.secondary), ['Đổi thiết lập']);
     assert.equal(l.showList, false);
@@ -68,13 +68,13 @@ describe('resultLayout — checkpoint đạt', () => {
 describe('resultLayout — checkpoint chưa đạt', () => {
   const input = base({
     score: 13, total: 20, isCheckpoint: true, stageId: 3, wrongItems: wrong(7), restartCount: 20,
-    checkpoint: { passed: false, percent: 65, nextStage: 4, nextStageUnlocked: false }
+    checkpoint: { passed: false, percent: 65, nextStage: 4 }
   });
 
   test('tông, icon, tiêu đề, trạng thái với phần trăm làm tròn', () => {
     const l = resultLayout(input);
     assert.equal(l.tone, 'low');
-    assert.equal(l.icon, 'lock');
+    assert.equal(l.icon, 'check');
     assert.equal(l.title, 'Chưa qua Checkpoint Chặng 3');
     assert.deepEqual(l.status, { variant: 'fail', text: `65% · cần từ ${CHECKPOINT_PASS_PERCENT}%` });
     assert.equal(resultLayout({ ...input, score: 2, total: 3 }).status.text, `67% · cần từ ${CHECKPOINT_PASS_PERCENT}%`);
@@ -82,7 +82,7 @@ describe('resultLayout — checkpoint chưa đạt', () => {
 
   test('subtitle, danh sách, nút', () => {
     const l = resultLayout(input);
-    assert.equal(l.subtitle, 'Ôn 7 từ sai rồi làm lại để mở Chặng 4');
+    assert.equal(l.subtitle, 'Ôn 7 từ sai rồi làm lại để qua Chặng 3');
     assert.equal(l.subtitleLink, null);
     assert.equal(l.showList, true);
     assert.deepEqual(l.primary, { id: 'retry-wrong', label: 'Ôn lại 7 từ sai', type: 'handler', handler: 'retryWrong' });
@@ -95,12 +95,12 @@ describe('resultLayout — checkpoint chưa đạt', () => {
 });
 
 describe('resultLayout — luyện tập thường', () => {
-  test('ngưỡng tông: <50 low/pencil, 50–79 mid/check, ≥80 high/trophy', () => {
+  test('ngưỡng tông: <50 low, 50–79 mid, ≥80 high (icon luôn là dấu tích)', () => {
     const at = (score) => resultLayout(base({ score, total: 10, wrongItems: wrong(10 - score) }));
-    assert.deepEqual([at(4).tone, at(4).icon, at(4).title], ['low', 'pencil', 'Cần ôn thêm một chút']);
+    assert.deepEqual([at(4).tone, at(4).icon, at(4).title], ['low', 'check', 'Cần ôn thêm một chút']);
     assert.deepEqual([at(5).tone, at(5).icon, at(5).title], ['mid', 'check', 'Làm tốt lắm!']);
     assert.deepEqual([at(7).tone, at(7).icon], ['mid', 'check']);
-    assert.deepEqual([at(8).tone, at(8).icon, at(8).title], ['high', 'trophy', 'Xuất sắc!']);
+    assert.deepEqual([at(8).tone, at(8).icon, at(8).title], ['high', 'check', 'Xuất sắc!']);
     assert.equal(at(2).status, null);
   });
 
@@ -157,14 +157,14 @@ describe('resultLayout — luyện tập thường', () => {
   test('scramble checkpoint: đếm theo câu ở cả đạt và chưa đạt', () => {
     const cp = (passed) => resultLayout(base({
       kind: 'scramble', score: passed ? 17 : 13, total: 20, isCheckpoint: true, stageId: 3, wrongItems: wrong(passed ? 3 : 7),
-      checkpoint: { passed, percent: passed ? 85 : 65, nextStage: 4, nextStageUnlocked: passed }
+      checkpoint: { passed, percent: passed ? 85 : 65, nextStage: 4 }
     }));
     const pass = cp(true);
     assert.deepEqual(labels(pass.secondary), ['Ôn lại 3 câu sai', 'Đổi thiết lập']);
-    assert.equal(pass.subtitle, 'Chặng 4 đã mở khóa · 3 từ sai đã vào Sổ từ sai');
+    assert.equal(pass.subtitle, 'Bạn có thể học tiếp Chặng 4 · 3 từ sai đã vào Sổ từ sai');
     const fail = cp(false);
     assert.equal(fail.primary.label, 'Ôn lại 7 câu sai');
-    assert.equal(fail.subtitle, 'Ôn 7 câu sai rồi làm lại để mở Chặng 4');
+    assert.equal(fail.subtitle, 'Ôn 7 câu sai rồi làm lại để qua Chặng 3');
   });
 
   test('total = 0 không chia cho 0', () => {

@@ -6,7 +6,8 @@
 import { storage, updateHeaderStats } from '../core/storage.js';
 import { getStages, stageWordCounts } from '../core/practice/stages.js';
 import {
-  parseSetup, parseCount, selectWords, resolveCount, scopeBadgeText, statusSuffix
+  parseSetup, parseCount, selectWords, resolveCount, scopeBadgeText, statusSuffix,
+  statusHelp, isRankedWordRain
 } from '../core/practice/setup.js';
 import { getVocabularyWords } from '../utils/data-loader.js';
 import { escapeHtml } from '../utils/sanitize.js';
@@ -15,12 +16,13 @@ import { QuizController } from '../engines/quiz.js';
 import { ScrambleEngine } from '../engines/scramble.js';
 import { FillBlankEngine } from '../engines/fill-blank.js';
 import { WordRainEngine } from '../engines/word-rain.js';
+import { DuelLobby } from '../engines/duel-lobby.js';
 import { showNotificationModal, showToast } from '../components/notification-modal.js';
 import { TOTAL_STAGES, CHECKPOINT_QUESTION_COUNT, DEFAULT_QUESTION_COUNT } from '../core/progress/policy.js';
 
-class TestPageApp {
 const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu bài dở
 
+class TestPageApp {
   constructor() {
     this.allWords = [];
     this.currentType = 'quiz';      // 'quiz' | 'scramble' | 'fill-blank' | 'word-rain'
@@ -33,7 +35,9 @@ const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu b
 
     this.submodesConfig = {
       quiz: {
-        desc: 'Tập trung nhận diện nghĩa hoặc từ vựng',
+        typeDesc: 'Chọn nghĩa đúng trong 4 đáp án.',
+        label: 'Kiểu Đặt Câu Hỏi',
+        desc: 'Anh → Việt, Việt → Anh, hoặc xen kẽ',
         btnText: 'Bắt Đầu Làm Bài Trắc Nghiệm',
         unit: 'câu trắc nghiệm',
         modes: [
@@ -43,7 +47,9 @@ const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu b
         ]
       },
       scramble: {
-        desc: 'Tập trung dịch xuôi, dịch ngược hoặc ngẫu nhiên',
+        typeDesc: 'Sắp xếp các từ thành câu ví dụ hoàn chỉnh.',
+        label: 'Kiểu Đặt Câu Hỏi',
+        desc: 'Anh → Việt, Việt → Anh, hoặc xen kẽ',
         btnText: 'Bắt Đầu Ghép Câu',
         unit: 'câu ghép',
         modes: [
@@ -53,7 +59,9 @@ const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu b
         ]
       },
       'fill-blank': {
-        desc: 'Kiểu thử thách điền từ vào câu',
+        typeDesc: 'Chọn từ đúng điền vào chỗ trống.',
+        label: 'Kiểu Đặt Câu Hỏi',
+        desc: 'Mỗi câu có 4 đáp án A, B, C, D',
         btnText: 'Bắt Đầu Luyện Điền Từ',
         unit: 'câu hỏi điền từ',
         modes: [
@@ -61,11 +69,14 @@ const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu b
         ]
       },
       'word-rain': {
-        desc: 'Lượt 2 phút: gõ từ tiếng Anh trước khi nghĩa tiếng Việt rơi chạm đáy',
+        typeDesc: 'Gõ từ tiếng Anh trước khi nghĩa chạm đáy. Mỗi lượt 2 phút.',
+        label: 'Chế Độ Chơi',
+        desc: 'Chơi một mình hoặc cùng người khác',
         btnText: 'Bắt Đầu Chơi Mưa Từ',
         unit: 'từ',
         modes: [
-          { mode: 'vi_to_en', label: 'Nghĩa Việt ➔ Gõ từ Anh' }
+          { mode: 'solo', label: 'Chơi Một Mình' },
+          { mode: 'duel', label: 'Chơi Chung 2 Người' }
         ]
       }
     };
@@ -101,7 +112,7 @@ const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu b
         // Explicit request for a different test: ask confirmation before canceling active test
         this.showConfirmModal({
           title: 'Bắt Đầu Bài Mới?',
-          desc: 'Bạn đang có một bài kiểm tra chưa hoàn thành. Bạn có muốn hủy bài cũ để bắt đầu bài kiểm tra mới không?',
+          desc: 'Bài cũ chưa xong. Hủy để bắt đầu bài mới?',
           confirmText: 'Hủy & Bắt Đầu',
           cancelText: 'Tiếp Tục Bài Cũ',
           onConfirm: () => {
@@ -229,8 +240,12 @@ const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu b
     const cfg = this.submodesConfig[this.currentType] || this.submodesConfig.quiz;
     const descEl = document.getElementById('setupTestSubmodeDesc');
     const groupEl = document.getElementById('setupTestSubmodeGroup');
+    const labelEl = document.getElementById('setupTestSubmodeLabel');
+    const typeDescEl = document.getElementById('setupTestTypeDesc');
 
     if (descEl) descEl.textContent = cfg.desc;
+    if (labelEl) labelEl.textContent = cfg.label;
+    if (typeDescEl) typeDescEl.textContent = cfg.typeDesc;
     if (!groupEl) return;
 
     const validModes = cfg.modes.map(m => m.mode);
@@ -311,7 +326,7 @@ const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu b
       if (this.hasActiveUnfinishedTest()) {
         this.showConfirmModal({
           title: 'Hủy Bài Đang Làm?',
-          desc: 'Bạn đang có một bài kiểm tra chưa hoàn thành. Bạn có chắc chắn muốn hủy bài cũ để bắt đầu bài mới này không?',
+          desc: 'Bài cũ chưa xong. Hủy để bắt đầu bài mới?',
           confirmText: 'Hủy & Bắt Đầu',
           cancelText: 'Tiếp Tục Bài Cũ',
           onConfirm: () => {
@@ -332,7 +347,7 @@ const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu b
       if (this.hasActiveUnfinishedTest()) {
         this.showConfirmModal({
           title: 'Đổi Thiết Lập Bài?',
-          desc: 'Bạn đang làm dở bài kiểm tra này. Bạn có chắc chắn muốn hủy bài cũ để thiết lập bài mới không?',
+          desc: 'Bài cũ chưa xong. Hủy để thiết lập bài mới?',
           confirmText: 'Hủy & Tạo Bài Mới',
           cancelText: 'Tiếp Tục Làm Bài',
           onConfirm: () => {
@@ -392,7 +407,7 @@ const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu b
     }
 
     if (titleEl) titleEl.textContent = title || 'Hủy Bài Kiểm Tra Đang Làm?';
-    if (descEl) descEl.textContent = desc || 'Bạn đang có bài kiểm tra chưa hoàn thành. Nếu tạo bài mới, toàn bộ tiến độ bài hiện tại sẽ bị xóa.';
+    if (descEl) descEl.textContent = desc || 'Bài cũ chưa xong. Tạo bài mới sẽ xóa tiến độ bài hiện tại.';
     if (confirmBtn && confirmText) confirmBtn.textContent = confirmText;
     if (cancelBtn && cancelText) cancelBtn.textContent = cancelText;
 
@@ -454,9 +469,27 @@ const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu b
     const countField = document.getElementById('setupTestCountField');
     if (countField) countField.hidden = this.currentType === 'word-rain';
 
+    // Giải thích trạng thái học đang chọn ("Cần ôn", "Từ sai"… không tự nói nghĩa)
+    const statusDesc = document.getElementById('setupTestStatusDesc');
+    if (statusDesc) statusDesc.textContent = statusHelp(this.currentStatus);
+
+    // Báo trước lượt Mưa Từ một mình có lên bảng xếp hạng không (trước đây chỉ biết ở màn kết quả)
+    const rankNote = document.getElementById('setupTestRankNote');
+    if (rankNote) {
+      const solo = this.currentType === 'word-rain' && this.currentSubmode === 'solo';
+      rankNote.hidden = !solo;
+      if (solo) {
+        rankNote.textContent = isRankedWordRain(this.getSetup())
+          ? 'Lượt này được tính xếp hạng.'
+          : `Không tính xếp hạng. Muốn ghi điểm, chọn "Tất cả" và "Tất cả ${TOTAL_STAGES} chặng".`;
+      }
+    }
+
     const btnText = document.getElementById('btnStartTestText');
     if (btnText) {
-      btnText.textContent = cfg.btnText;
+      btnText.textContent = this.currentType === 'word-rain' && this.currentSubmode === 'duel'
+        ? 'Vào Phòng Chơi Chung'
+        : cfg.btnText;
     }
   }
 
@@ -525,11 +558,11 @@ const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu b
       document.documentElement.classList.add('has-active-test');
     } catch (e) {
       console.warn('Unable to save active test state to localStorage:', e);
+      this.clearActiveTest(); // không để lại bản cũ không khớp trạng thái hiện tại
     }
   }
 
   clearActiveTest() {
-      this.clearActiveTest(); // không để lại bản cũ không khớp trạng thái hiện tại
     try {
       localStorage.removeItem('myenglishlib_active_test');
       document.documentElement.classList.remove('has-active-test');
@@ -609,7 +642,7 @@ const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu b
       this.clearActiveTest();
       this.showSetupView();
       showToast({
-        message: 'Dữ liệu bài thi dở dang trước đó đã hết hạn hoặc bị lỗi, đã làm mới giao diện thi.',
+        message: 'Bài dở trước đó không khôi phục được nên đã làm mới.',
         type: 'warning',
         duration: 4000
       });
@@ -621,7 +654,7 @@ const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu b
     if (!this.allWords || this.allWords.length === 0) {
       showNotificationModal({
         title: 'Không thể tải dữ liệu',
-        message: 'Không thể kết nối đến máy chủ để tải dữ liệu từ vựng. Vui lòng kiểm tra kết nối mạng và thử lại.',
+        message: 'Không tải được từ vựng. Kiểm tra mạng rồi thử lại.',
         type: 'error',
         confirmText: 'Tải lại trang',
         onConfirm: () => window.location.reload()
@@ -634,28 +667,28 @@ const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu b
       if (this.currentStatus === 'due') {
         showNotificationModal({
           title: 'Không có từ nào cần ôn hôm nay!',
-          message: 'Tuyệt vời! Bạn đã hoàn thành toàn bộ nhiệm vụ ôn tập lặp lại ngắt quãng (SRS) cho ngày hôm nay. Hãy học thêm từ mới hoặc ôn tập tự do nhé!',
+          message: 'Bạn đã ôn xong hôm nay. Hãy học từ mới hoặc ôn tự do nhé!',
           type: 'success',
           confirmText: 'Tuyệt vời'
         });
       } else if (this.currentStatus === 'learned') {
         showNotificationModal({
           title: 'Chưa có từ vựng đã học',
-          message: 'Bạn chưa có từ vựng nào được đánh dấu "Đã học" trong phạm vi này. Hãy chọn "Tất cả" hoặc đánh dấu từ trong Từ Điển để ôn tập nhé!',
+          message: 'Phạm vi này chưa có từ đã học. Hãy chọn "Tất cả".',
           type: 'warning',
           confirmText: 'Đã hiểu'
         });
       } else if (this.currentStatus === 'unlearned') {
         showNotificationModal({
           title: 'Đã hoàn thành chặng này!',
-          message: 'Tuyệt vời! Bạn đã hoàn thành toàn bộ từ vựng trong phạm vi này rồi. Hãy chọn "Đã học" hoặc "Tất cả" để ôn tập lại nhé!',
+          message: 'Bạn đã gặp hết từ trong phạm vi này. Chọn "Đã học" hoặc "Tất cả" để ôn lại.',
           type: 'success',
           confirmText: 'Tuyệt vời'
         });
       } else if (this.currentStatus === 'mistakes') {
         showNotificationModal({
           title: 'Danh sách từ sai đang trống!',
-          message: 'Tuyệt vời! Bạn hiện không có từ vựng nào cần sửa trong danh sách từ sai (hoặc các chặng đã chọn). Hãy chọn phạm vi khác để luyện tập nhé!',
+          message: 'Không có từ sai nào trong phạm vi này.',
           type: 'success',
           confirmText: 'Đã hiểu'
         });
@@ -702,6 +735,20 @@ const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu b
       if (wordRainBox) wordRainBox.style.display = 'block';
       if (scopeBadge) scopeBadge.textContent = `${stageLabel} • Mưa Từ • ${matchingWords.length} từ`;
 
+      if (this.currentSubmode === 'duel') {
+        if (scopeBadge) scopeBadge.textContent = `${stageLabel} • Mưa Từ • Chơi Chung 2 Người`;
+        this.currentEngine = new DuelLobby(wordRainBox, {
+          allWords: this.allWords,
+          words: matchingWords,
+          scopeLabel: stageLabel,
+          onComplete: () => this.updateHeaderStats(),
+          onReconfigure: () => this.showSetupView()
+        });
+        this.currentEngine.show();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
       this.currentEngine = new WordRainEngine(wordRainBox, {
         allWords: this.allWords,
         onComplete: () => {
@@ -712,7 +759,7 @@ const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu b
         this.showSetupView();
       };
       // Chỉ lượt chơi toàn bộ từ vựng mới lên bảng xếp hạng (cùng độ khó cho mọi người)
-      const ranked = this.currentStage === 'all' && this.currentStatus === 'all';
+      const ranked = isRankedWordRain(this.getSetup());
       this.currentEngine.start(matchingWords, { ranked });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return; // Game thời gian thực: không lưu để khôi phục

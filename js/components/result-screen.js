@@ -8,7 +8,7 @@
 //                                                 trả về { destroy() }.
 //
 // Module này phải import được trong Node thuần (test): chỉ import module thuần ở
-// top level; audio được nạp lười bên trong renderResultScreen.
+// top level; audio, âm hiệu ứng và pháo giấy được nạp lười bên trong renderResultScreen.
 // ==========================================================================
 
 import { CHECKPOINT_PASS_PERCENT, TOTAL_STAGES } from '../core/progress/policy.js';
@@ -51,7 +51,7 @@ export function resultLayout(input = {}) {
   // 1. Checkpoint đạt
   if (checkpoint && checkpoint.passed) {
     const isLast = N != null && N >= TOTAL_STAGES;
-    let subtitle = isLast ? 'Bạn đã hoàn thành chặng cuối' : `Chặng ${N + 1} đã mở khóa`;
+    let subtitle = isLast ? 'Bạn đã hoàn thành chặng cuối' : `Bạn có thể học tiếp Chặng ${N + 1}`;
     let subtitleLink = null;
     if (K > 0) {
       subtitle += ` · ${K} từ sai đã vào ${MISTAKES_LINK.text}`;
@@ -65,7 +65,7 @@ export function resultLayout(input = {}) {
       handlerAction('reconfigure', 'Đổi thiết lập', 'reconfigure')
     ].filter(Boolean);
     return {
-      tone: 'high', icon: 'trophy',
+      tone: 'high', icon: 'check',
       title: `Vượt qua Checkpoint Chặng ${N}`,
       scoreText,
       status: { variant: 'pass', text: `Đạt · cần từ ${CHECKPOINT_PASS_PERCENT}%` },
@@ -79,11 +79,11 @@ export function resultLayout(input = {}) {
   // 2. Checkpoint chưa đạt
   if (checkpoint && !checkpoint.passed) {
     return {
-      tone: 'low', icon: 'lock',
+      tone: 'low', icon: 'check',
       title: `Chưa qua Checkpoint Chặng ${N}`,
       scoreText,
       status: { variant: 'fail', text: `${percent}% · cần từ ${CHECKPOINT_PASS_PERCENT}%` },
-      subtitle: `Ôn ${K} ${unit} sai rồi làm lại để mở Chặng ${N + 1}`,
+      subtitle: `Ôn ${K} ${unit} sai rồi làm lại để qua Chặng ${N}`,
       subtitleLink: null,
       showList: true, listTitle,
       primary: handlerAction('retry-wrong', `Ôn lại ${K} ${unit} sai`, 'retryWrong'),
@@ -97,9 +97,9 @@ export function resultLayout(input = {}) {
 
   // 3 + 4. Luyện tập / lượt ôn / Sổ từ sai
   let tone, icon, title;
-  if (percent >= 80) { tone = 'high'; icon = 'trophy'; title = 'Xuất sắc!'; }
+  if (percent >= 80) { tone = 'high'; icon = 'check'; title = 'Xuất sắc!'; }
   else if (percent >= 50) { tone = 'mid'; icon = 'check'; title = 'Làm tốt lắm!'; }
-  else { tone = 'low'; icon = 'pencil'; title = 'Cần ôn thêm một chút'; }
+  else { tone = 'low'; icon = 'check'; title = 'Cần ôn thêm một chút'; }
 
   const retryWrong = handlerAction('retry-wrong', `Ôn lại ${K} ${unit} vừa sai`, 'retryWrong');
   let subtitle, subtitleLink = null, primary, secondary;
@@ -147,11 +147,21 @@ export function resultLayout(input = {}) {
 // --------------------------------------------------------------------------
 
 const ICON_SVG = {
-  trophy: () => ICONS.trophy(32, 2.5),
-  lock: () => ICONS.lock(32, 2.5),
-  pencil: () => ICONS.pencil(32, 2.5),
-  check: () => ICONS.checkCircle(32, 2.5)
+  check: () => ICONS.checkCircle(44, 2.2)
 };
+
+function celebrateResult(card, high) {
+  Promise.all([import('../shared/sfx.js'), high ? import('./confetti.js') : null])
+    .then(([{ sfx }, confetti]) => {
+      if (high) {
+        sfx.fanfare();
+        confetti?.launchConfetti(card);
+      } else {
+        sfx.result();
+      }
+    })
+    .catch((err) => console.warn('Result screen celebrate error:', err));
+}
 
 function subtitleHtml(layout) {
   const text = layout.subtitle || '';
@@ -195,7 +205,7 @@ function actionHtml(action, className) {
  *   đầu tiên còn lại được đưa lên làm nút chính.
  * @returns {{ destroy(): void }}
  */
-export function renderResultScreen(container, input = {}, handlers = {}) {
+export function renderResultScreen(container, input = {}, handlers = {}, { celebrate = true } = {}) {
   const layout = resultLayout(input);
   const wrongItems = Array.isArray(input.wrongItems) ? input.wrongItems : [];
   const available = (a) => a && (a.type === 'href' || typeof handlers[a.handler] === 'function');
@@ -241,6 +251,9 @@ export function renderResultScreen(container, input = {}, handlers = {}) {
     </div>`;
 
   const card = container.querySelector('.rs-card');
+  // Vừa làm xong (không phải khôi phục kết quả cũ): tông "high" (≥ 80% / qua Checkpoint)
+  // → kèn + pháo giấy, còn lại → hợp âm kết quả. Âm tự im khi tắt "Âm Hiệu Ứng".
+  if (celebrate && card) celebrateResult(card, layout.tone === 'high');
 
   const onClick = (event) => {
     const target = event.target;

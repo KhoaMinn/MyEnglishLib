@@ -165,17 +165,12 @@
   color: #8c6700 !important;
   box-shadow: 0 4px 0 0 #c7a130;
 }
-[data-theme="chamomile"] .header-theme-btn {
-  color: #3b2a00;
-  background: rgba(0, 0, 0, 0.07);
+[data-theme="chamomile"] /* Khách: hình người trắng trên nền tint của header */
+#auth-user-widget.is-guest #auth-user-avatar {
+  background: rgba(255, 255, 255, 0.22);
 }
-[data-theme="chamomile"] .header-theme-btn:hover {
-  background: rgba(0, 0, 0, 0.12);
-}
-[data-theme="chamomile"] .theme-current-dot {
-  border-color: #3b2a00;
-}
-[data-theme="chamomile"] #auth-user-name {
+
+#auth-user-name {
   color: #3b2a00;
 }
 [data-theme="chamomile"] #auth-user-avatar {
@@ -413,16 +408,6 @@
   color: #b84e44 !important;
   box-shadow: 0 4px 0 0 #d9918a;
 }
-[data-theme="coral-pink"] .header-theme-btn {
-  color: #42201c;
-  background: rgba(0, 0, 0, 0.07);
-}
-[data-theme="coral-pink"] .header-theme-btn:hover {
-  background: rgba(0, 0, 0, 0.12);
-}
-[data-theme="coral-pink"] .theme-current-dot {
-  border-color: #42201c;
-}
 [data-theme="coral-pink"] #auth-user-name {
   color: #42201c;
 }
@@ -506,16 +491,6 @@
   color: #8a623f !important;
   box-shadow: 0 4px 0 0 #cfb197;
 }
-[data-theme="cream-sand"] .header-theme-btn {
-  color: #3d2d1f;
-  background: rgba(0, 0, 0, 0.07);
-}
-[data-theme="cream-sand"] .header-theme-btn:hover {
-  background: rgba(0, 0, 0, 0.12);
-}
-[data-theme="cream-sand"] .theme-current-dot {
-  border-color: #3d2d1f;
-}
 [data-theme="cream-sand"] #auth-user-name {
   color: #3d2d1f;
 }
@@ -598,16 +573,6 @@
   background: #ffffff;
   color: #9e5116 !important;
   box-shadow: 0 4px 0 0 #d99a68;
-}
-[data-theme="apricot-orange"] .header-theme-btn {
-  color: #422209;
-  background: rgba(0, 0, 0, 0.07);
-}
-[data-theme="apricot-orange"] .header-theme-btn:hover {
-  background: rgba(0, 0, 0, 0.12);
-}
-[data-theme="apricot-orange"] .theme-current-dot {
-  border-color: #422209;
 }
 [data-theme="apricot-orange"] #auth-user-name {
   color: #422209;
@@ -829,7 +794,7 @@ body {
   50%       { opacity: 0.9; }
 }
 
-/* Trạng thái cached user (đã đăng nhập): triệt tiêu 100% hiện tượng chớp nút Đăng Nhập khi chuyển trang */
+/* Trạng thái cached user (đã đăng nhập): hiện ngay widget, không chớp skeleton / nút Đăng Nhập khi chuyển trang */
 html.has-cached-user #auth-login-btn,
 html.has-cached-user .auth-loading-skeleton {
   display: none !important;
@@ -839,33 +804,14 @@ html.has-cached-user #auth-user-widget {
   display: flex !important;
 }
 
-/* Nút "Đăng Nhập" Google trên navbar (hiển thị khi chưa đăng nhập) */
+/* Nút "Đăng Nhập" Google — dòng cuối menu tài khoản khi chưa đăng nhập (auth.js hiện/ẩn) */
 #auth-login-btn {
-  display: none; /* auth.js sẽ đặt inline-flex khi chưa login */
-  align-items: center;
-  gap: 8px;
-  background: var(--white);
+  display: none;
   color: var(--action-blue);
-  font-family: var(--font-family-base);
-  font-size: 13.5px;
-  font-weight: 700;
-  padding: 8px 16px;
-  border-radius: var(--radius-pill);
-  border: none;
-  cursor: pointer;
-  box-shadow: var(--shadow-3d-white);
-  transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease;
-  white-space: nowrap;
 }
 
 #auth-login-btn:hover {
-  opacity: 0.95;
   background: var(--theme-hover-bg);
-}
-
-#auth-login-btn:active {
-  transform: translateY(3px);
-  box-shadow: none;
 }
 
 #auth-login-btn.is-loading {
@@ -881,10 +827,10 @@ html.has-cached-user #auth-user-widget {
   flex-shrink: 0;
 }
 
-/* User widget (widget-stats) - chỉ hiển thị khi đã đăng nhập */
+/* Widget tài khoản (widget-stats) — đã đăng nhập hoặc khách; auth.js hiện flex khi biết trạng thái */
 #auth-user-widget,
 .widget-stats {
-  display: none; /* auth.js sẽ hiển thị flex khi đã login */
+  display: none;
   position: relative;
   align-items: center;
 }
@@ -1013,7 +959,23 @@ html.has-cached-user #auth-user-widget {
   min-width: 0;
 }
 
-#authDropdownRankLink,
+/* Khách: "Chưa đăng nhập" trên, ghi chú "Tiến độ chỉ lưu trên máy này" dưới */
+.is-guest .auth-dropdown-user-info {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.is-guest .auth-dropdown-user-info strong {
+  max-width: none;
+}
+
+.is-guest .auth-dropdown-email-sep {
+  display: none;
+}
+
+/* Dòng hành động cuối menu: Đăng Nhập / Đăng Xuất */
+.auth-menu-action,
 #auth-logout-btn {
   display: flex;
   align-items: center;
@@ -1033,45 +995,6 @@ html.has-cached-user #auth-user-widget {
   box-sizing: border-box;
 }
 
-#authDropdownRankLink {
-  color: var(--text-primary);
-}
-
-#authDropdownRankLink:hover {
-  background: rgba(var(--primary-rgb), 0.08);
-  color: var(--primary-blue);
-}
-
-#authDropdownRankLink:active,
-#authDropdownRankLink.active {
-  background: rgba(var(--primary-rgb), 0.16);
-  color: var(--primary-blue);
-}
-
-[data-theme="chamomile"] #authDropdownRankLink:hover,
-[data-theme="chamomile"] #authDropdownRankLink:active,
-[data-theme="chamomile"] #authDropdownRankLink.active {
-  color: #ba9427;
-}
-
-[data-theme="coral-pink"] #authDropdownRankLink:hover,
-[data-theme="coral-pink"] #authDropdownRankLink:active,
-[data-theme="coral-pink"] #authDropdownRankLink.active {
-  color: #b84e44;
-}
-
-[data-theme="cream-sand"] #authDropdownRankLink:hover,
-[data-theme="cream-sand"] #authDropdownRankLink:active,
-[data-theme="cream-sand"] #authDropdownRankLink.active {
-  color: #8a623f;
-}
-
-[data-theme="apricot-orange"] #authDropdownRankLink:hover,
-[data-theme="apricot-orange"] #authDropdownRankLink:active,
-[data-theme="apricot-orange"] #authDropdownRankLink.active {
-  color: #9e5116;
-}
-
 #auth-logout-btn {
   color: #e53e3e;
 }
@@ -1084,68 +1007,6 @@ html.has-cached-user #auth-user-widget {
 /* ==========================================================================
    THEME SELECTOR & PALETTE UI
    ========================================================================== */
-
-/* Quick Theme Picker in Header (accessible for all users) */
-.header-theme-picker {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  margin-right: 6px;
-}
-
-.header-theme-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(255, 255, 255, 0.18);
-  color: var(--white);
-  border: none;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  font-family: var(--font-family-base);
-  font-size: 13px;
-  font-weight: 700;
-  transition: background-color 0.2s, transform 0.1s;
-  user-select: none;
-}
-
-.header-theme-btn:hover {
-  background: rgba(255, 255, 255, 0.28);
-}
-
-.header-theme-btn:active {
-  transform: translateY(2px);
-}
-
-.theme-current-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 1.5px solid #ffffff;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-.header-theme-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0 !important;
-  left: auto !important;
-  min-width: 250px;
-  background: var(--white);
-  border-radius: 14px;
-  box-shadow: 0 12px 30px rgba(var(--primary-shadow-rgb), 0.18), 0 3px 8px rgba(0, 0, 0, 0.04);
-  border: 2px solid var(--theme-subtle-border);
-  padding: 10px;
-  display: none;
-  z-index: 1002;
-  animation: fadeIn 0.15s ease;
-}
-
-.header-theme-picker.is-open .header-theme-dropdown {
-  display: block;
-}
 
 /* Theme Selector inside Auth Dropdown Menu */
 .auth-theme-section {
@@ -1217,6 +1078,38 @@ html.has-cached-user #auth-user-widget {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Âm Thanh trong menu tài khoản: hai dòng công tắc (js/components/sound-settings.js) */
+.auth-sound-section {
+  padding: 8px 4px 10px;
+  border-bottom: 1px solid var(--bg-outer-frame);
+  margin-bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.auth-sound-section:empty {
+  display: none;
+}
+
+/* Ứng Dụng trong menu tài khoản: Cài Ứng Dụng + công tắc Thông Báo (js/components/app-settings.js) */
+.auth-app-section {
+  padding: 8px 4px 10px;
+  border-bottom: 1px solid var(--bg-outer-frame);
+  margin-bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.auth-app-section:empty {
+  display: none;
+}
+
+.auth-app-section .toggle-row[hidden] {
+  display: none;
 }
 
 /* ==========================================================================
@@ -1509,9 +1402,6 @@ html.has-cached-user #auth-user-widget {
     justify-content: center;
     gap: 8px;
   }
-  .header-theme-picker {
-    display: none !important;
-  }
   .header-auth {
     justify-self: center;
     align-self: center;
@@ -1525,7 +1415,6 @@ html.has-cached-user #auth-user-widget {
     position: relative;
     margin: 0 auto;
   }
-  .header-theme-dropdown,
   .auth-dropdown-menu,
   .widget-stats-dropdown {
     right: 0 !important;
@@ -1535,7 +1424,6 @@ html.has-cached-user #auth-user-widget {
     max-width: calc(100vw - 32px);
     width: max-content;
   }
-  .header-theme-picker.is-open .header-theme-dropdown,
   #auth-user-widget.is-open .auth-dropdown-menu,
   .widget-stats.is-open .auth-dropdown-menu,
   .widget-stats.is-open .widget-stats-dropdown {
@@ -1645,8 +1533,7 @@ html.has-cached-user #auth-user-widget {
     margin: 0;
   }
 
-  /* Dropdown của auth widget & theme picker: mở căn về phía phải */
-  .header-theme-dropdown,
+  /* Dropdown của auth widget: mở căn về phía phải */
   .auth-dropdown-menu,
   .widget-stats-dropdown {
     right: 0 !important;
@@ -1657,7 +1544,6 @@ html.has-cached-user #auth-user-widget {
     width: max-content;
   }
 
-  .header-theme-picker.is-open .header-theme-dropdown,
   #auth-user-widget.is-open .auth-dropdown-menu,
   .widget-stats.is-open .auth-dropdown-menu,
   .widget-stats.is-open .widget-stats-dropdown {
@@ -1851,11 +1737,6 @@ html.has-cached-user #auth-user-widget {
     }
   }
 
-  /* Ẩn bottom nav trên desktop */
-  .header-theme-picker {
-    display: none !important;
-  }
-
   /* General mobile spacing */
   .mochi-section-header {
     font-size: 17px;
@@ -1880,10 +1761,6 @@ html.has-cached-user #auth-user-widget {
 @media (max-width: 440px) {
   .header-brand h1 {
     font-size: 17px;
-  }
-  #auth-login-btn {
-    font-size: 12px;
-    padding: 6px 12px;
   }
 }
 

@@ -76,7 +76,13 @@ function buildSession({ kind, questions, index, answers, meta, config, result },
     },
 
     score,
-    answeredCount: () => answers.reduce((n, a) => n + (a ? 1 : 0), 0),
+    /** Số câu đúng liên tiếp tính tới câu hiện tại (0 nếu câu hiện tại sai / chưa trả lời) */
+    streak() {
+      let n = 0;
+      for (let i = currentIndex; i >= 0 && answers[i] && answers[i].correct; i--) n++;
+      return n;
+    },
+    answeredCount:() => answers.reduce((n, a) => n + (a ? 1 : 0), 0),
     wrongAnswers,
     isFinished: () => !!cachedResult,
 

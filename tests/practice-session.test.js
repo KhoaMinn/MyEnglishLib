@@ -7,7 +7,7 @@ import { createPracticeSession, restorePracticeSession } from '../js/core/sessio
 // Test doubles
 // ---------------------------------------------------------------------------
 
-function createMemoryRecorder({ cpResult = { passed: true, percent: 100, nextStageUnlocked: true, nextStage: 2 }, throwing = false } = {}) {
+function createMemoryRecorder({ cpResult = { passed: true, percent: 100, nextStage: 2 }, throwing = false } = {}) {
   const calls = { recordAnswer: [], finishCheckpoint: [], recordAttempt: [], incrementCompletedTests: 0 };
   const maybeThrow = () => { if (throwing) throw new Error('boom'); };
   return {
@@ -147,7 +147,7 @@ test('recordAttempt omits mode when undefined and uses stage null without stageI
 });
 
 test('checkpoint session calls finishCheckpoint and returns its result', () => {
-  const cp = { passed: false, percent: 40, nextStageUnlocked: false, nextStage: null };
+  const cp = { passed: false, percent: 40, nextStage: null };
   const rec = createMemoryRecorder({ cpResult: cp });
   const s = createPracticeSession({ kind: 'quiz', questions: makeQuestions(5), meta: { isCheckpoint: true, stageId: 2, mode: 'mixed' }, recorder: rec });
   play(s, [true, true, false, false, false]);
@@ -343,4 +343,20 @@ test('restorePracticeSession returns null for invalid state', () => {
   }
   assert.ok(restorePracticeSession(valid, {}));
   assert.ok(restorePracticeSession(valid));
+});
+
+test('streak đếm câu đúng liên tiếp tới câu hiện tại, câu sai đặt lại về 0', () => {
+  const s = createPracticeSession({ kind: 'quiz', questions: makeQuestions(5), recorder: createMemoryRecorder() });
+  assert.equal(s.streak(), 0);
+  const seq = [true, true, false, true, true];
+  const seen = seq.map((ok, i) => {
+    s.answer(ok);
+    const n = s.streak();
+    if (i < seq.length - 1) s.next();
+    return n;
+  });
+  assert.deepEqual(seen, [1, 2, 0, 1, 2]);
+  // khôi phục phiên giữ nguyên chuỗi
+  const restored = restorePracticeSession(s.getState(), { recorder: createMemoryRecorder() });
+  assert.equal(restored.streak(), 2);
 });

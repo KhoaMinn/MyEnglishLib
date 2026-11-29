@@ -12,5 +12,6 @@ Mỗi file ghi một quyết định còn đúng hôm nay và dễ bị muốn �
 | [0006](0006-test-page-hosts-practice-modes.md) | Quiz, fill-blank, scramble là các dạng của `test.html` |
 | [0007](0007-per-word-sync-merge.md) | Sync gộp theo từng từ; không đẩy local sau khi đọc cloud lỗi |
 | [0008](0008-client-written-leaderboard.md) | Leaderboard do client ghi dưới rules chặt |
+| [0009](0009-pwa-install-without-offline.md) | Cài được như app; service worker không cache, thông báo chỉ tại máy |
 
 Thêm ADR mới: số kế tiếp, tên `NNNN-ten-ngan.md`, dưới 25 dòng, và thêm một dòng vào bảng trên. Chỉ ghi quyết định khó đảo ngược, gây bất ngờ khi thiếu ngữ cảnh, và có đánh đổi thật.

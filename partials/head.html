@@ -4,6 +4,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23FFCB08'/><circle cx='36' cy='42' r='6' fill='%230F1114'/><circle cx='64' cy='42' r='6' fill='%230F1114'/><path d='M38 60 Q50 72 62 60' stroke='%230F1114' stroke-width='5' fill='none' stroke-linecap='round'/></svg>">
+  <!-- Cài ứng dụng (PWA): manifest + icon iOS; theme-color do js/components/theme.js cập nhật theo theme -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#d93850">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="EnglishLib">
   <script>
     // Set data-theme before first paint (no flash of the wrong theme).
     // Must match normalizeThemeId() in js/components/theme.js.

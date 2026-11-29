@@ -4,10 +4,10 @@ Thuật ngữ của MyEnglishLib. Tên tiếng Anh là định danh trong code. 
 
 ## Lộ trình
 
-**Chặng (stage)**: một trong 10 đoạn từ vựng liên tiếp theo `id` (ví dụ chặng 1 = từ 1 đến 80, chặng 10 = từ 785 đến 880), định nghĩa trong `js/data/roadmap-data.js` (`wordRange`). Chặng 1 đến 5 thuộc A1, chặng 6 đến 10 thuộc A2. Chặng sau mở khóa khi qua Checkpoint của chặng trước.
+**Chặng (stage)**: một trong 10 đoạn từ vựng liên tiếp theo `id` (ví dụ chặng 1 = từ 1 đến 80, chặng 10 = từ 785 đến 880), định nghĩa trong `js/data/roadmap-data.js` (`wordRange`). Chặng 1 đến 5 thuộc A1, chặng 6 đến 10 thuộc A2. Mọi chặng luôn mở, học theo thứ tự nào cũng được: không có khóa chặng.
 _Avoid_: "level" hay "bài" cho chặng. "Level" chỉ A1/A2 (`level`/`tier` của chặng).
 
-**Checkpoint**: bài kiểm tra cổng của một chặng: 20 câu trắc nghiệm, đạt từ 80% thì chặng hoàn thành và mở chặng kế (`CHECKPOINT_QUESTION_COUNT`, `CHECKPOINT_PASS_PERCENT`). Chỉ lượt đầu (không phải làm lại) mới tính vào chặng. Phải có chặng cụ thể.
+**Checkpoint**: bài kiểm tra cuối chặng (tùy chọn, không chặn chặng nào): 20 câu trắc nghiệm, đạt từ 80% thì chặng được ghi hoàn thành và lưu điểm cao nhất (`CHECKPOINT_QUESTION_COUNT`, `CHECKPOINT_PASS_PERCENT`). Chỉ lượt đầu (không phải làm lại) mới tính vào chặng. Phải có chặng cụ thể.
 _Avoid_: gọi mọi bài luyện là "checkpoint".
 
 ## Học và ghi nhớ
@@ -52,3 +52,12 @@ _Avoid_: "Rank" và "Bảng Xếp Hạng" đều chỉ Leaderboard.
 ## Giao diện
 
 **Shell / partials**: phần `<head>` và header dùng chung, nguồn ở `partials/`, sao chép vào vùng `<!-- shell:… -->` của từng trang bằng `npm run shell`. Không sửa tay vùng đó.
+
+**Âm Hiệu Ứng / Giọng Đọc (sound prefs)**: hai công tắc trong menu tài khoản, lưu trên máy (`js/core/sound-prefs.js`). Âm Hiệu Ứng = tiếng ngắn tổng hợp (`sfx`: đúng/sai, gõ, kết quả, Mưa Từ). Giọng Đọc = chỉ các lần **tự đọc** (`speakAuto`); bấm nút loa thì vẫn đọc.
+_Avoid_: gọi chung là "âm thanh" khi chỉ nói một trong hai; gọi giọng đọc là "phát âm" khi nói về công tắc.
+
+**Cài ứng dụng (install)**: thêm web vào màn hình chính hoặc desktop để mở như một app riêng (không có thanh địa chỉ). Cài đặt không có nghĩa là chạy offline: app vẫn cần mạng.
+_Avoid_: "tải app" (không có file tải về); "cài đặt" khi nói về các công tắc trong menu (đó là tuỳ chọn).
+
+**Thông báo hệ thống (system notification)**: thông báo của hệ điều hành, hiện cả khi tab bị ẩn. Chỉ gửi khi người dùng đã bật trong menu tài khoản và trình duyệt đã cấp quyền; chỉ gửi khi app đang mở (kể cả ẩn), không gửi khi app đã đóng. Có hai loại: có người vào phòng Mưa Từ đối kháng của bạn, và nhắc ôn từ cần ôn (tối đa một lần mỗi ngày).
+_Avoid_: gọi chung là "thông báo" khi nói về modal/toast. Modal/toast là thông báo trong trang (`notification-modal.js`).

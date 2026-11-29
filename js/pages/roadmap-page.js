@@ -8,7 +8,7 @@ import { storage, updateHeaderStats } from '../core/storage.js';
 import { getVocabularyWords, clearVocabularyCache } from '../utils/data-loader.js';
 import { renderErrorBoundary } from '../components/error-boundary.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
-import { CHECKPOINT_PASS_PERCENT, TOTAL_STAGES } from '../core/progress/policy.js';
+import { CHECKPOINT_PASS_PERCENT, CHECKPOINT_QUESTION_COUNT, TOTAL_STAGES } from '../core/progress/policy.js';
 
 function percentOf(part, total) {
   return total > 0 ? Math.round((part / total) * 100) : 0;
@@ -39,7 +39,7 @@ class RoadmapApp {
       if (container) {
         renderErrorBoundary(container, {
           title: 'Không thể tải lộ trình bài học',
-          message: 'Không thể tải dữ liệu từ điển từ máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.',
+          message: 'Không tải được từ vựng. Kiểm tra mạng rồi thử lại.',
           onRetry: async () => {
             clearVocabularyCache();
             await this.init();
@@ -58,6 +58,12 @@ class RoadmapApp {
 
     const learnedList = storage.getLearnedWords();
 
+    const howTo = document.getElementById('roadmapHowTo');
+    if (howTo) {
+      howTo.innerHTML = `Mỗi chặng: <strong>Học Thẻ</strong> → <strong>Luyện Tập</strong> → <strong>Checkpoint</strong> (${CHECKPOINT_QUESTION_COUNT} câu, đạt ${CHECKPOINT_PASS_PERCENT}%).`;
+      howTo.hidden = false;
+    }
+
     // Số từ thực tế mỗi chặng + số từ đã học mỗi chặng (theo wordRange của catalog)
     const stageTotals = stageWordCounts(this.allWords);
     const learnedPerStage = new Map();
@@ -66,24 +72,28 @@ class RoadmapApp {
       if (s != null) learnedPerStage.set(s, (learnedPerStage.get(s) ?? 0) + 1);
     }
 
-    const stagesHtml = getStages().map((stg) => {
+    const allStages = getStages();
+    const isStageDone = (n) => (stageTotals.get(n) ?? 0) > 0 && (learnedPerStage.get(n) ?? 0) >= (stageTotals.get(n) ?? 0);
+    // Không còn khóa chặng: đánh dấu chặng đầu tiên chưa học xong để người học biết nên đi tiếp từ đâu
+    const nextStageNum = allStages.find((s) => !isStageDone(s.stage))?.stage ?? null;
+
+    const stagesHtml = allStages.map((stg) => {
       const stageTotal = stageTotals.get(stg.stage) ?? 0;
       const stageLearned = learnedPerStage.get(stg.stage) ?? 0;
       const percent = percentOf(stageLearned, stageTotal);
-      const isCompleted = stageTotal > 0 && stageLearned >= stageTotal;
+      const isCompleted = isStageDone(stg.stage);
+      const isNext = stg.stage === nextStageNum;
 
-      const isUnlocked = storage.isStageUnlocked(stg.stage);
       const stageData = storage.getStageData(stg.stage);
       const hasPassedCheckpoint = stageData.completed && (stageData.bestScore >= CHECKPOINT_PASS_PERCENT);
 
       const checkIconSvg = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
-      const lockIconSvg = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
 
       return `
-        <div class="roadmap-stage-card ${isCompleted ? 'completed' : ''} ${!isUnlocked ? 'locked' : ''}" id="stage-${stg.stage}">
+        <div class="roadmap-stage-card ${isCompleted ? 'completed' : ''} ${isNext ? 'is-next' : ''}" id="stage-${stg.stage}">
           <div class="roadmap-stage-node">
-            <div class="node-icon" style="color: ${!isUnlocked ? 'var(--text-muted)' : (isCompleted ? 'var(--accent-green)' : 'var(--primary-blue)')};">
-              ${!isUnlocked ? lockIconSvg : (isCompleted ? checkIconSvg : stg.iconSvg)}
+            <div class="node-icon" style="color: ${isCompleted ? 'var(--accent-green)' : 'var(--primary-blue)'};">
+              ${isCompleted ? checkIconSvg : stg.iconSvg}
             </div>
             <div class="node-number">Chặng ${stg.stage}</div>
           </div>
@@ -98,10 +108,8 @@ class RoadmapApp {
                     Checkpoint ${stageData.bestScore}%
                   </span>
                 ` : ''}
-                ${!isUnlocked ? `
-                  <span class="stage-locked-badge">
-                    Khóa (Checkpoint Chặng ${stg.stage - 1} &ge; ${CHECKPOINT_PASS_PERCENT}%)
-                  </span>
+                ${isNext ? `
+                  <span class="stage-next-badge">Tiếp Theo</span>
                 ` : ''}
               </div>
               <div style="font-size: 13px; font-weight: 700; color: ${isCompleted ? 'var(--accent-green)' : 'var(--secondary-blue)'};">
@@ -121,19 +129,19 @@ class RoadmapApp {
             </div>
 
             <div class="stage-actions-row">
-              <a href="${isUnlocked ? `flashcard.html?stage=${stg.stage}` : '#'}" class="btn-3d-primary" style="font-size: 14.5px; padding: 10px 22px;">
+              <a href="flashcard.html?stage=${stg.stage}" class="btn-3d-primary" style="font-size: 14.5px; padding: 10px 22px;">
                 Học Thẻ
               </a>
 
-              <a href="${isUnlocked ? `test.html?stage=${stg.stage}` : '#'}" class="btn-3d-secondary" style="font-size: 14.5px; padding: 10px 20px;">
+              <a href="test.html?stage=${stg.stage}" class="btn-3d-secondary" style="font-size: 14.5px; padding: 10px 20px;">
                 Luyện Tập
               </a>
 
-              <a href="${isUnlocked ? `test.html?mode=checkpoint&stage=${stg.stage}&autostart=1` : '#'}" class="btn-3d-checkpoint" style="font-size: 14px; padding: 10px 18px;" title="Vượt qua Checkpoint để mở khóa chặng kế (ngưỡng ${CHECKPOINT_PASS_PERCENT}%)">
+              <a href="test.html?mode=checkpoint&stage=${stg.stage}&autostart=1" class="btn-3d-checkpoint" style="font-size: 14px; padding: 10px 18px;" title="Bài ${CHECKPOINT_QUESTION_COUNT} câu trắc nghiệm: đạt ${CHECKPOINT_PASS_PERCENT}% để hoàn thành chặng">
                 ${hasPassedCheckpoint ? 'Làm Lại Checkpoint' : 'Checkpoint'}
               </a>
 
-              <a href="${isUnlocked ? `dictionary.html?stage=${stg.stage}` : '#'}" class="btn-3d-secondary" style="font-size: 14.5px; padding: 10px 18px; color: var(--text-muted);">
+              <a href="dictionary.html?stage=${stg.stage}" class="btn-3d-secondary" style="font-size: 14.5px; padding: 10px 18px; color: var(--text-muted);">
                 Từ Điển
               </a>
             </div>
@@ -175,13 +183,13 @@ class RoadmapApp {
             </div>
           </div>
 
-          <h3 class="stage-title">Món Quà Bí Ẩn: Kho Báu Tri Thức Cambridge</h3>
+          <h3 class="stage-title">Món Quà Bí Ẩn</h3>
           <p class="stage-desc">
-            Phần thưởng danh dự đặc biệt dành riêng cho người học kiên trì hoàn thành xuất sắc tất cả ${TOTAL_STAGES} chặng đường. Hãy chinh phục toàn bộ ${grandTotal} từ vựng để mở chiếc hộp bí mật này!
+            Học hết ${grandTotal} từ của ${TOTAL_STAGES} chặng để mở hộp quà.
           </p>
 
           <div class="stage-progress-text">
-            <span>Điều kiện mở khóa (Hoàn thành ${TOTAL_STAGES} chặng):</span>
+            <span>Tiến độ mở khóa:</span>
             <span style="color: ${isAllUnlocked ? 'var(--accent-green)' : 'var(--secondary-blue)'}; font-weight: 700;">${learnedTotal}/${grandTotal} từ (${mysteryPercent}%)</span>
           </div>
           <div class="stage-progress-bar-wrap" style="margin-bottom: 0;">
@@ -206,8 +214,8 @@ class RoadmapApp {
     const srsBannerHtml = dueCount > 0 ? `
       <div class="srs-today-banner">
         <div>
-          <h4 class="srs-today-title">Nhiệm Vụ Hôm Nay: Ôn Tập Ngắt Quãng (SRS)</h4>
-          <p class="srs-today-desc">Bạn có <strong>${dueCount} từ vựng</strong> đến hạn cần ôn tập để củng cố trí nhớ.</p>
+          <h4 class="srs-today-title">Ôn Tập Hôm Nay</h4>
+          <p class="srs-today-desc">Bạn có <strong>${dueCount} từ</strong> đến hạn ôn lại.</p>
         </div>
         <div class="srs-today-actions">
           <a href="test.html?mode=srs&autostart=1" class="btn-3d-primary" style="padding: 10px 20px; font-size: 14.5px;">
@@ -220,16 +228,6 @@ class RoadmapApp {
       </div>
     ` : '';
 
-    const isAllUnlocked = storage.isAllStagesUnlocked();
-
-    const controlsBarHtml = `
-      <div class="roadmap-controls-bar">
-        <button type="button" class="unlock-toggle-btn" id="btnToggleUnlockAll" title="Chuyển đổi chế độ khóa chặng">
-          ${isAllUnlocked ? 'Khóa chặng theo Checkpoint' : 'Mở tự do tất cả chặng'}
-        </button>
-      </div>
-    `;
-
     summaryContainer.innerHTML = `
       ${srsBannerHtml}
       <div class="overall-summary-card">
@@ -237,7 +235,7 @@ class RoadmapApp {
           Tổng Quan Tiến Trình Chinh Phục
         </h3>
         <p class="overall-summary-desc">
-          Bạn đã làm chủ <strong>${learnedTotal}</strong> / <strong>${grandTotal}</strong> từ vựng Cambridge
+          Bạn đã học <strong>${learnedTotal}</strong> / <strong>${grandTotal}</strong> từ vựng Cambridge
         </p>
         <div class="overall-summary-progress-wrap">
           <div class="overall-summary-progress-track">
@@ -245,15 +243,13 @@ class RoadmapApp {
           </div>
           <span class="overall-summary-percent">${overallPercent}%</span>
         </div>
+        <p class="help-note overall-summary-note">
+          ${learnedTotal === 0
+            ? 'Mới bắt đầu? Bấm <strong>Học Thẻ</strong> ở Chặng 1.'
+            : '<strong>Đã học</strong> = đã mở thẻ hoặc trả lời từ đó.'}
+        </p>
       </div>
-      ${controlsBarHtml}
     `;
-
-    document.getElementById('btnToggleUnlockAll')?.addEventListener('click', () => {
-      storage.toggleUnlockAllStages();
-      this.renderRoadmapStages();
-      this.renderOverallSummary();
-    });
   }
 }
 

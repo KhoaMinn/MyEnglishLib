@@ -22,7 +22,7 @@ export { WORD_STATUS, INTERVAL_DAYS, RESOLVE_STREAK, CHECKPOINT_PASS_PERCENT, TO
 const DEFAULT_DAILY_GOAL = 10;
 const MAX_ATTEMPTS = 50;
 const defaultStages = () => ({ '1': { unlocked: true, completed: false, bestScore: 0, attempts: 0 } });
-const defaultStage = (stgKey) => ({ unlocked: stgKey === '1', completed: false, bestScore: 0, attempts: 0 });
+const defaultStage = () => ({ completed: false, bestScore: 0, attempts: 0 });
 
 export const STORAGE_KEYS = {
   LEARNED: 'myenglishlib_learned_words',
@@ -49,7 +49,7 @@ export const SESSION_KEYS = [
   'myenglishlib_active_test',             // js/pages/test-page.js (+ class html.has-active-test)
   'myenglishlib_flashcard_state',         // js/pages/flashcard-page.js
   'myenglishlib_active_mistake_practice', // js/pages/mistakes-page.js
-  'myenglishlib_unlock_all_stages'        // storage.isAllStagesUnlocked()
+  'myenglishlib_unlock_all_stages'        // cờ cũ của nút "Mở Tất Cả Chặng" (đã bỏ khóa chặng): không còn đọc, vẫn xoá cho sạch
 ];
 
 // ---- Word Progress (trạng thái từ + SRS + Sổ từ sai) — logic nằm trong progress/word-progress.js ----
@@ -348,40 +348,6 @@ export class StorageManager {
     return stages[stgKey];
   }
 
-  isAllStagesUnlocked() {
-    return localStorage.getItem('myenglishlib_unlock_all_stages') === 'true';
-  }
-
-  toggleUnlockAllStages(state) {
-    const nextState = state !== undefined ? !!state : !this.isAllStagesUnlocked();
-    if (nextState) {
-      localStorage.setItem('myenglishlib_unlock_all_stages', 'true');
-    } else {
-      localStorage.removeItem('myenglishlib_unlock_all_stages');
-    }
-    eventBus.emit(EVENTS.STAGES_UPDATED);
-    return nextState;
-  }
-
-  isStageUnlocked(stageId) {
-    const num = Number(stageId);
-    if (num <= 1) return true;
-    if (this.isAllStagesUnlocked()) return true;
-
-    const stages = this.getStagesData();
-    const stg = stages[String(num)];
-    if (stg && stg.unlocked) return true;
-
-    // Tự động mở khóa nếu chặng trước đã hoàn thành checkpoint
-    const prevStg = stages[String(num - 1)];
-    if (prevStg && prevStg.completed) {
-      this.saveStageData(num, { unlocked: true });
-      return true;
-    }
-
-    return false;
-  }
-
   finishStageCheckpoint(stageId, score, total) {
     const numStage = Number(stageId);
     const totalQ = Number(total) || 20;
@@ -395,18 +361,12 @@ export class StorageManager {
     const completed = currentStageData.completed || passed;
 
     this.saveStageData(numStage, {
-      unlocked: true,
       completed,
       bestScore,
       attempts,
       lastAttemptAt: Date.now()
     });
 
-    let nextStageUnlocked = false;
-    if (passed && numStage < TOTAL_STAGES) {
-      this.saveStageData(numStage + 1, { unlocked: true });
-      nextStageUnlocked = true;
-    }
 
     this.recordAttempt({
       type: 'checkpoint',
@@ -418,7 +378,7 @@ export class StorageManager {
     });
 
     eventBus.emit(EVENTS.CHECKPOINT_FINISHED, { stage: numStage, passed, percent, score: correctQ, total: totalQ });
-    return { passed, percent, nextStageUnlocked, nextStage: numStage + 1 };
+    return { passed, percent, nextStage: numStage + 1 };
   }
 
   getAttempts() {

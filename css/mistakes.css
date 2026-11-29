@@ -1,18 +1,18 @@
 /* ==========================================================================
    MYENGLISHLIB - SỔ TỪ SAI (mistakes.html)
-   Khung ngoài là .dictionary-controls-panel (nền tint + bóng mềm); mọi khối
-   bên trong phẳng, không viền (style guide §4.4). Chip là phần tử tương tác.
+   Khung ngoài là .mistake-setup-panel (nền trắng + bóng mềm, như trang Kiểm Tra); mọi khối
+   bên trong phẳng, không nền, không viền (style guide §4.4). Chip là phần tử tương tác.
    ========================================================================== */
 
 .mistake-setup {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
   width: 100%;
   max-width: 520px;
   margin: 0 auto;
   text-align: center;
+  gap: 28px;
 }
 
 /* Badge "Số từ cần luyện N" — màu lỗi cố định (§2.4) */
@@ -20,28 +20,17 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 20px;
-  background: #fee2e2;
   color: #dc2626;
   border-radius: var(--radius-full);
   font-size: 15px;
   font-weight: 700;
+  padding: 0;
 }
 
 .mistake-count-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  box-sizing: border-box;
-  border-radius: var(--radius-full);
-  background: #e74c3c;
-  color: var(--white);
-  font-size: 11px;
+  color: #dc2626;
+  font-size: 15px;
   font-weight: 800;
-  line-height: 1;
 }
 
 /* Nhóm chọn: nền trắng không viền trên nền tint của panel */
@@ -50,10 +39,8 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
-  padding: 16px 20px 18px;
   box-sizing: border-box;
-  background: var(--white);
-  border-radius: var(--radius-pill);
+  padding: 0;
 }
 
 .mistake-setup-label {
@@ -86,10 +73,6 @@
 }
 
 @media (max-width: 768px) {
-  .mistake-setup-field {
-    padding: 14px 14px 16px;
-  }
-
   .mistake-setup-field .chip-btn {
     min-width: 0;
     padding: 10px 12px;
@@ -97,5 +80,23 @@
 
   .mistake-start-btn {
     width: 100%;
+  }
+}
+
+/* Khung ngoài của phần thiết lập: cùng kiểu .practice-setup-card ở trang Kiểm Tra
+   (nền trắng + bóng mềm, không viền). Mobile bỏ khung như trang Kiểm Tra. */
+.mistake-setup-panel {
+  max-width: 680px;
+  padding: 30px 32px 32px;
+  background: var(--white);
+  box-shadow: 0 8px 30px rgba(var(--primary-rgb), 0.08);
+}
+
+@media (max-width: 768px) {
+  .mistake-setup-panel {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
   }
 }

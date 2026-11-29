@@ -4,7 +4,8 @@ import {
   TOTAL_STAGES,
   CHECKPOINT_PASS_PERCENT,
   CHECKPOINT_QUESTION_COUNT,
-  DEFAULT_QUESTION_COUNT
+  DEFAULT_QUESTION_COUNT,
+  RESOLVE_STREAK
 } from '../progress/policy.js';
 
 export const PRACTICE_TYPES = ['quiz', 'scramble', 'fill-blank', 'word-rain'];
@@ -112,6 +113,27 @@ const STATUS_SUFFIX = {
 
 export function statusSuffix(status) {
   return STATUS_SUFFIX[status] || '';
+}
+
+const STATUS_HELP = {
+  all: 'Mọi từ trong chặng đã chọn.',
+  due: 'Từ đã đến hạn ôn lại hôm nay.',
+  learned: 'Từ bạn đã mở thẻ hoặc đã trả lời.',
+  unlearned: 'Từ bạn chưa gặp.',
+  mistakes: `Từ từng sai, đúng ${RESOLVE_STREAK} lần liên tiếp mới được gỡ.`
+};
+
+/** Một câu giải thích ý nghĩa của từng trạng thái học (hiện dưới nhóm chip "Lộ Trình Bài Học"). */
+export function statusHelp(status) {
+  return STATUS_HELP[status] || STATUS_HELP.all;
+}
+
+/**
+ * Lượt Mưa Từ một mình chỉ lên bảng xếp hạng khi chơi toàn bộ từ vựng
+ * (cùng độ khó cho mọi người). Cùng điều kiện với `ranked` trong test-page.
+ */
+export function isRankedWordRain({ stage, status } = {}) {
+  return stage === 'all' && status === 'all';
 }
 
 export function modeLabel(type, mode) {

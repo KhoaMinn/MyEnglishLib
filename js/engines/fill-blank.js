@@ -10,6 +10,7 @@ import { createPracticeSession, restorePracticeSession } from '../core/session/p
 import { buildFillBlankQuestions, isBlankable } from '../core/session/fill-blank-questions.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
 import { renderResultScreen } from '../components/result-screen.js';
+import { sfx } from '../shared/sfx.js';
 
 const KIND = 'fill-blank';
 const ENGINE_STATE_VERSION = 2;
@@ -132,7 +133,7 @@ export class FillBlankEngine {
     this.session = session;
 
     if (session.isFinished()) {
-      this.renderCompletionScreen(session.finish()); // cached result, nothing re-recorded
+      this.renderCompletionScreen(session.finish(), { celebrate: false }); // cached result, nothing re-recorded
     } else {
       this.renderQuestion();
     }
@@ -341,6 +342,7 @@ export class FillBlankEngine {
     const payload = { selectedId: option.id, selectedText: option.text };
     const details = correct ? { type: KIND } : { type: KIND, selectedOptionId: option.id, selectedWord: option.text };
     this.session.answer(correct, payload, details);
+    sfx.answer(correct, this.session.streak());
 
     this.renderFeedbackUI(q, this.session.current().answer);
     this.notifyStateChange();
@@ -414,7 +416,7 @@ export class FillBlankEngine {
     }
   }
 
-  renderCompletionScreen(result) {
+  renderCompletionScreen(result, { celebrate = true } = {}) {
     const config = this.session ? this.session.config : {};
     const meta = this.session ? this.session.meta : {};
     const restartCount = resolveCount(config.count ?? 10, this.validPool().length);
@@ -446,6 +448,6 @@ export class FillBlankEngine {
     // A restore without the original pools leaves nothing to restart from.
     if (restartCount > 0) handlers.restart = () => this.restart();
 
-    renderResultScreen(this.container, input, handlers);
+    renderResultScreen(this.container, input, handlers, { celebrate });
   }
 }

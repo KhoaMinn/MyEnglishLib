@@ -13,6 +13,8 @@ Quy chuẩn giao diện **đang chạy thật** trong code (audit ngày 2026-11-
 - **Bo tròn mềm** ở mọi thứ: nút, card, input, header (bo 2 góc dưới).
 - **Font duy nhất: Quicksand** (400/500/600/700), import ở `<head>` mỗi trang và trong `style.css`.
 - **Icon là SVG nét** (stroke 2–2.5, `stroke-linecap="round"`, `fill="none"`, `stroke="currentColor"`) lấy từ [`js/utils/icons.js`](../js/utils/icons.js). Giao diện dùng icon SVG, không dùng emoji. Ký tự `➔` dùng được trong nhãn chiều dịch.
+- **Icon trần, không nền.** Không đặt icon trong vòng tròn/ô nền màu. Icon đứng một mình, màu chủ đạo (`--primary-blue`) hoặc màu trạng thái, cỡ 40–44px khi là điểm nhấn của màn (kết quả, sảnh). Icon "hai người" (`ICONS.users`) cho tính năng chơi chung; cúp chỉ dùng cho phần thưởng.
+- **Chữ phải ngắn.** Mỗi ghi chú một ý, đọc hết trong một nhịp (khoảng 12 từ). Không giải thích điều giao diện đã tự cho thấy, không lặp cùng thông tin ở nhiều chỗ (ví dụ thứ hạng đã có ở hàng "của bạn" thì không thêm câu tóm tắt hạng; "không tính xếp hạng" chỉ nói một lần, ở nơi người dùng quyết định). Không lời khen dài, không câu mở đầu. Khối chỉ có một câu hướng dẫn thì cân nhắc bỏ hẳn.
 - **Ngôn ngữ giao diện: tiếng Việt.** Nhãn nút / tiêu đề viết **Hoa Đầu Mỗi Chữ** (`Đăng Nhập`, `Bảng Xếp Hạng`, `Bắt Đầu Học`). Tab nav tự chuyển UPPERCASE bằng CSS.
 
 ---
@@ -127,6 +129,7 @@ Dùng bộ màu này cho trạng thái — giống bộ đang dùng ở notifica
 - Hover nút: giảm opacity nhẹ (0.92–0.95) hoặc đổi viền sang `--primary-blue`; giữ nguyên màu nền.
 - Card đứng trực tiếp trên nền trang (không phải nút) dùng bóng mềm `--shadow-card`, hover nâng lên `translateY(-4px)` + `--shadow-card-hover` + viền `--theme-hover-border`. Card nằm bên trong container khác thì theo §4.4.
 - Focus input: `border-color: var(--primary-blue); box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.16)`.
+- Ngoại lệ: ô gõ trong màn chơi (`.wr-input`) không viền, không vòng sáng; focus chỉ đổi bóng 3D ở đáy sang `--primary-blue`, gõ sai đổi sang đỏ.
 
 ### 4.4 Một lớp viền — giao diện phẳng (QUY TẮC CỨNG)
 
@@ -137,28 +140,33 @@ Lỗi hay gặp nhất khi AI sinh giao diện: **viền lồng viền** (card c
 Tách nhóm bên trong khung bằng, theo thứ tự ưu tiên:
 
 1. **Khoảng trắng + tiêu đề nhỏ** (gap 20–24px giữa các nhóm, tiêu đề 15–17px weight 700).
-2. **Nền tint không viền**: `background: var(--theme-subtle-bg)` (hoặc nền nhạt của màu trạng thái §2.4), `border-radius: var(--radius-pill)`. Mẫu chuẩn: `.setup-field` bên trong `.practice-setup-card`.
+2. **Nền tint không viền, chỉ cho vật nhỏ**: nhãn/tag/badge (`--radius-full`) và hàng xen kẽ trong danh sách. Không dùng nền tint để bọc một nhóm điều khiển, ghi chú hay banner.
 3. **Một đường kẻ ngang** giữa hai nhóm: `border-top: 2px dashed var(--theme-subtle-border)`. Mẫu chuẩn: `.setup-footer`.
 
 | Khối bên trong khung | Làm thế này |
 |---|---|
-| Ô thống kê (điểm, combo, thời gian) | Nền `--theme-subtle-bg`, không viền; hoặc chỉ số + nhãn trên nền trắng, chia cột bằng khoảng trắng |
+| Ô thống kê (điểm, combo, thời gian) | Chỉ số + nhãn trên nền trắng, chia cột bằng khoảng trắng. Không ô nền riêng |
 | Section con (bảng xếp hạng, danh sách từ…) | Tiêu đề + khoảng trắng, hoặc dashed divider phía trên; không bọc thành card con |
 | Hàng trong danh sách | Nền tint xen kẽ hoặc divider mảnh giữa các hàng; không viền từng hàng |
-| Callout / thông báo / banner gợi ý | Nền nhạt của màu trạng thái hoặc `--theme-chip-bg`, không viền |
+| Ghi chú / hướng dẫn ngắn / dòng kết quả ("Không sai câu nào") | Chỉ chữ, nhấn bằng màu chủ đạo hoặc màu trạng thái (xanh/đỏ). Không nền, không viền |
 | Badge, nhãn, tag | Nền tint `--radius-full`, không viền |
-| Chip hiển thị dữ liệu (không bấm được) | Nền tint, không viền, không bóng 3D |
+| Số liệu hiển thị ("880 từ vựng"), không bấm được | Chỉ chữ đậm màu chủ đạo, không nền, không viền, không bóng |
+| Câu ví dụ / đoạn trích trong thẻ | Chỉ chữ. Nhấn bằng màu chủ đạo, không bọc khung, không nền |
+| Phím tắt (`<kbd>`) và hướng dẫn phụ | Chỉ chữ muted; tên phím in đậm màu chủ đạo (`var(--primary-blue)`). Không khung, không viền quanh phím |
 
 **Ngoại lệ — được giữ viền bên trong khung**, vì viền ở đây báo hiệu khả năng tương tác hoặc trạng thái:
 
 - Phần tử tương tác: input, `custom-select`, `.chip-btn`, `.quiz-option-btn`, `.btn-3d-secondary`.
 - Viền trạng thái tạm thời: đúng/sai, focus, đang chọn, đang kéo thả.
 
+**Không outline để nhấn mạnh (QUY TẮC CỨNG).** Khối không tương tác không dùng `border` hay `outline` để làm nổi. Muốn nhấn mạnh thì đổi chữ hoặc icon sang màu chủ đạo (`--primary-blue`) hoặc in đậm. **Mặc định là không nền.** Nền tint chỉ dành cho nhãn/tag nhỏ và hàng xen kẽ trong danh sách. Nhóm điều khiển (`.setup-field`, `.controls-panel`, `.mistake-setup-field`), banner (`.srs-today-banner`, lời mời chơi, người dẫn đầu), ghi chú, dòng kết quả và số liệu là chữ trần trên nền trắng của khung ngoài; tách nhóm bằng khoảng trắng + tiêu đề nhỏ. Không dùng viền quanh phím bấm, nhãn, đoạn trích hay ô gợi ý.
+
+
 **Container ngoài cùng chứa nhiều section** (màn kết quả, trang tổng quan): ưu tiên **không viền**, tách khỏi nền trang bằng `--shadow-card` (như `.practice-setup-card`), hoặc để phẳng hẳn trên nền trang và cho mỗi section là một khung riêng **đứng cạnh nhau**, không lồng nhau.
 
 **Tự kiểm tra:** với mỗi khối mới, đếm số tổ tiên (tính cả chính nó) có `border` bao quanh hoặc bóng card. Kết quả > 1 mà khối đó không thuộc danh sách ngoại lệ → sửa theo bảng trên.
 
-Mẫu chuẩn: màn kết quả Mưa Từ (`.wr-result-card` trong `css/word-rain.css`) — một khung duy nhất chỉ có bóng mềm; ô thống kê, banner người dẫn đầu, callout đăng nhập và chip từ bị lỡ là nền tint không viền; hai section "Bảng Xếp Hạng" và "Từ bị lỡ" tách nhau bằng dashed divider; hàng "của bạn" trong bảng xếp hạng nổi bật bằng nền `--theme-pill-active`, không bằng viền.
+Mẫu chuẩn: màn kết quả Mưa Từ (`.wr-result-card` trong `css/word-rain.css`) — một khung duy nhất chỉ có bóng mềm; card hẹp (≤560px), số liệu là một hàng chữ ngay dưới điểm (số đậm + nhãn nhỏ, không ô nền); từ bị lỡ là danh sách chữ hai cột (từ trái, nghĩa phải), không thẻ nền; ôn từ sai/ôn lại từ lỡ không hiện khối xếp hạng hay câu "không tính xếp hạng"; không có dòng "người dẫn đầu" hay câu tóm tắt hạng thừa (hàng "của bạn" trong bảng đã đủ); hai section "Bảng Xếp Hạng" và "Từ bị lỡ" tách nhau bằng dashed divider; hàng "của bạn" trong bảng xếp hạng nổi bật bằng nền `--theme-pill-active`, không bằng viền.
 
 ### 4.3 Chuyển động
 
@@ -189,7 +197,7 @@ Chạy `npm run shell` sau khi thêm marker; `npm run shell:check` (và `npm tes
 - Tab đang active do marker `active="..."` quyết định — không gõ tay `class="active"`.
 - Thêm/sửa một mục nav = sửa [`partials/header.html`](../partials/header.html) rồi `npm run shell`.
 - Dropdown/menu mới (header hay trong trang) đăng ký với [`js/components/dropdowns.js`](../js/components/dropdowns.js) (`registerDropdown({ id, isOpen, close, open, root })`, `openDropdown(id)`): mở một menu tự đóng các menu khác, click ngoài và Escape được xử lý chung. Không tự viết listener "đóng menu khác".
-- Mobile (≤768px): `navbar.js` tự clone `.header-nav` thành bottom nav (`.header-nav-mobile-bottom`); header thu gọn còn logo + auth, mất bo góc. Mục nav mới cần thêm icon vào map `BOTTOM_NAV_ICONS` (key là tên file HTML) trong `navbar.js`, nếu không bottom nav sẽ hiện mục đó không có icon.
+- Mobile (≤768px): `navbar.js` tự clone `.header-nav` thành bottom nav (`.header-nav-mobile-bottom`); header thu gọn còn logo + auth, mất bo góc. Mục nav mới cần thêm icon vào map `BOTTOM_NAV_ICONS` (key là tên file HTML) trong `navbar.js`, nếu không bottom nav sẽ hiện mục đó không có icon. Nhãn dài (ví dụ "Bảng Xếp Hạng") không vừa bottom nav: thêm `data-mobile-label="Xếp Hạng"` vào link trong partial để bottom nav dùng nhãn ngắn. Đổi màu chủ đạo và bật/tắt âm thanh nằm ở **menu tài khoản** (`#auth-user-widget`), có cả khi chưa đăng nhập: khách thấy avatar mặc định + "Khách" (`.is-guest`), đầu menu ghi "Chưa đăng nhập · Tiến độ chỉ lưu trên máy này", dòng cuối là **Đăng Nhập** (Google) thay cho Đăng Xuất (`.auth-menu-action`). Thứ tự menu: tên/trạng thái → Màu Chủ Đạo → Âm Thanh → Ứng Dụng → Đăng Nhập/Đăng Xuất. Header không còn nút "Màu Sắc" hay nút Đăng Nhập riêng.
 
 ### 5.3 Độ rộng & khoảng cách
 
@@ -211,6 +219,8 @@ Màn **Setup** (`.practice-setup-card > .setup-grid > .setup-field` chứa `.set
 Màn kết quả của quiz, fill-blank, scramble và luyện Sổ từ sai dùng chung [`js/components/result-screen.js`](../js/components/result-screen.js) — không tự vẽ màn kết quả riêng. Quy ước: điểm chỉ hiện một lần; danh sách từ sai phẳng (hàng nền tint xen kẽ, quá 5 hàng thì nút "Xem thêm", không thanh cuộn lồng), mỗi hàng là từ + nghĩa + lựa chọn sai của người học (`Bạn chọn` gạch ngang); đúng **1 nút chính** + tối đa **2 nút phụ** + điều hướng là **link chữ** `.rs-link`; icon/tiêu đề theo mức điểm (<50% `low`, 50–79% `mid`, ≥80% `high`; checkpoint dùng kết quả đạt/chưa đạt). Mọi chữ và nút do `resultLayout()` quyết định (có test ở `tests/result-screen.test.js`) — sửa ở đó, không sửa trong engine. Mẫu thiết kế: `mockups/result-screen.html`.
 
 **Mini-game Mưa Từ** (`test.html`, dạng `word-rain`) là ngoại lệ có chủ đích của luồng trên: chơi theo lượt 2 phút (không có tim) nên ẩn ô "Số Lượng Câu Hỏi" (`#setupTestCountField[hidden]`), không lưu/khôi phục bài dở, và màn kết quả có bảng xếp hạng riêng — chỉ lượt chơi "Tất cả 10 chặng" + trạng thái "Tất cả" mới được ghi điểm (callout `.wr-rank-unranked` báo khi không tính). Style ở [`css/word-rain.css`](../css/word-rain.css) (tiền tố `.wr-`, gồm cả override theme pastel của game); điểm lưu ở Firestore `games/{gameId}/scores/{uid}` qua [`js/core/game-scores.js`](../js/core/game-scores.js) — mini-game sau dùng lại module này với `gameId` mới và thêm `gameId` vào `firestore.rules`.
+
+**Chơi Chung 2 Người** (Mưa Từ → kiểu "Chơi Chung 2 Người"): hai người một đội, chung một màn mưa, điểm và combo cộng chung (tính tất định bằng `teamTally` trong `word-rain-rules.js`, hai máy luôn ra cùng kết quả). Phòng chờ `.wr-lobby` (một khung, danh sách phòng là hàng nền tint, ghi chú `.wr-lobby-note`) → lượt chơi `DuelRainEngine` kế thừa `WordRainEngine` (HUD: hai avatar `.wr-team-avatars` + điểm đội, thanh kỷ lục đội, dòng góp `.wr-team-split`) → kết quả `.wr-duel-board`. Quy ước màu: **mình = màu chủ đạo theme, đồng đội = biến `--wr-mate`** (cam `#d97706`; đổi sang xanh ngọc `#0d9488` ở các theme màu chủ đạo cam/vàng/be: apricot-orange, peach, chamomile, cream-sand) — dùng cho thẻ đồng đội phá `.wr-tile.is-taken`, thẻ đồng đội đang gõ `.wr-tile.is-mate-typing` (viền nét đứt + nhãn `.wr-mate-tag` + chữ họ gõ trên gợi ý), điểm `.wr-score-pop.is-mate`, `.wr-split-mate` và lời mời `.wr-duel-invite` (phòng chờ dùng lại khối này cho dải **Vào Lại** `.wr-rejoin` khi mình có lượt đang chơi dở — vào lại được nếu còn ≥ 8 giây, `canRejoinDuel`). Dữ liệu ở Firestore `duels/{roomId}` + `claims/{k}` + `presence/{uid}` qua [`js/core/duel.js`](../js/core/duel.js); danh sách phòng chờ cần index `status ASC + createdAt DESC` (`firestore.indexes.json`); lịch thẻ tất định (`duelTile`, `duelLanes`) ở `word-rain-rules.js`.
 
 **Sổ từ sai** (`mistakes.html`) có hai hình thức ôn: **Trắc Nghiệm** (màn kết quả chung, kind `mistakes`) và **Mưa Từ** (`new WordRainEngine(box, { mistakeBank: true, onRestart, backLabel })`: luôn chơi kiểu ôn — gõ đúng mỗi từ một lần, không giới hạn giờ — không tăng số bài kiểm tra, không ghi lịch sử làm bài, không ghi điểm bảng xếp hạng). Số lượng chọn 10/20/30/**Tất cả** (`'all'`); chọn từ nào do [`js/core/practice/mistake-targets.js`](../js/core/practice/mistake-targets.js) quyết định (từ sai nhiều nhất trước). Panel chọn là một khung `.dictionary-controls-panel`, bên trong các nhóm `.mistake-setup-field` nền trắng không viền ([`css/mistakes.css`](../css/mistakes.css)).
 
@@ -238,11 +248,16 @@ Dùng lại class có sẵn trước khi viết CSS mới.
 | Nút đáp án | `.quiz-options-grid > .quiz-option-btn` (+`.correct/.incorrect`) | components.css |
 | Hộp thoại xác nhận/thông báo | `showNotificationModal({ title, message, type, confirmText, secondaryText })` → `Promise<boolean>` | [`notification-modal.js`](../js/components/notification-modal.js) |
 | Toast | `showToast({ message, type, duration })` | notification-modal.js |
+| Dòng hướng dẫn ngắn | `<p class="help-note">` — chỉ chữ muted, từ khoá in đậm màu chủ đạo, không nền, không viền; dùng giải thích thuật ngữ/quy tắc (SRS, Checkpoint, "đã học", cách tính xếp hạng) ngay chỗ người dùng cần. Số liệu trong câu (80%, 20 câu, 3 lần…) lấy từ `policy.js`, không gõ cứng. Đặt khoảng cách bằng class riêng của trang, không `style=""` | components.css |
 | Skeleton loading | `.skeleton-shimmer` | leaderboard.css |
 | Pháo giấy ăn mừng | `launchConfetti(container, { count, duration })` — tự bỏ qua khi bật giảm chuyển động; CSS `.confetti-*` | [`confetti.js`](../js/components/confetti.js) + components.css |
-| Âm thanh hiệu ứng | `sfx.key()`, `sfx.hit(combo)`, `sfx.result()`, `sfx.miss()`, `sfx.wrong()`, `sfx.tick()`, `sfx.milestone()`, `sfx.fanfare()`, `sfx.end()` (Web Audio, không cần file); luôn đi kèm nút tắt âm thanh | [`sfx.js`](../js/shared/sfx.js) |
+| Âm thanh hiệu ứng | `sfx.key()`, `sfx.hit(combo)` (thang ngũ cung liền mạch: nốt đầu của combo sau = nốt cuối combo trước, `comboNotes`), `sfx.result()`, `sfx.miss()`, `sfx.wrong()`, `sfx.tick()`, `sfx.milestone(combo)` (lấp lánh đúng một quãng tám trên nốt cuối của combo — không dùng giai điệu riêng cao hơn, vì tiếng ting kế tiếp sẽ nghe như tụt xuống), `sfx.fanfare()`, `sfx.end()`, `sfx.taken()` (Web Audio, không cần file). Trả lời một câu (Trắc Nghiệm, Ghép Câu, Điền Từ, Sổ từ sai): `sfx.answer(correct, session.streak())` — đúng cao dần theo chuỗi đúng liên tiếp, mỗi 5 câu thêm tiếng mốc; sai "bẹp". Ghép Câu: `sfx.key()` khi đặt/bỏ mảnh từ; Flashcard: `key` khi lật, `hit` khi "Đã thuộc". sfx **tự im** khi tắt "Âm Hiệu Ứng" — không thêm nút loa riêng trong màn chơi | [`sfx.js`](../js/shared/sfx.js) |
+| Giọng đọc | `audioPlayer.speak(text)` khi người dùng **bấm nút loa** (luôn đọc); `audioPlayer.speakAuto(text)` cho mọi lần **tự đọc** (khen ở Trắc Nghiệm, tự đọc câu/từ, đọc từ khi phá thẻ Mưa Từ) — im khi tắt "Giọng Đọc" | [`audio.js`](../js/shared/audio.js) |
+| Công tắc âm thanh | Mục "Âm Thanh" trong menu tài khoản: hai dòng `.toggle-row[role=switch]` (Âm Hiệu Ứng, Giọng Đọc) + `.toggle-switch`; trạng thái `soundPrefs` (`js/core/sound-prefs.js`, localStorage `myenglishlib_sound_prefs`, không đồng bộ tài khoản). Bật lại thì nghe thử (`key` / "Hello") | [`sound-settings.js`](../js/components/sound-settings.js), components.css |
+| Mục Ứng Dụng (cài app + thông báo) | Mục "Ứng Dụng" trong menu tài khoản (`.auth-app-section`): dòng hành động **Cài Ứng Dụng** là `.toggle-row` không có `role=switch` và không `.toggle-switch` (ẩn khi đang mở app đã cài; iOS/Firefox mở modal hướng dẫn), và công tắc **Thông Báo** `.toggle-row[role=switch]` (nhãn đổi thành "Thông Báo Bị Chặn" khi trình duyệt chặn). Chỉ xin quyền khi người dùng bấm; không banner mời cài. Gửi thông báo hệ thống bằng `notifySystem({ title, body, url?, tag? })` (tự bỏ qua khi tab đang hiện hoặc chưa bật) | [`app-settings.js`](../js/components/app-settings.js), [`system-notify.js`](../js/components/system-notify.js), style.css |
+| Công tắc gạt (dùng chung) | `<button class="toggle-row" role="switch" aria-checked>` chứa `.toggle-row-icon`, `.toggle-row-label`, `.toggle-switch`; phẳng, cả dòng là vùng bấm, trạng thái đọc từ `aria-checked` | components.css |
 | Icon | `ICONS.<tên>(size, strokeWidth)` — thêm icon mới vào registry này | [`icons.js`](../js/utils/icons.js) |
-| Màn kết quả bài luyện tập | `renderResultScreen(container, input, handlers)` → `{ destroy() }`; logic thuần `resultLayout(input)`. Class `.rs-card`, `.rs-icon.low/.mid/.high`, `.rs-status.pass/.fail`, `.rs-list > .rs-row`, `.rs-perfect`, `.rs-actions` (1 `.btn-3d-primary`, `.rs-secondary` ≤2 `.btn-3d-secondary`, `.rs-link`) | [`result-screen.js`](../js/components/result-screen.js), components.css |
+| Màn kết quả bài luyện tập | `renderResultScreen(container, input, handlers, { celebrate })` → `{ destroy() }`; vừa làm xong thì tông `high` (≥ 80% / qua Checkpoint) phát `fanfare` + pháo giấy, còn lại `result`; khôi phục kết quả cũ truyền `celebrate: false`; logic thuần `resultLayout(input)`. Class `.rs-card`, `.rs-icon.low/.mid/.high` (dấu tích trần, màu theo mức điểm, không nền tròn), `.rs-status.pass/.fail`, `.rs-list > .rs-row`, `.rs-perfect`, `.rs-actions` (1 `.btn-3d-primary`, `.rs-secondary` ≤2 `.btn-3d-secondary`, `.rs-link`) | [`result-screen.js`](../js/components/result-screen.js), components.css |
 
 - `type` của modal/toast: `warning` · `error` · `info` · `success`.
 - Hộp thoại dùng `showNotificationModal` / `showToast` (giữ đúng style và theme) thay cho `alert()` / `confirm()` của trình duyệt.
@@ -266,7 +281,9 @@ Dùng lại class có sẵn trước khi viết CSS mới.
 - [ ] Mọi màu thương hiệu qua token (§2.1); màu trạng thái theo bảng §2.4.
 - [ ] Đã xem giao diện ở ít nhất 3 theme: `dusty-rose`, `ocean`, `chamomile` (pastel), và thêm override pastel nếu chữ bị chìm.
 - [ ] Font size từ thang §3, bo góc bằng token §4.1.
+- [ ] **Không outline/viền để nhấn mạnh (§4.4):** nhấn bằng màu chủ đạo hoặc in đậm; `<kbd>`, đoạn trích, banner, ghi chú, số liệu không có viền và không có nền.
 - [ ] **Một lớp viền (§4.4):** không khối không-tương-tác nào có hơn một tầng khung (viền hoặc bóng card) tính từ nó lên `body`.
+- [ ] **Icon trần, chữ ngắn (§1):** không nền quanh icon; mỗi ghi chú một ý, không lặp thông tin giữa các khối.
 - [ ] Nút tương tác có bóng 3D + `:active` lún xuống đúng độ sâu.
 - [ ] Đã xem ở 375px và ≥1280px; không cuộn ngang; bottom nav không che nội dung.
 - [ ] Dùng lại class ở §6 trước khi viết CSS mới; CSS mới đặt vào file đúng phạm vi (dùng chung → `components.css`, riêng một trang → file CSS của trang).

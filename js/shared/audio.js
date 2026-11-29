@@ -4,6 +4,7 @@
 // ==========================================================================
 
 import { showToast } from '../components/notification-modal.js';
+import { soundPrefs } from '../core/sound-prefs.js';
 
 class AudioPlayer {
   constructor() {
@@ -27,6 +28,16 @@ class AudioPlayer {
     }
   }
 
+  /**
+   * Đọc TỰ ĐỘNG (không do người dùng bấm nút loa): khen ở Trắc nghiệm, tự đọc câu/từ…
+   * Im khi người dùng tắt "Giọng Đọc" trong menu tài khoản.
+   */
+  speakAuto(text, rate = 0.88) {
+    if (!soundPrefs.isOn('voice')) return;
+    this.speak(text, rate);
+  }
+
+  /** Đọc khi người dùng bấm nút loa — luôn đọc, không theo công tắc "Giọng Đọc" */
   speak(text, rate = 0.88) {
     if (!this.synth) {
       showToast({ message: 'Trình duyệt không hỗ trợ công nghệ phát âm Web Speech.', type: 'warning' });

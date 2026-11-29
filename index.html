@@ -15,6 +15,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23FFCB08'/><circle cx='36' cy='42' r='6' fill='%230F1114'/><circle cx='64' cy='42' r='6' fill='%230F1114'/><path d='M38 60 Q50 72 62 60' stroke='%230F1114' stroke-width='5' fill='none' stroke-linecap='round'/></svg>">
+  <!-- Cài ứng dụng (PWA): manifest + icon iOS; theme-color do js/components/theme.js cập nhật theo theme -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#d93850">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="EnglishLib">
   <script>
     // Set data-theme before first paint (no flash of the wrong theme).
     // Must match normalizeThemeId() in js/components/theme.js.
@@ -62,6 +68,7 @@
         <a href="flashcard.html" class="nav-tab-btn">Thẻ Nhớ</a>
         <a href="test.html" class="nav-tab-btn">Kiểm Tra</a>
         <a href="mistakes.html" class="nav-tab-btn">Từ Sai <span class="badge-mistakes-count nav-badge-auto-hide" id="statMistakesCount" style="margin-left: 4px; font-size: 11px; padding: 2px 7px; border-radius: 10px; background: #e74c3c; color: white; display: none;">0</span></a>
+        <a href="leaderboard.html" class="nav-tab-btn" data-mobile-label="Xếp Hạng">Bảng Xếp Hạng</a>
       </nav>
 
       <!-- AUTH WIDGET -->
@@ -72,18 +79,7 @@
           <div class="auth-skeleton-text"></div>
         </div>
 
-        <!-- Nút đăng nhập (hiện khi chưa login) -->
-        <button id="auth-login-btn" title="Đăng nhập bằng Google">
-          <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
-            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-          </svg>
-          Đăng Nhập
-        </button>
-
-        <!-- Widget user (hiện khi đã login) -->
+        <!-- Widget tài khoản: đã đăng nhập (avatar + tên) hoặc khách ("Khách"); menu có Giao Diện, Âm Thanh, Ứng Dụng, Đăng Nhập/Đăng Xuất -->
         <div id="auth-user-widget" class="widget-stats">
           <button id="auth-user-widget-btn" title="Tài khoản của bạn">
             <img id="auth-user-avatar" src="" alt="Avatar">
@@ -97,14 +93,18 @@
               <span id="auth-dropdown-email"></span>
             </div>
             <div class="auth-theme-section"></div>
-            <a href="leaderboard.html" id="authDropdownRankLink">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
-                <polyline points="17 6 23 6 23 12"></polyline>
+            <div class="auth-sound-section"></div>
+            <div class="auth-app-section"></div>
+            <button id="auth-login-btn" class="auth-menu-action" title="Đăng nhập bằng Google">
+              <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
               </svg>
-              Bảng Xếp Hạng
-            </a>
-            <button id="auth-logout-btn">
+              Đăng Nhập
+            </button>
+            <button id="auth-logout-btn" class="auth-menu-action">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
               Đăng Xuất
             </button>
@@ -112,6 +112,8 @@
         </div>
       </div>
     </header>
+    <script type="module" src="js/components/sound-settings.js"></script>
+    <script type="module" src="js/components/app-settings.js"></script>
     <!-- /shell:header -->
 
     <!-- MAIN ROADMAP CONTAINER -->
@@ -127,6 +129,7 @@
       <div class="mochi-section-header">
         <h2>Bản Đồ 10 Chặng Chinh Phục Cambridge</h2>
       </div>
+      <p class="help-note roadmap-howto" id="roadmapHowTo" hidden></p>
 
       <!-- 10-STAGE ROADMAP TRAIL -->
       <div class="roadmap-container" id="roadmapTrailContainer">

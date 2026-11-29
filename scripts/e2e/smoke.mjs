@@ -89,7 +89,7 @@ async function quizResultRetry(b) {
 /** Stages 1-2 done, stage 3 open: the state a stage 3 checkpoint starts from. */
 const stage3Seed = () => {
   const stages = {};
-  for (let i = 1; i <= 3; i++) stages[i] = { unlocked: true, completed: i < 3, bestScore: i < 3 ? 90 : 0, attempts: i < 3 ? 1 : 0 };
+  for (let i = 1; i <= 3; i++) stages[i] = { completed: i < 3, bestScore: i < 3 ? 90 : 0, attempts: i < 3 ? 1 : 0 };
   return { [STAGES]: stages };
 };
 
@@ -102,22 +102,21 @@ async function playStage3Checkpoint(b, correct) {
 }
 
 async function checkpointBypass(b) {
-  // Positive control: a passed checkpoint must unlock stage 4, or the assertions below prove nothing.
+  // Positive control: a passed checkpoint must complete stage 3, or the assertions below prove nothing.
   const type = await playStage3Checkpoint(b, () => true);
-  assert((await b.storage(STAGES))?.['4']?.unlocked, 'control: passing the stage 3 checkpoint did not unlock stage 4');
+  assert((await b.storage(STAGES))?.['3']?.completed, 'control: passing the stage 3 checkpoint did not complete stage 3');
   await playStage3Checkpoint(b, () => false);
   await b.shot('b-fail');
   let st = await b.storage(STAGES);
-  assert(!st?.['4']?.unlocked, 'stage 4 unlocked after a failed checkpoint');
+  assert(!st?.['3']?.completed, 'stage 3 completed after a failed checkpoint');
   await b.click('[data-rs-id="retry-wrong"]');
   await b.waitFor('.quiz-option-btn');
   await b.waitUntil(`document.querySelector('.quiz-progress-text')`, 'retry progress');
   await playAll(b, type, () => true);
   await b.shot('b-retry');
   st = await b.storage(STAGES);
-  assert(!st?.['4']?.unlocked, 'stage 4 unlocked by retrying wrong answers (checkpoint bypass)');
   assert(!st?.['3']?.completed, 'stage 3 marked completed by a retry-wrong pass');
-  return 'failed checkpoint + all-correct retry keeps stage 4 locked';
+  return 'failed checkpoint + all-correct retry leaves stage 3 not completed';
 }
 
 const SIG = `
@@ -203,6 +202,30 @@ async function pagesLoad(b) {
   await b.mobile(false);
   assert(!problems.length, problems.join(' | '));
   return `${PAGES.length} pages: no console errors, no horizontal scroll at 390px`;
+}
+
+/** Stage locking is gone: every stage is open, one stage is marked "Tiếp Theo", no toggle button. */
+async function roadmapAllOpen(b) {
+  await b.resetStorage();
+  await b.open('index.html');
+  await b.waitFor('.roadmap-stage-card');
+  const r = await b.ev(`
+    const cards = [...document.querySelectorAll('.roadmap-stage-card:not(.mystery-stage-card)')];
+    const links = cards.flatMap(c => [...c.querySelectorAll('.stage-actions-row a')]);
+    return {
+      cards: cards.length,
+      badHref: links.filter(a => !a.getAttribute('href') || a.getAttribute('href') === '#').length,
+      disabled: document.querySelectorAll('[aria-disabled="true"], .roadmap-stage-card.locked, .stage-locked-badge').length,
+      toggle: document.querySelectorAll('#btnToggleUnlockAll, .unlock-toggle-btn, .roadmap-controls-bar').length,
+      nextOn: [...document.querySelectorAll('.stage-next-badge')].map(e => e.closest('.roadmap-stage-card').id)
+    };`);
+  await b.shot('m-roadmap');
+  assert(r.cards === 10, `expected 10 stage cards, got ${r.cards}`);
+  assert(r.badHref === 0, `${r.badHref} stage links without a real href`);
+  assert(r.disabled === 0 && r.toggle === 0, `lock UI still present: ${JSON.stringify(r)}`);
+  assert(r.nextOn.length === 1 && r.nextOn[0] === 'stage-1', `"Tiếp Theo" should mark stage-1 only, got ${r.nextOn}`);
+  assert(!b.errors().length, `console errors ${b.errors().join(' / ')}`);
+  return '10 stages all linked, no lock UI or toggle, "Tiếp Theo" on stage 1';
 }
 
 async function stageQueryParam(b) {
@@ -425,8 +448,8 @@ async function checkpointPassResult(b) {
   assert(await b.count('.rs-status.pass') === 1, 'pass status chip missing');
   assert(await b.count('[data-rs-id="retry-wrong"]') === 0, 'no wrong answers -> no retry button');
   const st = await b.storage(STAGES);
-  assert(st?.['3']?.completed && st['4']?.unlocked, `stage 3 completed / 4 unlocked expected, got ${JSON.stringify(st)}`);
-  return 'title, "Sang Chặng 4" -> flashcard.html?stage=4, stage 3 completed, stage 4 unlocked';
+  assert(st?.['3']?.completed && !st['4'], `stage 3 completed and no stage 4 entry expected, got ${JSON.stringify(st)}`);
+  return 'title, "Sang Chặng 4" -> flashcard.html?stage=4, stage 3 completed (no stage 4 record written)';
 }
 
 async function scrambleResultMobile(b) {
@@ -467,6 +490,7 @@ const SCENARIOS = [
   ['j logout cleanup (no login)', logoutCleanup],
   ['k checkpoint pass result', checkpointPassResult],
   ['l scramble result at 390px', scrambleResultMobile],
+  ['m roadmap: all stages open', roadmapAllOpen],
 ];
 
 const only = process.argv[2]; // optional: letter, e.g. `node scripts/e2e/smoke.mjs c`

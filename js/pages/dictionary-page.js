@@ -56,7 +56,7 @@ class DictionaryPageApp {
       if (container) {
         renderErrorBoundary(container, {
           title: 'Không thể tải từ vựng',
-          message: 'Không thể kết nối đến máy chủ để tải dữ liệu từ điển. Vui lòng thử lại.',
+          message: 'Không tải được từ điển. Kiểm tra mạng rồi thử lại.',
           onRetry: async () => {
             clearVocabularyCache();
             await this.loadData();
@@ -134,7 +134,7 @@ class DictionaryPageApp {
             <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           </div>
           <h3 style="color: var(--secondary-blue); font-size: 20px;">Không tìm thấy từ vựng phù hợp</h3>
-          <p style="color: var(--text-muted); margin-top: 8px;">Vui lòng thử từ khóa tìm kiếm hoặc bộ lọc khác.</p>
+          <p style="color: var(--text-muted); margin-top: 8px;">Thử từ khóa hoặc bộ lọc khác.</p>
         </div>
       `;
       return;
@@ -156,7 +156,7 @@ class DictionaryPageApp {
                 <button class="icon-btn btn-speak" data-word="${escapeHtml(w.word)}" title="Nghe phát âm">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
                 </button>
-                <button class="icon-btn favorite ${isLearned ? 'learned' : ''} ${!isLearned && isFav ? 'active' : ''}" data-id="${w.id}" title="${isLearned ? 'Đã thuộc từ này' : (isFav ? 'Bỏ lưu yêu thích' : 'Lưu từ yêu thích')}" ${isLearned ? 'disabled aria-disabled="true"' : ''}>
+                <button class="icon-btn favorite ${isLearned ? 'learned' : ''} ${!isLearned && isFav ? 'active' : ''}" data-id="${w.id}" title="${isLearned ? 'Đã học từ này (dấu tích xanh)' :(isFav ? 'Bỏ lưu yêu thích' : 'Lưu từ yêu thích')}" ${isLearned ? 'disabled aria-disabled="true"' : ''}>
                   ${isLearned
                     ? `<svg class="check-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`
                     : `<svg class="heart-icon" width="17" height="17" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`
@@ -186,6 +186,9 @@ class DictionaryPageApp {
     const loadMoreBtn = document.getElementById('btnLoadMore');
     if (loadMoreBtn) {
       loadMoreBtn.style.display = endIndex < total ? 'inline-flex' : 'none';
+      // Nút hiện toàn bộ phần còn lại (không phải thêm từng trang), nên nói rõ số từ
+      const label = loadMoreBtn.querySelector('.load-more-label');
+      if (label) label.textContent = `Hiện Nốt ${total - batch.length} Từ Còn Lại`;
     }
 
     grid.querySelectorAll('.btn-speak').forEach(btn => {

@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 
 import {
   PRACTICE_TYPES, STATUSES, parseCount, parseStage, parseSetup, resolveCount,
-  selectWords, statusSuffix, modeLabel, scopeBadgeText, setupToSearch
+  selectWords, statusSuffix, statusHelp, isRankedWordRain, modeLabel, scopeBadgeText, setupToSearch
 } from '../js/core/practice/setup.js';
 import {
-  TOTAL_STAGES, CHECKPOINT_PASS_PERCENT, CHECKPOINT_QUESTION_COUNT, DEFAULT_QUESTION_COUNT
+  TOTAL_STAGES, CHECKPOINT_PASS_PERCENT, CHECKPOINT_QUESTION_COUNT, DEFAULT_QUESTION_COUNT, RESOLVE_STREAK
 } from '../js/core/progress/policy.js';
 
 const DEFAULT_SETUP = {
@@ -334,5 +334,21 @@ describe('setupToSearch', () => {
       assert.deepEqual(parseSetup(q), s, q);
       assert.deepEqual(parseSetup('?' + q), s, q);
     }
+  });
+});
+
+describe('statusHelp / isRankedWordRain', () => {
+  test('mọi trạng thái đều có lời giải thích, trạng thái lạ rơi về "all"', () => {
+    for (const s of STATUSES) assert.ok(statusHelp(s).length > 10, s);
+    assert.equal(statusHelp('bogus'), statusHelp('all'));
+  });
+  test('giải thích "từ sai" dùng đúng ngưỡng gỡ khỏi sổ', () => {
+    assert.match(statusHelp('mistakes'), new RegExp(`${RESOLVE_STREAK} lần`));
+  });
+  test('chỉ "Tất cả" + "Tất cả chặng" mới tính xếp hạng', () => {
+    assert.equal(isRankedWordRain({ stage: 'all', status: 'all' }), true);
+    assert.equal(isRankedWordRain({ stage: 3, status: 'all' }), false);
+    assert.equal(isRankedWordRain({ stage: 'all', status: 'due' }), false);
+    assert.equal(isRankedWordRain(), false);
   });
 });

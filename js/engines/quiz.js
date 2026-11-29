@@ -5,6 +5,7 @@
 // ==========================================================================
 
 import { audioPlayer } from '../shared/audio.js';
+import { sfx } from '../shared/sfx.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { shuffle } from '../utils/shuffle.js';
 import { createPracticeSession, restorePracticeSession } from '../core/session/practice-session.js';
@@ -116,7 +117,7 @@ export class QuizController {
     this.session = session;
 
     if (session.isFinished()) {
-      this.renderResult(session.finish()); // kết quả cache — không ghi nhận lại
+      this.renderResult(session.finish(), { celebrate: false }); // kết quả cache — không ghi nhận lại, không ăn mừng lại
     } else {
       this.renderQuestion(true);
     }
@@ -174,7 +175,8 @@ export class QuizController {
     if (!isCorrect) details.selectedOptionId = optionId;
     this.session.answer(isCorrect, { selectedId: optionId }, details);
 
-    audioPlayer.speak(isCorrect ? 'Excellent!' : 'Nice try!');
+    sfx.answer(isCorrect, this.session.streak());
+    audioPlayer.speakAuto(isCorrect ? 'Excellent!' : 'Nice try!');
     this.applyAnsweredState(q, optionId, false);
     this.notifyStateChange();
   }
@@ -314,7 +316,7 @@ export class QuizController {
         audioPlayer.speak(q.target.word);
       });
       if (!isRestoring && !cur.answer) {
-        audioPlayer.speak(q.target.word);
+        audioPlayer.speakAuto(q.target.word);
       }
     }
 
@@ -358,7 +360,7 @@ export class QuizController {
     };
   }
 
-  renderResult(result) {
+  renderResult(result, { celebrate = true } = {}) {
     this.resultScreen?.destroy?.();
     const handlers = {
       retryWrong: () => this.retryWrong(),
@@ -367,6 +369,6 @@ export class QuizController {
     if (typeof this.onReconfigure === 'function') {
       handlers.reconfigure = () => this.onReconfigure();
     }
-    this.resultScreen = renderResultScreen(this.container, this.buildResultInput(result), handlers);
+    this.resultScreen = renderResultScreen(this.container, this.buildResultInput(result), handlers, { celebrate });
   }
 }

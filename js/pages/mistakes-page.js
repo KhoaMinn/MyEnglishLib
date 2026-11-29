@@ -9,6 +9,7 @@
 import { storage, updateHeaderStats, STORAGE_KEYS } from '../core/storage.js';
 import { getVocabularyWords } from '../utils/data-loader.js';
 import { audioPlayer } from '../shared/audio.js';
+import { sfx } from '../shared/sfx.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { shuffle } from '../utils/shuffle.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
@@ -27,7 +28,7 @@ import {
 /** Nhãn ô chọn theo hình thức: trắc nghiệm đếm "câu", Mưa Từ đếm "từ". */
 const FORMAT_UI = {
   quiz: { desc: 'Chọn nghĩa đúng trong 4 đáp án', countLabel: 'Số Lượng Câu Hỏi', unit: 'câu' },
-  'word-rain': { desc: 'Gõ từ tiếng Anh trước khi nghĩa rơi chạm đáy · gõ đúng mỗi từ một lần là xong', countLabel: 'Số Lượng Từ', unit: 'từ' }
+  'word-rain': { desc: 'Gõ từ tiếng Anh trước khi nghĩa chạm đáy', countLabel: 'Số Lượng Từ', unit: 'từ' }
 };
 
 const STORAGE_KEY_MISTAKE_PRACTICE = 'myenglishlib_active_mistake_practice';
@@ -160,7 +161,7 @@ class MistakePracticeRunner {
     this.resolvedIds = new Set(resolved.filter(id => typeof id === 'number'));
 
     if (session.isFinished()) {
-      this.showSummary(session.finish());
+      this.showSummary(session.finish(), { celebrate: false });
     } else {
       this.renderQuestion();
     }
@@ -255,7 +256,7 @@ class MistakePracticeRunner {
       });
       if (!answer) {
         try {
-          audioPlayer.speak(q.target.word);
+          audioPlayer.speakAuto(q.target.word);
         } catch (e) {}
       }
     }
@@ -282,6 +283,7 @@ class MistakePracticeRunner {
       : { type: 'mistake_practice', mode: q.type, selectedOptionId: selectedId };
     const { recorded } = this.session.answer(isCorrect, { selectedId }, details);
     if (!recorded) return;
+    sfx.answer(isCorrect, this.session.streak());
 
     if (isCorrect && this.consecutiveCorrect(q.targetId) >= RESOLVE_STREAK) {
       this.resolvedIds.add(q.targetId);
@@ -360,7 +362,7 @@ class MistakePracticeRunner {
   }
 
   /** Màn kết quả chung (js/components/result-screen.js), kind 'mistakes'. */
-  showSummary(result) {
+  showSummary(result, { celebrate = true } = {}) {
     if (this.onComplete) this.onComplete(result);
 
     const wrongItems = (result.wrong || []).map(({ question: q, payload }) => {
@@ -394,7 +396,7 @@ class MistakePracticeRunner {
       // Luyện lượt mới: cùng số câu, lấy lại các từ còn sai (start() lọc theo từ điển)
       restart: () => this.start(this.activeMistakes(), count),
       backToList: () => { if (this.onBackToList) this.onBackToList(); }
-    });
+    }, { celebrate });
   }
 
   destroyResultView() {
@@ -693,7 +695,7 @@ class MistakesPageApp {
             Không Tải Được Dữ Liệu Từ Vựng
           </h3>
           <p style="font-size: 15px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5;">
-            Đã có lỗi khi tải từ điển nên chưa thể hiển thị danh sách từ sai. Tiến độ của bạn vẫn được giữ nguyên — hãy kiểm tra kết nối mạng rồi tải lại trang.
+            Không tải được từ điển. Tiến độ vẫn được giữ, hãy tải lại trang.
           </p>
           <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
             <button type="button" class="btn-3d-primary" id="btnReloadMistakes" style="font-size: 14.5px; padding: 10px 22px;">
@@ -726,6 +728,13 @@ class MistakesPageApp {
     });
     updateHeaderStats();
 
+    // Giải thích cách một từ rời khỏi sổ (nhãn "Đúng n/3 lần kiểm tra" trên thẻ không tự nói rõ)
+    const resolveNote = document.getElementById('mistakeResolveNote');
+    if (resolveNote) {
+      resolveNote.hidden = activeCount === 0;
+      resolveNote.innerHTML = `Đúng <strong>${RESOLVE_STREAK} lần liên tiếp</strong> thì từ được gỡ khỏi sổ.`;
+    }
+
     // Cập nhật trạng thái nút Luyện Lại
     if (activeCount === 0) {
       this.setPracticeButtonEnabled(btnPractice, false, 'Hiện không có từ nào cần luyện lại');
@@ -747,7 +756,7 @@ class MistakesPageApp {
             Danh Sách Từ Sai Đang Trống!
           </h3>
           <p style="font-size: 15px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5;">
-            Tuyệt vời! Bạn không có từ vựng nào cần sửa lại. Hãy tiếp tục học và làm bài kiểm tra nhé!
+            Tuyệt vời, bạn không có từ sai nào!
           </p>
           <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
             <a href="flashcard.html" class="btn-3d-primary" style="font-size: 14.5px; padding: 10px 22px; text-decoration: none;">
@@ -814,7 +823,7 @@ class MistakesPageApp {
               </span>
 
               <span class="badge-consecutive-progress">
-                Đúng ${consecutive}/${RESOLVE_STREAK} lần kiểm tra
+                Đúng liên tiếp ${consecutive}/${RESOLVE_STREAK}
               </span>
             </div>
 

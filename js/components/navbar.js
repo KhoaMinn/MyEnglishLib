@@ -40,7 +40,7 @@ function injectMobileBottomNav() {
         label += node.textContent;
       }
     });
-    label = label.trim() || link.textContent.replace(/[0-9]/g, '').trim();
+    label = link.dataset.mobileLabel || label.trim() || link.textContent.replace(/[0-9]/g, '').trim();
 
     const icon = BOTTOM_NAV_ICONS[pageFile] || '';
     const isMistakesTab = pageFile === 'mistakes.html';

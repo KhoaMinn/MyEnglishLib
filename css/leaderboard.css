@@ -254,13 +254,11 @@
 .podium-user-tag.status-online {
   color: #15803d;
   background: #dcfce7;
-  border: 1px solid #bbf7d0;
 }
 
 .podium-user-tag.status-offline {
   color: #64748b;
   background: #f1f5f9;
-  border: 1px solid #e2e8f0;
 }
 
 .status-indicator-dot {
@@ -390,7 +388,6 @@
   display: flex;
   align-items: center;
   background: var(--theme-subtle-bg);
-  border: 1.5px solid var(--theme-subtle-border);
   border-radius: 18px;
   padding: 14px 20px;
   transition: all 0.2s ease;
@@ -398,15 +395,11 @@
 
 .leaderboard-row:hover {
   background: #ffffff;
-  border-color: var(--theme-hover-border);
   transform: translateX(4px);
-  box-shadow: 0 4px 14px rgba(var(--primary-rgb), 0.08);
 }
 
 .leaderboard-row.is-current-user {
   background: var(--theme-chip-bg);
-  border-color: var(--primary-blue);
-  box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.18);
 }
 
 .row-rank {
@@ -514,7 +507,6 @@
   padding: 18px 24px;
   color: #ffffff;
   box-shadow: 0 6px 0 0 var(--primary-shadow-blue), 0 12px 28px rgba(var(--primary-rgb), 0.25);
-  border: 2px solid var(--theme-rank-border);
 }
 
 .my-rank-left {
@@ -529,7 +521,6 @@
   background: rgba(255, 255, 255, 0.2);
   padding: 4px 12px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .my-rank-avatar-wrap .avatar-circle,

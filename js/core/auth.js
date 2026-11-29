@@ -157,8 +157,17 @@ class AuthManager {
         });
       } else if (err.code === 'auth/cancelled-popup-request') {
         console.log('Thao tác đăng nhập trước đó đã bị hủy');
-      } else {
+      } else if (err.code === 'auth/unauthorized-domain') {
+        const host = window.location.hostname;
         console.error('Lỗi đăng nhập Google:', err);
+        showNotificationModal({
+          title: 'Tên miền chưa được cho phép',
+          message: `Firebase chưa cho phép đăng nhập từ "${host}". Hãy mở trang bằng http://localhost:5173 (thay vì 127.0.0.1), hoặc thêm "${host}" vào Authentication → Settings → Authorized domains trong Firebase Console.`,
+          type: 'error',
+          confirmText: 'Đã hiểu'
+        });
+      } else {
+        console.error('Lỗi đăng nhập Google:', err.code, err);
         showNotificationModal({
           title: 'Đăng nhập không thành công',
           message: 'Đã có sự cố xảy ra trong quá trình đăng nhập Google. Vui lòng thử lại sau giây lát.',
@@ -217,6 +226,9 @@ class AuthManager {
     stopSync();
     setCurrentUser(null);
 
+    // Còn thay đổi chưa đẩy lên cloud (offline / hết phiên)? Giữ bản sao cho lần đăng nhập sau.
+    backupUnsyncedProgress();
+
     // Reset toàn bộ tiến độ local về ban đầu ("chưa có gì")
     storage.resetToDefault();
     studyTimer.reset();
@@ -226,9 +238,6 @@ class AuthManager {
 
     // Thông báo toàn bộ app cập nhật UI ngay lập tức không cần F5
     eventBus.emit(EVENTS.AUTH_STATE_CHANGED, {
-    // Còn thay đổi chưa đẩy lên cloud (offline / hết phiên)? Giữ bản sao cho lần đăng nhập sau.
-    backupUnsyncedProgress();
-
       user: null, isSynced: true
     });
     console.log('[Auth] Đã đăng xuất & trả tiến độ về trạng thái ban đầu ✓');
@@ -245,10 +254,17 @@ class AuthManager {
     // Ẩn skeleton khi auth đã resolve
     if (skeleton) skeleton.style.display = 'none';
 
+    // Widget luôn hiện: đã đăng nhập → avatar + tên; khách → avatar mặc định + "Khách".
+    // Menu của cả hai có Giao Diện + Âm Thanh; nút cuối là Đăng Xuất hoặc Đăng Nhập.
+    if (userWidget) {
+      userWidget.style.display = 'flex';
+      userWidget.classList.toggle('is-guest', !user);
+    }
+    const dropdownName = document.getElementById('auth-dropdown-name');
+    const dropdownEmail = document.getElementById('auth-dropdown-email');
+
     if (user) {
-      // Đã đăng nhập → hiện widget avatar + tên, ẩn nút đăng nhập
       if (loginBtn) loginBtn.style.display = 'none';
-      if (userWidget) userWidget.style.display = 'flex';
 
       if (userAvatar) {
         const DEFAULT_AVATAR = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23a0aab4'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%23dde3e9'/%3E%3Cellipse cx='32' cy='56' rx='20' ry='16' fill='%23dde3e9'/%3E%3C/svg%3E`;
@@ -260,29 +276,20 @@ class AuthManager {
         userName.textContent = firstName;
       }
 
-      const dropdownName = document.getElementById('auth-dropdown-name');
-      const dropdownEmail = document.getElementById('auth-dropdown-email');
       if (dropdownName) dropdownName.textContent = user.displayName || 'User';
       if (dropdownEmail) dropdownEmail.textContent = user.email || '';
 
-      const rankLink = document.getElementById('authDropdownRankLink');
-      if (rankLink) {
-        const isRankPage = window.location.pathname.endsWith('leaderboard.html') || window.location.pathname.endsWith('leaderboard');
-        if (isRankPage) {
-          rankLink.classList.add('active');
-        } else {
-          rankLink.classList.remove('active');
-        }
-      }
-
       if (logoutBtn) logoutBtn.style.display = 'flex';
     } else {
-      // Chưa đăng nhập → hiện nút đăng nhập, ẩn widget avatar
-      if (loginBtn) loginBtn.style.display = 'inline-flex';
-      if (userWidget) {
-        userWidget.style.display = 'none';
-        userWidget.classList.remove('is-open');
+      if (userAvatar) {
+        userAvatar.src = GUEST_AVATAR;
+        userAvatar.alt = 'Khách';
       }
+      if (userName) userName.textContent = 'Khách';
+      if (dropdownName) dropdownName.textContent = 'Chưa đăng nhập';
+      if (dropdownEmail) dropdownEmail.textContent = 'Tiến độ chỉ lưu trên máy này';
+      if (loginBtn) loginBtn.style.display = 'flex';
+      if (logoutBtn) logoutBtn.style.display = 'none';
     }
   }
 }
@@ -291,33 +298,29 @@ export const authManager = (typeof window !== 'undefined' && window.__authManage
   ? window.__authManagerInstance
   : new AuthManager();
 
+/** Avatar của khách: hình người trắng trên nền trong (nền tint lấy theo theme qua CSS .is-guest) */
+const GUEST_AVATAR = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='25' r='11' fill='%23ffffff'/%3E%3Cpath d='M12 56c2-11 10-17 20-17s18 6 20 17z' fill='%23ffffff'/%3E%3C/svg%3E`;
+
 // ---- Auto-bind navbar buttons after DOM ready (idempotent) ----
 function bindAuthButtons() {
   const loginBtn = document.getElementById('auth-login-btn');
   const logoutBtn = document.getElementById('auth-logout-btn');
   const userWidget = document.getElementById('auth-user-widget');
-  const rankLink = document.getElementById('authDropdownRankLink');
 
   // Khởi tạo trạng thái ban đầu:
   const activeOrCachedUser = authManager.currentUser || getCachedUser();
   if (activeOrCachedUser) {
     authManager._updateNavbarUI(activeOrCachedUser);
-  } else {
-    if (userWidget) userWidget.style.display = 'none';
-    if (loginBtn) loginBtn.style.display = 'inline-flex';
   }
-
-  if (rankLink && !rankLink._hasAuthBound) {
-    rankLink._hasAuthBound = true;
-    rankLink.addEventListener('click', () => {
-      if (userWidget) userWidget.classList.remove('is-open');
-    });
-  }
+  // Khách: chờ Firebase báo trạng thái (skeleton vẫn hiện) rồi mới vẽ widget "Khách",
+  // để người đã đăng nhập (chưa có cache) không thấy "Khách" chớp qua.
 
   if (loginBtn && !loginBtn._hasAuthBound) {
     loginBtn._hasAuthBound = true;
     loginBtn.addEventListener('click', (e) => {
       e.preventDefault();
+      e.stopPropagation();
+      if (userWidget) userWidget.classList.remove('is-open');
       authManager.signInWithGoogle();
     });
   }
@@ -332,7 +335,7 @@ function bindAuthButtons() {
     });
   }
 
-  // Toggle user dropdown (chỉ hoạt động khi đã đăng nhập)
+  // Mở/đóng menu tài khoản (cả khi chưa đăng nhập)
   const userWidgetBtn = document.getElementById('auth-user-widget-btn');
   // Chỉ 1 dropdown mở tại 1 thời điểm; click ngoài / Escape do dropdowns.js xử lý
   if (userWidgetBtn && userWidget && !userWidgetBtn._hasAuthBound) {

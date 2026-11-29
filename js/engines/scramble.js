@@ -5,6 +5,7 @@
 // ==========================================================================
 
 import { audioPlayer } from '../shared/audio.js';
+import { sfx } from '../shared/sfx.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { shuffle } from '../utils/shuffle.js';
 import { createPracticeSession, restorePracticeSession } from '../core/session/practice-session.js';
@@ -143,7 +144,7 @@ export class ScrambleEngine {
     this.session = session;
 
     if (session.isFinished()) {
-      this.renderCompletionScreen(session.finish());
+      this.renderCompletionScreen(session.finish(), { celebrate: false });
       return true;
     }
 
@@ -230,7 +231,7 @@ export class ScrambleEngine {
 
     // Auto-speak if English source prompt
     if (q.type !== 'vi_to_en' && !isRestoring && !this.isAnswered) {
-      audioPlayer.speak(q.example_en);
+      audioPlayer.speakAuto(q.example_en);
     }
   }
 
@@ -318,6 +319,10 @@ export class ScrambleEngine {
             </span>
           </div>
 
+          <div class="quiz-prompt-label">
+            ${isViToEn ? 'Ghép các từ thành câu tiếng Anh có nghĩa như câu dưới' : 'Ghép các từ thành câu tiếng Việt có nghĩa như câu dưới'}
+          </div>
+
           <div class="scramble-bubble-container">
             <div class="scramble-avatar-circle" aria-hidden="true">
               <div class="scramble-avatar-fallback">
@@ -394,6 +399,7 @@ export class ScrambleEngine {
       this.traySlots[fromIdx] = null;
     }
     this.traySlots[slotIndex] = uid;
+    sfx.key();
     this.updateTrayAndBank(uid);
   }
 
@@ -405,6 +411,7 @@ export class ScrambleEngine {
     const temp = this.traySlots[slotIndexA];
     this.traySlots[slotIndexA] = this.traySlots[slotIndexB];
     this.traySlots[slotIndexB] = temp;
+    sfx.key();
     this.updateTrayAndBank(this.traySlots[slotIndexB]);
   }
 
@@ -456,6 +463,7 @@ export class ScrambleEngine {
     }
 
     this.traySlots[targetIndex] = uid;
+    sfx.key();
     this.updateTrayAndBank(uid);
   }
 
@@ -463,6 +471,7 @@ export class ScrambleEngine {
     if (this.isAnswered) return;
     if (slotIndex >= 0 && slotIndex < this.traySlots.length) {
       this.traySlots[slotIndex] = null;
+      sfx.key();
       this.updateTrayAndBank();
     }
   }
@@ -1071,12 +1080,13 @@ export class ScrambleEngine {
 
     this.isAnswered = true;
     this.isCorrect = res.correct;
+    sfx.answer(this.isCorrect, this.session.streak());
 
     if (this.isCorrect) {
       // Speak English target sentence
-      audioPlayer.speak(q.example_en);
+      audioPlayer.speakAuto(q.example_en);
     } else {
-      audioPlayer.speak('Check the answer');
+      audioPlayer.speakAuto('Check the answer');
     }
 
     this.renderFeedbackBar();
@@ -1100,7 +1110,7 @@ export class ScrambleEngine {
   }
 
   /** Màn kết quả dùng component chung (js/components/result-screen.js). */
-  renderCompletionScreen(result) {
+  renderCompletionScreen(result, { celebrate = true } = {}) {
     const { score, total, wrong = [], isRetry, isCheckpoint, checkpoint } = result;
     const rawStage = this.session?.meta?.stageId;
     const stageId = rawStage === undefined || rawStage === null || rawStage === '' || !Number.isFinite(Number(rawStage))
@@ -1137,7 +1147,7 @@ export class ScrambleEngine {
       reconfigure: () => {
         if (typeof this.onReconfigure === 'function') this.onReconfigure();
       }
-    });
+    }, { celebrate });
   }
 
   _destroyResultScreen() {

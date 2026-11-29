@@ -577,3 +577,9 @@
     width: 100% !important;
   }
 }
+
+/* Dòng hướng dẫn trong thẻ đề (dùng lại .quiz-prompt-label) */
+.scramble-prompt-card .quiz-prompt-label {
+  text-align: center;
+  margin-bottom: 16px;
+}
