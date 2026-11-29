@@ -82,7 +82,7 @@ body:has(#flashcardContainer) .controls-panel {
 .search-input-wrapper input {
   width: 100%;
   font-family: var(--font-family-base);
-  font-size: 15.5px;
+  font-size: 16px; /* < 16px thì Safari iOS tự phóng to trang khi chạm vào ô */
   font-weight: 600;
   padding: 13px 44px 13px 48px;
   border-radius: var(--radius-pill);
