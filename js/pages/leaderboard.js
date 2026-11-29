@@ -26,8 +26,9 @@ import {
   rankOf,
   rankFromGreaterCount,
   toMillis,
-  isOnline,
-  minutesSinceActive,
+  activityStatus,
+  isRankVisible,
+  LEADERBOARD_TOP,
   createThrottle
 } from '../core/leaderboard-rank.js';
 
@@ -107,7 +108,7 @@ class LeaderboardController {
     return {
       id,
       uid: id,
-      displayName: user ? (user.displayName || 'Học viên') : 'Bạn (Chưa đăng nhập)',
+      displayName: user ? (user.displayName || 'Học viên') : 'Bạn',
       photoURL: user ? (user.photoURL || '') : '',
       isCurrentUser: true,
       isGuest: !user,
@@ -127,41 +128,15 @@ class LeaderboardController {
     return 'Tân Binh Khởi Động';
   }
 
-  // Định dạng trạng thái hoạt động trực quan
+  // Trạng thái dưới tên: logic ở activityStatus (core) để mọi chỗ hiện cùng một chữ
   formatActivityStatus(user) {
-    if (user.isCurrentUser || isOnline(user)) {
-      return {
-        isOnline: true,
-        text: 'Đang hoạt động'
-      };
-    }
+    return activityStatus(user);
+  }
 
-    // null: không có mốc hợp lệ (thiếu, hoặc nằm ở tương lai -> bỏ qua)
-    const diffMins = minutesSinceActive(user);
-    if (diffMins === null) {
-      return { isOnline: false, text: 'Hoạt động gần đây' };
-    }
-
-    if (diffMins < 60) {
-      return {
-        isOnline: false,
-        text: `Hoạt động ${diffMins} phút trước`
-      };
-    }
-
-    const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) {
-      return {
-        isOnline: false,
-        text: `Hoạt động ${diffHours} giờ trước`
-      };
-    }
-
-    const diffDays = Math.floor(diffHours / 24);
-    return {
-      isOnline: false,
-      text: `Hoạt động ${diffDays} ngày trước`
-    };
+  // Tên + nhãn "(Bạn)" (khách đã tên "Bạn" thì không thêm)
+  nameHtml(user) {
+    const you = user.isCurrentUser && !user.isGuest ? ' <span class="tag-you">(Bạn)</span>' : '';
+    return `<span class="name-text">${escapeHtml(user.displayName)}</span>${you}`;
   }
 
   // Document Firestore -> hàng hiển thị. Định danh theo doc id (KHÔNG tin field `uid` trong body).
@@ -384,32 +359,6 @@ class LeaderboardController {
             </div>
           </div>
         </div>
-
-        <!-- MY RANK SKELETON BANNER -->
-        <div class="my-rank-banner leaderboard-skeleton-banner">
-          <div class="my-rank-left">
-            <div class="my-rank-pos" style="opacity: 0.6;">#-</div>
-            <div class="skeleton-shimmer on-color skeleton-banner-avatar"></div>
-            <div class="my-rank-info">
-              <div class="skeleton-shimmer on-color skeleton-banner-name"></div>
-              <div class="skeleton-shimmer on-color skeleton-banner-badge"></div>
-            </div>
-          </div>
-          <div class="my-rank-stats">
-            <div class="stat-bubble">
-              <div class="skeleton-shimmer on-color skeleton-stat-label"></div>
-              <div class="skeleton-shimmer on-color skeleton-stat-val"></div>
-            </div>
-            <div class="stat-bubble">
-              <div class="skeleton-shimmer on-color skeleton-stat-label" style="width: 58px;"></div>
-              <div class="skeleton-shimmer on-color skeleton-stat-val" style="width: 50px;"></div>
-            </div>
-            <div class="stat-bubble">
-              <div class="skeleton-shimmer on-color skeleton-stat-label"></div>
-              <div class="skeleton-shimmer on-color skeleton-stat-val" style="width: 35px;"></div>
-            </div>
-          </div>
-        </div>
       </div>
     `;
   }
@@ -444,7 +393,7 @@ class LeaderboardController {
             </div>
           </div>
 
-          ${this.renderMyRankBanner(myData, myRank)}
+          ${this.renderSelfRow(myData, myRank)}
         </div>
       `;
       bindAvatarFallback(this.container);
@@ -454,7 +403,7 @@ class LeaderboardController {
     const top1 = sorted[0] || null;
     const top2 = sorted[1] || null;
     const top3 = sorted[2] || null;
-    const restList = sorted.slice(3, 20);
+    const restList = sorted.slice(3, LEADERBOARD_TOP);
 
     this.container.innerHTML = `
       <div class="leaderboard-card-wrapper">
@@ -485,8 +434,8 @@ class LeaderboardController {
           </div>
         ` : ''}
 
-        <!-- MY RANK FIXED CARD -->
-        ${this.renderMyRankBanner(myData, myRank)}
+        <!-- HÀNG CỦA BẠN (chỉ khi không nằm trong bảng) -->
+        ${isRankVisible(myRank) ? '' : this.renderSelfRow(myData, myRank)}
       </div>
     `;
     bindAvatarFallback(this.container);
@@ -531,10 +480,10 @@ class LeaderboardController {
           <span class="podium-medal-badge medal-${type}">${medalSvg}</span>
         </div>
 
-        <div class="podium-user-name" title="${escapeHtml(user.displayName)}">${escapeHtml(user.displayName)} ${isMe ? '<span class="tag-you">(Bạn)</span>' : ''}</div>
+        <div class="podium-user-name" title="${escapeHtml(user.displayName)}">${this.nameHtml(user)}</div>
         <div class="podium-user-tag ${this.formatActivityStatus(user).isOnline ? 'status-online' : 'status-offline'}">
           <span class="status-indicator-dot"></span>
-          <span>${this.formatActivityStatus(user).text}</span>
+          <span class="status-text">${this.formatActivityStatus(user).text}</span>
         </div>
 
         <div class="podium-main-stat">
@@ -588,10 +537,10 @@ class LeaderboardController {
             ${avatarHtml(user.displayName, user.photoURL, 'avatar-circle-sm')}
           </div>
           <div class="row-user-details">
-            <span class="row-name">${escapeHtml(user.displayName)} ${isMe ? '<span class="tag-you">(Bạn)</span>' : ''}</span>
+            <span class="row-name">${this.nameHtml(user)}</span>
             <span class="row-badge ${this.formatActivityStatus(user).isOnline ? 'status-online' : 'status-offline'}">
               <span class="status-indicator-dot"></span>
-              ${this.formatActivityStatus(user).text}
+              <span class="status-text">${this.formatActivityStatus(user).text}</span>
             </span>
           </div>
         </div>
@@ -607,39 +556,11 @@ class LeaderboardController {
     `;
   }
 
-  renderMyRankBanner(myData, myRank) {
+  // Hàng "của bạn" khi bạn nằm ngoài bảng đang hiện: cùng mẫu hàng, tách bằng nét đứt
+  renderSelfRow(myData, myRank) {
     return `
-      <div class="my-rank-banner ${myData.isCurrentUser ? 'active-user' : ''}" id="myRankBanner">
-        <div class="my-rank-left">
-          <div class="my-rank-pos">#${myRank}</div>
-          <div class="my-rank-avatar-wrap">
-            ${avatarHtml(myData.displayName, myData.photoURL, 'avatar-circle')}
-          </div>
-          <div class="my-rank-info">
-            <div class="my-rank-name">
-              <strong>${escapeHtml(myData.displayName)}</strong>
-            </div>
-            <div class="my-rank-badge ${myData.isGuest ? 'status-offline' : 'status-online'}">
-              <span class="status-indicator-dot"></span>
-              ${myData.isGuest ? 'Chưa đăng nhập, hạng chỉ để tham khảo' : 'Đang hoạt động'}
-            </div>
-          </div>
-        </div>
-
-        <div class="my-rank-stats">
-          <div class="stat-bubble">
-            <span class="stat-label">Đã học</span>
-            <strong class="stat-val">${myData.learnedCount} từ</strong>
-          </div>
-          <div class="stat-bubble">
-            <span class="stat-label">Thời gian</span>
-            <strong class="stat-val">${formatStudyTime(myData.studyTimeSeconds)}</strong>
-          </div>
-          <div class="stat-bubble">
-            <span class="stat-label">Bài kiểm tra</span>
-            <strong class="stat-val">${myData.completedTests} bài</strong>
-          </div>
-        </div>
+      <div class="leaderboard-self" id="myRankBanner">
+        ${this.renderListItem(myData, myRank)}
       </div>
     `;
   }
@@ -653,15 +574,13 @@ class LeaderboardController {
   }
 
   updateUserCardLive() {
-    const banner = document.getElementById('myRankBanner');
-    if (!banner) return;
+    const row = this.container.querySelector('.leaderboard-row.is-current-user');
+    if (!row) return;
     const myData = this.getCurrentUserData();
-    const statVals = banner.querySelectorAll('.stat-val');
-    if (statVals.length >= 3) {
-      statVals[0].textContent = `${myData.learnedCount} từ`;
-      statVals[1].textContent = formatStudyTime(myData.studyTimeSeconds);
-      statVals[2].textContent = `${myData.completedTests} bài`;
-    }
+    const main = row.querySelector('.row-stat-primary');
+    const sub = row.querySelector('.row-sub-stats');
+    if (main) main.innerHTML = this.getMainStatHtml(myData);
+    if (sub) sub.innerHTML = this.getSubStatsText(myData);
   }
 }
 

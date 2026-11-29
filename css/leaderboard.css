@@ -123,6 +123,7 @@
 
 .podium-column {
   flex: 1;
+  min-width: 0;
   max-width: 220px;
   display: flex;
   flex-direction: column;
@@ -195,45 +196,41 @@
   box-shadow: 0 8px 24px rgba(255, 203, 8, 0.35);
 }
 
+/* Huy chương: icon trần ở góc avatar, không nền/viền/bóng (§1) */
 .podium-medal-badge {
   position: absolute;
-  bottom: -4px;
-  right: -4px;
-  background: #ffffff;
-  border: 2px solid var(--theme-subtle-border);
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
+  bottom: -2px;
+  right: -6px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+  line-height: 0;
 }
 
-.podium-medal-badge.medal-gold {
-  border-color: #ffcb08;
-  background: #fffdf5;
-}
-
-.podium-medal-badge.medal-silver {
-  border-color: #b0bec5;
-  background: #f8fafc;
-}
-
-.podium-medal-badge.medal-bronze {
-  border-color: #d7ccc8;
-  background: #faf7f5;
+.podium-medal-badge svg {
+  width: 26px;
+  height: 26px;
 }
 
 .podium-user-name {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
   font-size: 16px;
   font-weight: 700;
   color: #0f1114;
   margin-bottom: 2px;
-  max-width: 180px;
+  max-width: min(180px, 100%);
+  white-space: nowrap;
+}
+
+/* Tên dài: cắt bằng "…" trên một dòng, nhãn "(Bạn)" luôn còn */
+.name-text {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.tag-you {
+  flex-shrink: 0;
 }
 
 .podium-gold .podium-user-name {
@@ -241,27 +238,36 @@
   color: var(--primary-text);
 }
 
-.podium-user-tag {
-  font-size: 11.5px;
-  font-weight: 600;
-  display: inline-flex;
+/* Trạng thái hoạt động: chữ trần một dòng (không pill) */
+.podium-user-tag,
+.row-badge {
+  display: flex;
   align-items: center;
-  justify-content: center;
   gap: 6px;
-  padding: 3px 10px;
-  border-radius: 9999px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.podium-user-tag {
+  justify-content: center;
   margin-bottom: 8px;
-  transition: all 0.2s ease;
+}
+
+.status-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .podium-user-tag.status-online {
   color: #15803d;
-  background: #dcfce7;
 }
 
 .podium-user-tag.status-offline {
   color: #64748b;
-  background: #f1f5f9;
 }
 
 .status-indicator-dot {
@@ -343,7 +349,7 @@
   font-size: 11px;
 }
 
-/* Bục 3D Pedestal */
+/* Bục: khối màu phẳng + cạnh đáy cứng 6px, không bóng mờ (một lớp khung, §4.4) */
 .podium-pedestal {
   width: 100%;
   border-radius: 16px 16px 6px 6px;
@@ -353,30 +359,29 @@
   position: relative;
   font-weight: 700;
   font-size: 32px;
-  color: #ffffff;
 }
 
-.pedestal-rank {
-  opacity: 0.9;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-}
+/* Số hạng: chữ tối cùng tông bục (≥ 3.7:1 trên cả hai đầu gradient), không bóng chữ */
+.pedestal-gold .pedestal-rank { color: #7c2d12; }
+.pedestal-silver .pedestal-rank { color: #1e293b; }
+.pedestal-bronze .pedestal-rank { color: #3e2723; }
 
 .pedestal-gold {
   height: 120px;
   background: linear-gradient(180deg, #ffc837 0%, #ff8008 100%);
-  box-shadow: 0 6px 0 0 #d97706, 0 12px 24px rgba(255, 128, 8, 0.3);
+  box-shadow: 0 6px 0 0 #d97706;
 }
 
 .pedestal-silver {
   height: 90px;
   background: linear-gradient(180deg, #b0bec5 0%, #78909c 100%);
-  box-shadow: 0 6px 0 0 #546e7a, 0 10px 20px rgba(120, 144, 156, 0.2);
+  box-shadow: 0 6px 0 0 #546e7a;
 }
 
 .pedestal-bronze {
   height: 70px;
   background: linear-gradient(180deg, #d7ccc8 0%, #a1887f 100%);
-  box-shadow: 0 6px 0 0 #8d6e63, 0 8px 16px rgba(161, 136, 127, 0.2);
+  box-shadow: 0 6px 0 0 #8d6e63;
 }
 
 /* TOP 4 - 10 LIST */
@@ -400,8 +405,10 @@
   background: #ffffff;
 }
 
-.leaderboard-row.is-current-user {
-  background: var(--theme-chip-bg);
+/* Hàng của bạn: nổi bằng nền tint, không viền (§4.4) */
+.leaderboard-row.is-current-user,
+.leaderboard-row.is-current-user:hover {
+  background: var(--theme-pill-active);
 }
 
 .row-rank {
@@ -416,6 +423,11 @@
   align-items: center;
   gap: 14px;
   flex: 1;
+  min-width: 0;
+}
+
+.row-avatar-box {
+  flex-shrink: 0;
 }
 
 .avatar-circle-sm {
@@ -444,12 +456,16 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .row-name {
+  display: flex;
+  align-items: baseline;
   font-size: 15px;
   font-weight: 700;
   color: #0f1114;
+  white-space: nowrap;
 }
 
 .tag-you {
@@ -457,15 +473,6 @@
   font-size: 12px;
   font-weight: 700;
   margin-left: 4px;
-}
-
-.row-badge {
-  font-size: 11.5px;
-  color: #64748b;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
 }
 
 .row-badge.status-online {
@@ -477,6 +484,8 @@
 }
 
 .row-stat-primary {
+  flex-shrink: 0;
+  white-space: nowrap;
   font-size: 15px;
   color: var(--primary-text);
   text-align: right;
@@ -497,82 +506,10 @@
   margin-left: 20px;
 }
 
-/* MY RANK STICKY BANNER - Chuẩn màu và bóng 3D style.md */
-.my-rank-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  background: var(--theme-rank-gradient);
-  border-radius: 20px;
-  padding: 18px 24px;
-  color: var(--on-primary);
-  box-shadow: 0 6px 0 0 var(--primary-shadow-blue), 0 12px 28px rgba(var(--primary-rgb), 0.25);
-}
-
-.my-rank-left {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.my-rank-pos {
-  font-size: 22px;
-  font-weight: 700;
-  background: rgba(255, 255, 255, 0.2);
-  padding: 4px 12px;
-  border-radius: 12px;
-}
-
-.my-rank-avatar-wrap .avatar-circle,
-.my-rank-avatar-wrap .avatar-placeholder {
-  width: 48px;
-  height: 48px;
-  border-color: #ffffff;
-}
-
-.my-rank-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px;
-}
-
-
-.my-rank-badge {
-  font-size: 12px;
-  opacity: 0.95;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.my-rank-stats {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.stat-bubble {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 6px 14px;
-}
-
-.stat-label {
-  font-size: 15px;
-  opacity: 0.95;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.stat-val {
-  font-size: 15px;
-  font-weight: 700;
+/* Hàng "của bạn" khi nằm ngoài bảng: cùng mẫu .leaderboard-row, tách bằng nét đứt (giống .sb-self) */
+.leaderboard-self {
+  border-top: 2px dashed var(--theme-subtle-border);
+  padding-top: 16px;
 }
 
 /* Responsive */
@@ -617,7 +554,11 @@
 
   .podium-user-name {
     font-size: 13px;
-    max-width: 100px;
+    max-width: 100%;
+  }
+
+  .podium-gold .podium-user-name {
+    font-size: 15px;
   }
 
   .podium-main-stat strong {
@@ -641,13 +582,26 @@
     display: none;
   }
 
-  .my-rank-banner {
-    flex-direction: column;
-    align-items: stretch;
+  .leaderboard-row {
+    padding: 12px 14px;
   }
 
-  .my-rank-stats {
-    justify-content: space-between;
+  .row-rank {
+    width: 34px;
+    flex-shrink: 0;
+  }
+
+  .row-user {
+    gap: 10px;
+  }
+
+  .row-stat-primary {
+    min-width: 0;
+    margin-left: 8px;
+  }
+
+  .podium-user-tag {
+    font-size: 11px;
   }
 }
 
@@ -669,8 +623,7 @@
 }
 
 .podium-column.podium-empty .pedestal-rank {
-  color: #94a3b8;
-  text-shadow: none;
+  color: #64748b;
 }
 
 /* Empty State Card */
@@ -781,45 +734,6 @@
   width: 120px;
   height: 14px;
   margin-left: auto;
-  border-radius: 6px;
-}
-
-/* Skeleton banner at bottom */
-.leaderboard-skeleton-banner {
-  pointer-events: none;
-}
-
-.leaderboard-skeleton-banner .skeleton-banner-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.6);
-  flex-shrink: 0;
-}
-
-.leaderboard-skeleton-banner .skeleton-banner-name {
-  width: 120px;
-  height: 16px;
-  border-radius: 6px;
-}
-
-.leaderboard-skeleton-banner .skeleton-banner-badge {
-  width: 80px;
-  height: 12px;
-  margin-top: 6px;
-  border-radius: 4px;
-}
-
-.leaderboard-skeleton-banner .skeleton-stat-label {
-  width: 50px;
-  height: 12px;
-  border-radius: 4px;
-}
-
-.leaderboard-skeleton-banner .skeleton-stat-val {
-  width: 40px;
-  height: 16px;
-  margin-top: 6px;
   border-radius: 6px;
 }
 

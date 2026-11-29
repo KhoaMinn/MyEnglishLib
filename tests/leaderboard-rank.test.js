@@ -11,7 +11,9 @@ import {
   isOnline,
   minutesSinceActive,
   createThrottle,
-  buildLeaderboardPayload
+  buildLeaderboardPayload,
+  isRankVisible,
+  activityStatus
 } from '../js/core/leaderboard-rank.js';
 
 const NOW = 1_700_000_000_000;
@@ -199,4 +201,26 @@ test('buildLeaderboardPayload: clamps to rule limits, ints only, sanitises strin
   assert.equal(q.learnedCount, 0);
   assert.equal(q.studyTimeSeconds, 0);
   assert.equal(q.badge, '');
+});
+
+test('isRankVisible: only ranks 1..20 are in the visible board', () => {
+  assert.equal(isRankVisible(1), true);
+  assert.equal(isRankVisible(20), true);
+  assert.equal(isRankVisible(21), false);
+  assert.equal(isRankVisible(null), false);
+  assert.equal(isRankVisible('-'), false);
+  assert.equal(isRankVisible(0), false);
+});
+
+test('activityStatus: current user has one consistent status', () => {
+  assert.deepEqual(activityStatus({ isCurrentUser: true, isGuest: true }, NOW), { isOnline: false, text: 'Chưa đăng nhập' });
+  assert.deepEqual(activityStatus({ isCurrentUser: true, isGuest: false }, NOW), { isOnline: true, text: 'Đang hoạt động' });
+});
+
+test('activityStatus: other users by last activity', () => {
+  assert.equal(activityStatus({ lastActive: NOW - MIN }, NOW).isOnline, true);
+  assert.equal(activityStatus({ lastActive: NOW - 11 * MIN }, NOW).text, '11 phút trước');
+  assert.equal(activityStatus({ lastActive: NOW - 3 * 60 * MIN }, NOW).text, '3 giờ trước');
+  assert.equal(activityStatus({ lastActive: NOW - 50 * 60 * MIN }, NOW).text, '2 ngày trước');
+  assert.equal(activityStatus({}, NOW).text, 'Gần đây');
 });

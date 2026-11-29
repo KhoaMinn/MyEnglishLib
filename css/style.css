@@ -1088,9 +1088,18 @@ html.has-cached-user #auth-user-widget {
   box-shadow: 0 0 0 1.5px var(--white), 0 0 0 3px var(--action-blue);
 }
 
+/* Màn cảm ứng: 2 hàng × 5 chấm, mỗi ô ≥ 44×44 (menu rộng tối thiểu 260px: 5 × 46px trong lòng menu) */
 @media (pointer: coarse) {
+  .theme-dot-row {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
   .theme-dot {
     height: 44px;
+  }
+
+  #auth-user-widget .auth-dropdown-menu {
+    min-width: 260px;
   }
 }
 
