@@ -196,7 +196,7 @@ Cảm giác chung: nảy mượt kiểu iOS (lò xo) và Hạt khi người họ
 Tạo trang mới bằng cách **copy một trang có sẵn gần nhất** (trang luyện tập → `test.html`; trang danh sách → `dictionary.html`) rồi sửa phần `<main>`. Phần dùng chung (head, header) **không copy tay** — nó nằm trong [`partials/`](../partials) và được chép vào từng trang bằng `npm run shell` ([`scripts/sync-shell.mjs`](../scripts/sync-shell.mjs)). Khung bắt buộc:
 
 1. `<html lang="vi">`, `<title>MyEnglishLib - ...</title>`, `<meta name="description">`.
-2. `<!-- shell:head --><!-- /shell:head -->` ngay sau `<meta viewport>`: font Quicksand, favicon, script đặt `data-theme` trước khi render (chống nháy màu). Nội dung ở `partials/head.html`.
+2. `<!-- shell:head --><!-- /shell:head -->` ngay sau `<meta name="description">`: thẻ `<meta viewport>` (có `viewport-fit=cover`, nên header và bottom nav tự chừa `env(safe-area-inset-*)`; phần tử `fixed`/`sticky` mới ở mép màn hình cũng phải tính tới các inset này), font Quicksand, favicon, script đặt `data-theme` trước khi render (chống nháy màu). Nội dung ở `partials/head.html`.
 3. `css/style.css` → `css/components.css` → CSS riêng của trang (nếu có). **Không thêm `?v=`** — hosting trả `Cache-Control: no-cache` (xem `firebase.json`), trình duyệt luôn kiểm tra bản mới.
 4. `body > .app-shell > <!-- shell:header active="ten-trang" -->…<!-- /shell:header --> > main.main-container`. `active` là tên file HTML không đuôi; script tự thêm `active` + `aria-current="page"` cho link tương ứng.
 5. Trong `main`: `.mochi-section-header > h2` làm tiêu đề trang, sau đó là nội dung.

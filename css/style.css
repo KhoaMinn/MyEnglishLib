@@ -644,7 +644,8 @@ body {
   background-color: var(--primary-blue);
   border-bottom-left-radius: var(--radius-pill);
   border-bottom-right-radius: var(--radius-pill);
-  padding: 16px clamp(20px, 4vw, 60px);
+  /* env(safe-area-inset-*): viewport-fit=cover (partials/head.html) → không chui dưới tai thỏ / thanh trạng thái */
+  padding: calc(16px + env(safe-area-inset-top)) max(clamp(20px, 4vw, 60px), env(safe-area-inset-right)) 16px max(clamp(20px, 4vw, 60px), env(safe-area-inset-left));
   color: var(--white);
   position: sticky; /* Header đi theo khi cuộn trang */
   top: 0;
@@ -1410,7 +1411,7 @@ html.has-cached-user #auth-user-widget {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 14px 20px;
+    padding: calc(14px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 14px max(20px, env(safe-area-inset-left));
     align-items: center;
   }
   .header-brand {
@@ -1477,7 +1478,7 @@ html.has-cached-user #auth-user-widget {
 
 @media (min-width: 769px) and (max-width: 900px) {
   .mochi-header {
-    padding: 14px 20px;
+    padding: calc(14px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 14px max(20px, env(safe-area-inset-left));
   }
   .mochi-hero-banner {
     flex-direction: column;
@@ -1513,7 +1514,7 @@ html.has-cached-user #auth-user-widget {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 16px;
+    padding: calc(10px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
     gap: 0;
