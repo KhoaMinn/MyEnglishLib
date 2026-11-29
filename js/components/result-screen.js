@@ -202,7 +202,7 @@ function subtitleHtml(layout) {
 }
 
 function rowHtml(item, index, pickedLabel) {
-  const pos = item.pos ? ` <span class="rs-pos">${escapeHtml(item.pos)}</span>` : '';
+  const pos = item.pos ? ` <span class="rs-pos" title="${escapeHtml(item.pos)}">${escapeHtml(item.pos)}</span>` : '';
   const speak = item.speakText
     ? ` <button type="button" class="rs-speak" data-rs-speak="${index}" aria-label="Nghe phát âm">${ICONS.speakerSmall(16, 2.2)}</button>`
     : '';

@@ -134,7 +134,7 @@ class DictionaryPageApp {
             <div class="card-header-row">
               <div class="card-badges">
                 <span class="badge-level ${escapeHtml(w.level).toLowerCase()}">${escapeHtml(w.cambridge_tier)}</span>
-                <span class="badge-pos">${escapeHtml(w.part_of_speech.vi)}</span>
+                <span class="badge-pos" title="${escapeHtml(w.part_of_speech.vi)}">${escapeHtml(w.part_of_speech.vi)}</span>
               </div>
               <div class="card-actions">
                 <button class="icon-btn btn-speak" data-word="${escapeHtml(w.word)}" title="Nghe phát âm">
