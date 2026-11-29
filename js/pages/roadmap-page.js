@@ -4,7 +4,7 @@
 // ==========================================================================
 
 import { getStages, stageOfWord, stageWordCounts } from '../core/practice/stages.js';
-import { storage, updateHeaderStats } from '../core/storage.js';
+import { storage, updateHeaderStats, invalidateProgressCache } from '../core/storage.js';
 import { getVocabularyWords, clearVocabularyCache } from '../utils/data-loader.js';
 import { renderErrorBoundary } from '../components/error-boundary.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
@@ -204,23 +204,31 @@ class RoadmapApp {
   }
 
   /** Mục tiêu hôm nay: vòng tiến độ (từ đã luyện trong ngày / mục tiêu) và chọn mục tiêu (ẩn sẵn). */
-  dailyGoalHtml() {
+  dailyGoalView() {
     const p = dailyGoalProgress(storage.getTodayLearnedCount(), storage.getDailyGoal());
-    const title = p.done ? 'Đạt mục tiêu hôm nay!' : 'Mục tiêu hôm nay';
-    const sub = p.done ? 'Học thêm vẫn được tính' : `Còn ${p.left} từ nữa`;
+    return {
+      p,
+      title: p.done ? 'Đạt mục tiêu hôm nay!' : 'Mục tiêu hôm nay',
+      sub: p.done ? 'Học thêm vẫn được tính' : `Còn ${p.left} từ nữa`,
+      ringLabel: `Đã luyện ${p.count} trên ${p.goal} từ hôm nay`
+    };
+  }
+
+  dailyGoalHtml() {
+    const { p, title, sub, ringLabel } = this.dailyGoalView();
     const chips = DAILY_GOAL_OPTIONS.map(n =>
       `<button type="button" class="chip-btn${n === p.goal ? ' active' : ''}" data-goal="${n}" aria-pressed="${n === p.goal}">${n} từ</button>`
     ).join('');
     return `
         <div class="daily-goal${p.done ? ' is-done' : ''}" style="--goal-ratio: ${p.ratio}">
           <div class="daily-goal-row">
-            <div class="daily-goal-ring" role="img" aria-label="Đã luyện ${p.count} trên ${p.goal} từ hôm nay">
+            <div class="daily-goal-ring" role="img" aria-label="${ringLabel}">
               <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="daily-goal-track" cx="60" cy="60" r="50"></circle><circle class="daily-goal-value" cx="60" cy="60" r="50"></circle></svg>
               <div class="daily-goal-num"><strong>${p.count}</strong><small>/ ${p.goal} từ</small></div>
             </div>
             <div class="daily-goal-text"><strong>${title}</strong><span>${sub}</span></div>
           </div>
-          <button type="button" class="daily-goal-edit" data-goal-edit aria-expanded="false">Đổi mục tiêu</button>
+          <button type="button" class="daily-goal-edit" data-goal-edit aria-expanded="false">Đổi Mục Tiêu</button>
           <div class="daily-goal-picker" data-goal-picker hidden>
             <p class="daily-goal-picker-title">Mỗi ngày bạn muốn luyện bao nhiêu từ?</p>
             <div class="chip-selector">${chips}</div>
@@ -228,7 +236,7 @@ class RoadmapApp {
         </div>`;
   }
 
-  /** "Đổi mục tiêu" và chọn mục tiêu: gắn một lần lên khung tổng quan (nội dung vẽ lại nhiều lần). */
+  /** "Đổi Mục Tiêu" và chọn mục tiêu: gắn một lần lên khung tổng quan (nội dung vẽ lại nhiều lần). */
   bindDailyGoal(container) {
     if (container.dataset.goalBound) return;
     container.dataset.goalBound = '1';
@@ -244,8 +252,27 @@ class RoadmapApp {
       const chip = e.target.closest('[data-goal]');
       if (chip) {
         storage.setDailyGoal(Number(chip.dataset.goal));
-        this.renderOverallSummary();
+        this.updateDailyGoal(container);
       }
+    });
+  }
+
+  /** Đổi mục tiêu: sửa vòng và chữ tại chỗ (không vẽ lại khung): vòng không chạy lại từ 0, ô chọn vẫn mở. */
+  updateDailyGoal(container) {
+    const box = container.querySelector('.daily-goal');
+    if (!box) { this.renderOverallSummary(); return; }
+    const { p, title, sub, ringLabel } = this.dailyGoalView();
+    box.classList.toggle('is-done', p.done);
+    box.style.setProperty('--goal-ratio', String(p.ratio));
+    box.querySelector('.daily-goal-ring')?.setAttribute('aria-label', ringLabel);
+    const num = box.querySelector('.daily-goal-num');
+    if (num) num.innerHTML = `<strong>${p.count}</strong><small>/ ${p.goal} từ</small>`;
+    const text = box.querySelector('.daily-goal-text');
+    if (text) text.innerHTML = `<strong>${title}</strong><span>${sub}</span>`;
+    box.querySelectorAll('[data-goal]').forEach((chip) => {
+      const on = Number(chip.dataset.goal) === p.goal;
+      chip.classList.toggle('active', on);
+      chip.setAttribute('aria-pressed', String(on));
     });
   }
 
@@ -320,6 +347,16 @@ function bootRoadmapPage() {
   eventBus.on(EVENTS.CHECKPOINT_FINISHED, () => {
     app.renderRoadmapStages();
     app.renderOverallSummary();
+  });
+
+  // Quay lại bằng nút Back (bfcache): trang được khôi phục nguyên trạng cũ, kể cả cache tiến độ
+  // trong bộ nhớ, trong khi trang khác (Thẻ Nhớ, Kiểm Tra) vừa ghi localStorage → đọc lại và vẽ lại.
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted || app.allWords.length === 0) return;
+    invalidateProgressCache();
+    app.renderRoadmapStages();
+    app.renderOverallSummary();
+    app.updateHeaderStats();
   });
 }
 

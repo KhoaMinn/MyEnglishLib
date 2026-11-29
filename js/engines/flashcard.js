@@ -8,17 +8,26 @@ import { sfx } from '../shared/sfx.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { storage } from '../core/storage.js';
 import { starBurst } from '../components/particles.js';
+import { SRS_STAGE_KEY } from '../core/practice/flashcard-resume.js';
+import { ICONS } from '../utils/icons.js';
+
+// Sau mỗi lần chấm/chuyển thẻ, bỏ qua thao tác trong khoảng ngắn này: nút của thẻ kế hiện
+// đúng chỗ cũ nên cú chạm đúp sẽ chấm luôn thẻ chưa xem (cùng cách với notification-modal.js).
+const CARD_INPUT_GUARD_MS = 300;
 
 export class FlashcardController {
-  constructor(containerElement, onProgressChange) {
+  /** @param {{ onPickStage?: () => void }} [opts] onPickStage: nút "Chọn Chặng" ở trạng thái trống */
+  constructor(containerElement, onProgressChange, { onPickStage = null } = {}) {
     this.container = containerElement;
     this.onProgressChange = onProgressChange;
+    this.onPickStage = onPickStage;
     this.wordsList = [];
     this.currentIndex = 0;
     this.isFlipped = false;
     this.isCompleted = false;
     this.currentStage = '1';
     this._keyHandler = null;
+    this._ignoreInputUntil = 0;
     this.bindKeyboardShortcuts();
   }
 
@@ -87,16 +96,30 @@ export class FlashcardController {
 
   /** Chấm thẻ hiện tại (Chưa thuộc / Đã thuộc) rồi sang thẻ sau; "Đã thuộc" có tiếng "ting" */
   rateCard(word, remembered) {
-    if (!word) return;
+    // Màn hoàn thành không có thẻ: phím 1/2 không được chấm lại từ cuối
+    if (!word || this.isCompleted || !this.acceptCardInput()) return;
     storage.recordWordInteraction(word.id, remembered ? 'correct' : 'wrong', { source: 'flashcard' });
     if (remembered) {
       sfx.hit();
       starBurst(this.container.querySelector('#btnSrsRemembered'));   // trước khi vẽ thẻ kế (nút còn trên màn)
     }
-    this.nextCard();
+    this.goNext();
+  }
+
+  /** false khi thao tác đến quá sát lần chấm/chuyển thẻ trước (chạm đúp); true thì mở khoá lượt kế. */
+  acceptCardInput() {
+    const now = Date.now();
+    if (now < this._ignoreInputUntil) return false;
+    this._ignoreInputUntil = now + CARD_INPUT_GUARD_MS;
+    return true;
   }
 
   nextCard() {
+    if (!this.acceptCardInput()) return;
+    this.goNext();
+  }
+
+  goNext() {
     if (this.currentIndex < this.wordsList.length - 1) {
       this.currentIndex++;
       this.isFlipped = false;
@@ -111,7 +134,7 @@ export class FlashcardController {
   }
 
   prevCard() {
-    if (this.currentIndex > 0) {
+    if (this.currentIndex > 0 && this.acceptCardInput()) {
       this.currentIndex--;
       this.isFlipped = false;
       this.isCompleted = false;
@@ -151,22 +174,29 @@ export class FlashcardController {
   }
 
   showStageCompletion() {
+    // Ôn Hôm Nay không phải một chặng: chữ theo ngữ cảnh ôn, nút kiểm tra mở bài ôn từ đến hạn như banner ở Tiến Trình
+    const isReview = this.currentStage === SRS_STAGE_KEY;
+    const desc = isReview
+      ? `Bạn đã ôn hết <strong>${this.wordsList.length}</strong> từ đến hạn hôm nay.`
+      : `Bạn đã học hết <strong>${this.wordsList.length}</strong> từ của <strong>Chặng ${escapeHtml(this.currentStage)}</strong>.<br>
+          Làm <strong>Bài Kiểm Tra</strong> để củng cố nhé!`;
+    const testHref = isReview ? 'test.html?mode=srs&autostart=1' : `test.html?stage=${encodeURIComponent(this.currentStage)}`;
+    const restartLabel = isReview ? 'Ôn Lại Từ Đầu' : 'Học Lại Chặng Này Từ Đầu';
     this.container.innerHTML = `
       <div class="flashcard-completion-card">
         <div class="completion-icon-wrapper">
-          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--primary-blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
             <polyline points="22 4 12 14.01 9 11.01"></polyline>
           </svg>
         </div>
         <h3 class="completion-title">Tuyệt Vời! Đã Hoàn Thành Thẻ Ghi Nhớ</h3>
         <p class="completion-desc">
-          Bạn đã học hết <strong>${this.wordsList.length}</strong> từ của <strong>Chặng ${this.currentStage}</strong>.<br>
-          Làm <strong>Bài Kiểm Tra</strong> để củng cố nhé!
+          ${desc}
         </p>
 
         <div class="completion-actions-container">
-          <a href="test.html?stage=${this.currentStage}" class="btn-3d-primary completion-btn-main">
+          <a href="${testHref}" class="btn-3d-primary completion-btn-main">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
             Làm Bài Kiểm Tra
           </a>
@@ -174,7 +204,7 @@ export class FlashcardController {
           <div>
             <button type="button" class="btn-text-restart" id="btnRestartFlashcard">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-              Học lại thẻ chặng này từ đầu
+              ${restartLabel}
             </button>
           </div>
         </div>
@@ -189,14 +219,23 @@ export class FlashcardController {
   render() {
     const word = this.getCurrentWord();
     if (!word) {
+      // Trạng thái trống dùng chung (.empty-state, style guide §6); nút mở ô chọn chặng do trang truyền vào
+      const isReview = this.currentStage === SRS_STAGE_KEY;
       this.container.innerHTML = `
-        <div style="text-align: center; padding: 60px 20px;">
-          <h3>${this.currentStage === 'srs' ? 'Hôm nay chưa có từ nào đến hạn ôn.' : 'Chặng này chưa có từ nào.'}</h3>
-          <p style="margin-top: 8px; color: var(--text-muted);">${this.currentStage === 'srs'
-            ? 'Hãy chọn một chặng để học từ mới.'
-            : 'Hãy chọn chặng khác.'}</p>
+        <div class="empty-state">
+          ${isReview ? `<div class="empty-state-icon is-success" aria-hidden="true">${ICONS.checkCircle(44)}</div>` : ''}
+          <h3 class="empty-state-title">${isReview ? 'Hôm Nay Không Có Từ Cần Ôn' : 'Chặng Này Chưa Có Từ'}</h3>
+          <p class="empty-state-text">${isReview ? 'Chọn một chặng để học từ mới.' : 'Chọn chặng khác.'}</p>
+          ${this.onPickStage ? `
+          <div class="empty-state-actions">
+            <button type="button" class="btn-3d-primary" id="btnPickStage">Chọn Chặng</button>
+          </div>` : ''}
         </div>
       `;
+      this.container.querySelector('#btnPickStage')?.addEventListener('click', (e) => {
+        e.stopPropagation();   // cú click này không được tính là "bấm ra ngoài" làm đóng menu vừa mở
+        this.onPickStage();
+      });
       return;
     }
 
@@ -239,7 +278,7 @@ export class FlashcardController {
 
               <div class="flashcard-flip-prompt">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 21h5v-5"></path></svg>
-                Chạm vào thẻ hoặc nhấn Space để xem nghĩa
+                <span>Chạm vào thẻ<span class="flashcard-key-hint"> hoặc nhấn Space</span> để xem nghĩa</span>
               </div>
             </div>
 
@@ -262,26 +301,26 @@ export class FlashcardController {
 
               <div class="flashcard-flip-prompt">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                Nhấp để quay lại mặt trước
+                Chạm vào thẻ để lật lại
               </div>
             </div>
 
           </div>
         </div>
 
-        <!-- Một hàng dưới thẻ: Quay lại · Chưa Nhớ · Đã Nhớ · Tiếp theo (Kiểm Tra ở thẻ cuối). Nút chấm SRS Leitner chỉ bấm được khi thẻ đã lật -->
+        <!-- Một hàng dưới thẻ: Quay Lại · Chưa Nhớ · Đã Nhớ · Tiếp Theo (Kiểm Tra ở thẻ cuối). Nút chấm SRS Leitner chỉ bấm được khi thẻ đã lật -->
         <div class="flashcard-controls">
           <button class="btn-3d-secondary btn-card-nav" id="btnPrevCard" ${this.currentIndex === 0 ? 'disabled' : ''}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
-            Quay lại
+            Quay Lại
           </button>
 
           <div class="flashcard-srs-actions">
             <button type="button" class="btn-srs-rate btn-srs-forgot" id="btnSrsForgot" title="Chưa nhớ: từ sẽ quay lại ôn sau 1 ngày (phím 1)">
-              Chưa Nhớ (1)
+              Chưa Nhớ<span class="flashcard-key-hint"> (1)</span>
             </button>
             <button type="button" class="btn-srs-rate btn-srs-remembered" id="btnSrsRemembered" title="Đã nhớ: ôn lại theo lịch, khoảng cách giãn dần khi bạn nhớ đúng hạn (phím 2)">
-              Đã Nhớ (2)
+              Đã Nhớ<span class="flashcard-key-hint"> (2)</span>
             </button>
           </div>
 
@@ -292,7 +331,7 @@ export class FlashcardController {
             </button>
           ` : `
             <button class="btn-3d-secondary btn-card-nav" id="btnNextCard">
-              Tiếp theo
+              Tiếp Theo
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
           `}

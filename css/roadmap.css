@@ -108,8 +108,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 6px 0 0 var(--primary-shadow-blue);
-  transition: all 0.2s;
+  /* Mốc trên lộ trình, không bấm được: không bóng 3D (bóng cứng ở đáy chỉ dành cho nút, §4.2) */
 }
 
 .roadmap-stage-node .node-icon {
@@ -127,7 +126,6 @@
 /* Completed node styling */
 .roadmap-stage-card.completed .roadmap-stage-node {
   border-color: var(--accent-green);
-  box-shadow: 0 6px 0 0 var(--accent-green-shadow);
   background: var(--theme-subtle-bg);
 }
 
@@ -236,7 +234,6 @@
 
 .roadmap-stage-card.mystery-stage-card .roadmap-stage-node {
   border-color: var(--accent-yellow);
-  box-shadow: var(--shadow-3d-yellow);
   background: var(--theme-subtle-bg);
   position: relative;
 }
@@ -386,9 +383,8 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--primary-blue);
-  background: var(--theme-pill-active);
-  border: 1.5px solid var(--theme-card-border);
-  padding: 3px 10px;
+  background: var(--theme-pill-active);   /* tag: nền tint, không viền (§4.4) */
+  padding: 4px 12px;
   border-radius: var(--radius-full);
   display: inline-flex;
   align-items: center;
@@ -482,6 +478,7 @@
   stroke-dasharray: var(--ring-c);
   stroke-dashoffset: calc(var(--ring-c) * (1 - var(--goal-ratio, 0)));
   animation: dailyGoalFill 0.9s var(--spring-base) both;
+  transition: stroke-dashoffset 0.4s ease, stroke 0.2s ease;   /* đổi mục tiêu: vòng chạy tới giá trị mới, không từ 0 */
 }
 
 @keyframes dailyGoalFill {
@@ -548,6 +545,17 @@
   border: 0;
   text-decoration: underline;
   cursor: pointer;
+}
+
+/* Vùng chạm cao 44px (iOS) mà không đẩy bố cục: phần mở rộng vô hình quanh link */
+.daily-goal-edit {
+  position: relative;
+}
+
+.daily-goal-edit::after {
+  content: '';
+  position: absolute;
+  inset: -10px -4px;
 }
 
 .daily-goal-edit:hover {

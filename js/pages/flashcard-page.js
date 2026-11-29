@@ -11,6 +11,7 @@ import { getVocabularyWords } from '../utils/data-loader.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
 import { showNotificationModal } from '../components/notification-modal.js';
+import { flashcardStartPosition, keepsFlashcardProgress } from '../core/practice/flashcard-resume.js';
 
 // Thẻ nhớ không có chế độ 'all': thiếu hoặc sai chặng → Chặng 1.
 const DEFAULT_FLASHCARD_STAGE = 1;
@@ -84,6 +85,8 @@ class FlashcardPageApp {
 
   saveCurrentProgress(stage, currentIndex, isCompleted) {
     const stgKey = String(stage);
+    // Ôn Hôm Nay không lưu vị trí: danh sách đến hạn đổi sau mỗi lần chấm (flashcard-resume.js)
+    if (!keepsFlashcardProgress(stgKey)) return;
     this.flashcardState.lastStage = stgKey;
     if (!this.flashcardState.stages) this.flashcardState.stages = {};
 
@@ -132,8 +135,18 @@ class FlashcardPageApp {
         this.flashcardState.lastStage = this.currentStage;
         setStoredFlashcardState(this.flashcardState);
       }
+      this.syncUrlToStage();
       this.filterWordsAndReload();
     });
+  }
+
+  /** Ghi chặng đang chọn vào URL (không thêm lịch sử) để F5 / chia sẻ link mở đúng chặng đó. */
+  syncUrlToStage() {
+    const url = new URL(window.location.href);
+    ['mode', 'filter', 'stage'].forEach(k => url.searchParams.delete(k));
+    if (this.currentStage === 'srs') url.searchParams.set('mode', 'srs');
+    else url.searchParams.set('stage', this.currentStage);
+    history.replaceState(history.state, '', url);
   }
 
   filterWordsAndReload() {
@@ -157,10 +170,9 @@ class FlashcardPageApp {
 
     if (this.flashcardController) {
       const savedStageData = this.flashcardState.stages?.[this.currentStage];
-      const initialIndex = savedStageData?.currentIndex ?? 0;
-      const isCompleted = !!savedStageData?.isCompleted;
+      const start = flashcardStartPosition(this.currentStage, savedStageData, this.currentWords.length);
 
-      this.flashcardController.setWords(this.currentWords, this.currentStage, initialIndex, isCompleted);
+      this.flashcardController.setWords(this.currentWords, this.currentStage, start.index, start.isCompleted);
     }
   }
 
@@ -170,6 +182,13 @@ class FlashcardPageApp {
 
     this.flashcardController = new FlashcardController(container, (info) => {
       this.saveCurrentProgress(info.stage, info.currentIndex, info.isCompleted);
+    }, {
+      // Trạng thái trống → mở ô chọn chặng (dropdown tuỳ biến của custom-select.js)
+      onPickStage: () => {
+        const toggle = document.querySelector('.flashcard-controls-panel .custom-dropdown-toggle');
+        if (toggle) { toggle.click(); toggle.focus(); }
+        else document.getElementById('selectFlashcardStage')?.focus();
+      }
     });
 
     this.filterWordsAndReload();
@@ -179,17 +198,15 @@ class FlashcardPageApp {
 function bootFlashcardPage() {
   const app = new FlashcardPageApp();
 
-  // Re-render sau khi auth + cloud sync xong (giữ nguyên vị trí thẻ đang học)
+  // Auth + cloud sync xong: chỉ cập nhật số liệu header. Không vẽ lại thẻ: danh sách và vị trí
+  // không đổi, còn vẽ lại thì thẻ người học vừa lật bị úp lại.
   eventBus.on(EVENTS.AUTH_STATE_CHANGED, () => {
     updateHeaderStats();
-    if (app.flashcardController && app.currentWords.length > 0) {
-      app.flashcardController.setWords(
-        app.currentWords,
-        app.currentStage,
-        app.flashcardController.currentIndex,
-        app.flashcardController.isCompleted
-      );
-    }
+  });
+
+  // Chấm "Chưa Nhớ" thêm từ vào Sổ từ sai: cập nhật ngay số trên nav "Từ Sai"
+  eventBus.on(EVENTS.WORD_PROGRESS_UPDATED, () => {
+    updateHeaderStats();
   });
 }
 

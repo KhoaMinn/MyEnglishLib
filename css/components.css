@@ -989,6 +989,14 @@ body.page-flashcard .app-shell {
   right: clamp(12px, 2vw, 20px);
 }
 
+/* Vùng chạm 44px quanh nút loa 34px (iOS), không đổi cỡ nhìn thấy */
+.card-face-audio::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+}
+
 .flashcard-big-word {
   font-size: clamp(28px, min(8dvh, 10vw), 48px);
   font-weight: 700;
@@ -1013,7 +1021,7 @@ body.page-flashcard .app-shell {
   bottom: clamp(8px, 2dvh, 16px);
   font-size: 13px;
   font-weight: 600;
-  color: #95a5a6;
+  color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1094,9 +1102,10 @@ body.page-flashcard .app-shell {
   }
 }
 
-/* Màn cảm ứng không có bàn phím: ẩn */
-@media (hover: none) {
-  .flashcard-shortcuts-guide {
+/* Màn cảm ứng không có bàn phím: ẩn dòng phím tắt và phần gợi ý phím trong thẻ/nút ("hoặc nhấn Space", "(1)", "(2)") */
+@media (hover: none), (pointer: coarse) {
+  .flashcard-shortcuts-guide,
+  .flashcard-key-hint {
     display: none;
   }
 }
@@ -1117,6 +1126,12 @@ body.page-flashcard .app-shell {
   width: 100%;
   max-width: 860px;
   padding-bottom: 4px;   /* chỗ cho bóng 3D của nút */
+}
+
+/* Vùng chạm tối thiểu 44px (iOS) cho cả 4 nút dưới thẻ */
+.btn-card-nav,
+.btn-srs-rate {
+  min-height: 44px;
 }
 
 .btn-card-nav {
@@ -1158,10 +1173,10 @@ body.page-flashcard .app-shell {
 }
 
 /* Flashcard Completion Milestone Screen */
+/* Một khung duy nhất: chỉ bóng mềm, không viền (như .rs-card, §4.4) */
 .flashcard-completion-card {
   background: var(--white);
-  border-radius: 24px;
-  border: 2px solid var(--theme-card-border);
+  border-radius: var(--radius-round);
   box-shadow: var(--shadow-card);
   padding: clamp(24px, 5dvh, 44px) 32px;
   text-align: center;
@@ -1170,23 +1185,17 @@ body.page-flashcard .app-shell {
   animation: modalFadeIn 0.3s ease;
 }
 
+/* Icon trần 44px màu chủ đạo, không nền tròn (§1) */
 .completion-icon-wrapper svg {
-  width: 55%;
-  height: 55%;
+  width: 44px;
+  height: 44px;
 }
 
 .completion-icon-wrapper {
-  width: clamp(52px, 11dvh, 80px);
-  height: clamp(52px, 11dvh, 80px);
-  margin: 0 auto clamp(10px, 2dvh, 20px);
-  border-radius: 50%;
-  background: var(--theme-subtle-bg);
-  border: 3px solid var(--theme-card-border);
   display: flex;
-  align-items: center;
   justify-content: center;
+  margin: 0 auto clamp(10px, 2dvh, 16px);
   color: var(--primary-blue);
-  box-shadow: 0 8px 20px rgba(var(--primary-rgb), 0.15);
 }
 
 .completion-title {

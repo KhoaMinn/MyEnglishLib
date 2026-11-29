@@ -396,6 +396,7 @@ async function flashcardRating(b) {
     await b.waitFor('.card-flipper.flipped');
     await b.click(btn);
     await b.waitUntil(`document.querySelector('.flashcard-big-word')?.textContent.trim() === ${JSON.stringify(nextWord.word)}`, `card "${nextWord.word}"`);
+    await b.sleep(350); // rating is ignored for 300 ms after a card change (double-tap guard in flashcard.js)
   };
 
   assert(await bigWord() === w0.word, `first card is "${await bigWord()}", expected "${w0.word}"`);
