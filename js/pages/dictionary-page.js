@@ -185,13 +185,14 @@ class DictionaryPageApp {
     this.shownCount = Math.min(this.pageSize, total);
 
     if (total === 0) {
+      // Trạng thái trống dùng chung (.empty-state, style guide §6)
       grid.innerHTML = `
-        <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px;">
-          <div style="margin-bottom: 16px; color: var(--secondary-blue); display: flex; justify-content: center;">
-            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <div class="empty-state">
+          <div class="empty-state-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           </div>
-          <h3 style="color: var(--secondary-blue); font-size: 20px;">Không tìm thấy từ vựng phù hợp</h3>
-          <p style="color: var(--text-muted); margin-top: 8px;">Thử từ khóa hoặc bộ lọc khác.</p>
+          <h3 class="empty-state-title">Không Tìm Thấy Từ Vựng</h3>
+          <p class="empty-state-text">Thử từ khóa hoặc bộ lọc khác.</p>
         </div>
       `;
       this.updateLoadMore();
