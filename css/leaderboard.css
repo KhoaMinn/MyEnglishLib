@@ -195,34 +195,18 @@
   box-shadow: 0 8px 24px rgba(255, 203, 8, 0.35);
 }
 
+/* Huy chương: icon trần ở góc avatar, không nền/viền/bóng (§1) */
 .podium-medal-badge {
   position: absolute;
-  bottom: -4px;
-  right: -4px;
-  background: #ffffff;
-  border: 2px solid var(--theme-subtle-border);
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
+  bottom: -2px;
+  right: -6px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+  line-height: 0;
 }
 
-.podium-medal-badge.medal-gold {
-  border-color: #ffcb08;
-  background: #fffdf5;
-}
-
-.podium-medal-badge.medal-silver {
-  border-color: #b0bec5;
-  background: #f8fafc;
-}
-
-.podium-medal-badge.medal-bronze {
-  border-color: #d7ccc8;
-  background: #faf7f5;
+.podium-medal-badge svg {
+  width: 26px;
+  height: 26px;
 }
 
 .podium-user-name {
@@ -343,7 +327,7 @@
   font-size: 11px;
 }
 
-/* Bục 3D Pedestal */
+/* Bục: khối màu phẳng + cạnh đáy cứng 6px, không bóng mờ (một lớp khung, §4.4) */
 .podium-pedestal {
   width: 100%;
   border-radius: 16px 16px 6px 6px;
@@ -364,19 +348,19 @@
 .pedestal-gold {
   height: 120px;
   background: linear-gradient(180deg, #ffc837 0%, #ff8008 100%);
-  box-shadow: 0 6px 0 0 #d97706, 0 12px 24px rgba(255, 128, 8, 0.3);
+  box-shadow: 0 6px 0 0 #d97706;
 }
 
 .pedestal-silver {
   height: 90px;
   background: linear-gradient(180deg, #b0bec5 0%, #78909c 100%);
-  box-shadow: 0 6px 0 0 #546e7a, 0 10px 20px rgba(120, 144, 156, 0.2);
+  box-shadow: 0 6px 0 0 #546e7a;
 }
 
 .pedestal-bronze {
   height: 70px;
   background: linear-gradient(180deg, #d7ccc8 0%, #a1887f 100%);
-  box-shadow: 0 6px 0 0 #8d6e63, 0 8px 16px rgba(161, 136, 127, 0.2);
+  box-shadow: 0 6px 0 0 #8d6e63;
 }
 
 /* TOP 4 - 10 LIST */
