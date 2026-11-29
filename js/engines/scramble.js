@@ -8,6 +8,7 @@ import { audioPlayer } from '../shared/audio.js';
 import { sfx } from '../shared/sfx.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { shuffle } from '../utils/shuffle.js';
+import { firstBatch, pickNextBatch, remainingInPool } from '../core/practice/next-batch.js';
 import { createPracticeSession, restorePracticeSession } from '../core/session/practice-session.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
 import { tokenizeSentence, scrambleTokens } from '../core/session/scramble-questions.js';
@@ -105,9 +106,8 @@ export class ScrambleEngine {
     this.poolWords = (Array.isArray(words) ? words : []).filter(isUsableWord);
     this.fallbackWords = Array.isArray(fallbackWords) ? fallbackWords.filter(Boolean) : [];
     const safeMode = MODES.includes(mode) ? mode : 'mixed';
-    const n = resolveCount(count, this.poolWords.length);
-    const targets = shuffle(this.poolWords).slice(0, n);
-    const questions = this._buildQuestions(targets, safeMode);
+    const first = firstBatch(this.poolWords, count, shuffle);
+    const questions = this._buildQuestions(first.targets, safeMode);
 
     this._beginSession(questions, {
       meta: { mode: safeMode, ...(meta || {}) },
@@ -115,7 +115,8 @@ export class ScrambleEngine {
         mode: safeMode,
         count: count === 'all' ? 'all' : (parseInt(count, 10) || 10),
         poolIds: this.poolWords.map(w => Number(w.id)),
-        fallbackIds: this.fallbackWords.map(w => Number(w.id)).filter(Number.isFinite)
+        fallbackIds: this.fallbackWords.map(w => Number(w.id)).filter(Number.isFinite),
+        doneIds: first.doneIds
       }
     });
   }
@@ -202,9 +203,8 @@ export class ScrambleEngine {
     if (!this.session) return;
     const config = this.session.config || {};
     const mode = MODES.includes(config.mode) ? config.mode : 'mixed';
-    const n = resolveCount(config.count ?? 10, this.poolWords.length);
-    const targets = shuffle(this.poolWords).slice(0, n);
-    this._beginSession(this._buildQuestions(targets, mode), { meta: this.session.restartMeta(), config });
+    const next = pickNextBatch(this.poolWords, config.doneIds, config.count ?? 10, shuffle);
+    this._beginSession(this._buildQuestions(next.targets, mode), { meta: this.session.restartMeta(), config: { ...config, doneIds: next.doneIds } });
   }
 
   notifyStateChange() {
@@ -1157,7 +1157,8 @@ export class ScrambleEngine {
       stageId,
       checkpoint: isCheckpoint && !isRetry && checkpoint ? checkpoint : null,
       wrongItems,
-      restartCount: resolveCount(this.session?.config?.count ?? total, this.poolWords.length)
+      restartCount: resolveCount(this.session?.config?.count ?? total, this.poolWords.length),
+      remainingCount: Array.isArray(this.session?.config?.doneIds) ? remainingInPool(this.poolWords, this.session.config.doneIds) : undefined
     }, {
       retryWrong: () => this.retryWrong(),
       restart: () => this.restart(),

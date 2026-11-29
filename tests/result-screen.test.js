@@ -134,6 +134,28 @@ describe('resultLayout — luyện tập thường', () => {
     assert.equal(l.primary.label, 'Làm 6 Câu Khác');
   });
 
+  test('pool còn từ chưa hỏi: nút chính là Làm Tiếp phần còn lại, ghi số còn lại', () => {
+    const l = resultLayout(base({ score: 10, total: 10, restartCount: 10, remainingCount: 15 }));
+    assert.equal(l.primary.label, 'Làm Tiếp 10 Câu');
+    assert.equal(l.subtitle, 'Không sai câu nào · còn 15 từ chưa làm');
+  });
+
+  test('lượt cuối ngắn hơn: Làm Tiếp chỉ đếm số còn lại; Scramble gọi là câu', () => {
+    const l = resultLayout(base({ kind: 'scramble', score: 3, total: 10, restartCount: 10, remainingCount: 5, wrongItems: wrong(2) }));
+    assert.equal(l.secondary[0].label, 'Làm Tiếp 5 Câu');
+    assert.match(l.subtitle, /còn 5 câu chưa làm$/);
+  });
+
+  test('pool đã hỏi hết (remainingCount 0) hoặc không biết: giữ Làm N Câu Khác', () => {
+    assert.equal(resultLayout(base({ score: 10, restartCount: 10, remainingCount: 0 })).primary.label, 'Làm 10 Câu Khác');
+    assert.equal(resultLayout(base({ score: 10, restartCount: 10 })).primary.label, 'Làm 10 Câu Khác');
+  });
+
+  test('Checkpoint không đổi sang Làm Tiếp dù remainingCount > 0', () => {
+    const l = resultLayout(base({ score: 5, total: 7, isCheckpoint: true, isRetry: true, stageId: 3, wrongItems: wrong(2), remainingCount: 40 }));
+    assert.equal(l.secondary.find(a => a.id === 'restart').label, 'Làm Lại Checkpoint');
+  });
+
   test('lượt ôn checkpoint (không có kết quả checkpoint): nhãn Làm lại Checkpoint + ghi chú', () => {
     const l = resultLayout(base({ score: 5, total: 7, isCheckpoint: true, isRetry: true, stageId: 3, wrongItems: wrong(2) }));
     assert.equal(l.tone, 'mid');

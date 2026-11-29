@@ -6,6 +6,7 @@
 
 import { escapeHtml } from '../utils/sanitize.js';
 import { shuffle } from '../utils/shuffle.js';
+import { firstBatch, pickNextBatch, remainingInPool } from '../core/practice/next-batch.js';
 import { createPracticeSession, restorePracticeSession } from '../core/session/practice-session.js';
 import { buildFillBlankQuestions, isBlankable } from '../core/session/fill-blank-questions.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
@@ -109,7 +110,9 @@ export class FillBlankEngine {
       poolIds: this.pool.map(w => w.id),
       fallbackIds: this.fallbackWords.map(w => w.id)
     };
-    this.beginSession(this.pickTargets(config.count), meta, config);
+    const first = firstBatch(this.validPool(), config.count, shuffle);
+    config.doneIds = first.doneIds;
+    this.beginSession(first.targets, meta, config);
   }
 
   getState() {
@@ -159,12 +162,6 @@ export class FillBlankEngine {
     return this.pool.filter(canBeTarget);
   }
 
-  pickTargets(count) {
-    const valid = this.validPool();
-    const n = resolveCount(count, valid.length);
-    return shuffle(valid).slice(0, n);
-  }
-
   /** Questions for `targets` (already chosen / ordered); targets without a blank are skipped. */
   buildQuestions(targets) {
     const hasWord = w => !!(w && w.word);
@@ -209,8 +206,8 @@ export class FillBlankEngine {
   restart() {
     if (!this.session) return;
     const prev = this.session;
-    const config = prev.config;
-    this.beginSession(this.pickTargets(config.count ?? 10), prev.restartMeta(), config);
+    const next = pickNextBatch(this.validPool(), prev.config.doneIds, prev.config.count ?? 10, shuffle);
+    this.beginSession(next.targets, prev.restartMeta(), { ...prev.config, doneIds: next.doneIds });
   }
 
   notifyStateChange() {
@@ -449,7 +446,8 @@ export class FillBlankEngine {
         picked: payload?.selectedText || '',
         speakText: question.item?.word || ''
       })),
-      restartCount
+      restartCount,
+      remainingCount: Array.isArray(config.doneIds) ? remainingInPool(this.validPool(), config.doneIds) : undefined
     };
 
     const handlers = {

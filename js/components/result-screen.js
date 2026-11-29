@@ -42,6 +42,9 @@ export function resultLayout(input = {}) {
   const isCheckpoint = !!input.isCheckpoint;
   const isRetry = !!input.isRetry;
   const restartCount = Number(input.restartCount) || total;
+  // Số từ của pool chưa hỏi (không truyền = không biết → "Làm N Câu Khác"); > 0 thì nút chính là làm tiếp phần còn lại
+  const remaining = input.remainingCount == null ? null : Math.max(0, Number(input.remainingCount) || 0);
+  const hasRemaining = !isCheckpoint && remaining != null && remaining > 0;
 
   const scoreText = { value: String(score), suffix: ` / ${total} đúng` };
   const listTitle = kind === 'scramble' ? 'Câu bạn xếp sai' : 'Từ bạn trả lời sai';
@@ -133,8 +136,11 @@ export function resultLayout(input = {}) {
       subtitle = 'Không sai câu nào';
     }
     if (isCheckpoint && isRetry) subtitle += ' · lượt ôn không tính Checkpoint';
-    const restart = handlerAction('restart',
-      isCheckpoint ? 'Làm Lại Checkpoint' : `Làm ${restartCount} Câu Khác`, 'restart');
+    if (hasRemaining) subtitle += ` · còn ${remaining} ${unit} chưa làm`;
+    const restartLabel = isCheckpoint ? 'Làm Lại Checkpoint'
+      : hasRemaining ? `Làm Tiếp ${Math.min(restartCount, remaining)} Câu`
+      : `Làm ${restartCount} Câu Khác`;
+    const restart = handlerAction('restart', restartLabel, 'restart');
     const reconfigure = handlerAction('reconfigure', 'Đổi Thiết Lập', 'reconfigure');
     primary = K > 0 ? retryWrong : restart;
     secondary = K > 0

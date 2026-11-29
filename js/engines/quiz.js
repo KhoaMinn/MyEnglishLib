@@ -8,6 +8,7 @@ import { audioPlayer } from '../shared/audio.js';
 import { sfx } from '../shared/sfx.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { shuffle } from '../utils/shuffle.js';
+import { firstBatch, pickNextBatch, remainingInPool } from '../core/practice/next-batch.js';
 import { createPracticeSession, restorePracticeSession } from '../core/session/practice-session.js';
 import { buildChoiceQuestions } from '../core/session/choice-questions.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
@@ -88,8 +89,9 @@ export class QuizController {
       poolIds: this.pool.map(w => w.id),
       fallbackIds: this.fallback.map(w => w.id)
     };
-    const targets = shuffle(this.pool).slice(0, resolveCount(count, this.pool.length));
-    this.launch(targets, { ...(meta || {}), mode }, config);
+    const first = firstBatch(this.pool, count, shuffle);
+    config.doneIds = first.doneIds;
+    this.launch(first.targets, { ...(meta || {}), mode }, config);
   }
 
   getState() {
@@ -155,9 +157,9 @@ export class QuizController {
   /** "Làm lại": pool gốc, số câu gốc. */
   restart() {
     if (!this.session) return;
-    const config = this.session.config;
-    const targets = shuffle(this.pool).slice(0, resolveCount(config.count, this.pool.length));
-    this.launch(targets, this.session.restartMeta(), config);
+    const prev = this.session.config;
+    const next = pickNextBatch(this.pool, prev.doneIds, prev.count, shuffle);
+    this.launch(next.targets, this.session.restartMeta(), { ...prev, doneIds: next.doneIds });
   }
 
   notifyStateChange() {
@@ -357,7 +359,8 @@ export class QuizController {
       stageId: Number(this.session.meta.stageId) || null,
       checkpoint: isCheckpoint && !isRetry ? (checkpoint ?? null) : null,
       wrongItems,
-      restartCount: resolveCount(this.session.config.count, this.pool.length)
+      restartCount: resolveCount(this.session.config.count, this.pool.length),
+      remainingCount: Array.isArray(this.session.config.doneIds) ? remainingInPool(this.pool, this.session.config.doneIds) : undefined
     };
   }
 
