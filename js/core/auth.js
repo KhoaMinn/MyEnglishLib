@@ -146,14 +146,14 @@ class AuthManager {
           title: 'Cửa sổ đăng nhập bị chặn',
           message: 'Trình duyệt của bạn đã chặn cửa sổ bật lên (Pop-up) của Google. Vui lòng nhấn vào biểu tượng chặn pop-up trên thanh địa chỉ trình duyệt để cho phép và thử lại nhé!',
           type: 'warning',
-          confirmText: 'Đã hiểu'
+          confirmText: 'Đã Hiểu'
         });
       } else if (err.code === 'auth/network-request-failed') {
         showNotificationModal({
           title: 'Lỗi kết nối mạng',
           message: 'Không thể kết nối đến máy chủ xác thực của Google. Vui lòng kiểm tra lại đường truyền Internet của bạn và thử lại.',
           type: 'error',
-          confirmText: 'Đã hiểu'
+          confirmText: 'Đã Hiểu'
         });
       } else if (err.code === 'auth/cancelled-popup-request') {
         console.log('Thao tác đăng nhập trước đó đã bị hủy');
@@ -164,7 +164,7 @@ class AuthManager {
           title: 'Tên miền chưa được cho phép',
           message: `Firebase chưa cho phép đăng nhập từ "${host}". Hãy mở trang bằng http://localhost:5173 (thay vì 127.0.0.1), hoặc thêm "${host}" vào Authentication → Settings → Authorized domains trong Firebase Console.`,
           type: 'error',
-          confirmText: 'Đã hiểu'
+          confirmText: 'Đã Hiểu'
         });
       } else {
         console.error('Lỗi đăng nhập Google:', err.code, err);

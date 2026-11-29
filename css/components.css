@@ -2471,49 +2471,29 @@ html.has-active-test #testSetupView {
   align-items: center;
 }
 
+/* Icon trần (style guide §1): chỉ màu trạng thái §2.4, không nền tròn, không viền, không bóng */
 .app-notification-icon-wrap {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
   flex-shrink: 0;
 }
 
-.app-notification-icon-wrap.is-warning {
-  background: #fef3c7;
-  color: #d97706;
-  border: 2px solid #fde68a;
-  box-shadow: 0 8px 16px rgba(217, 119, 6, 0.18);
+.app-notification-icon-wrap svg {
+  width: 44px;
+  height: 44px;
 }
 
-.app-notification-icon-wrap.is-error {
-  background: #fee2e2;
-  color: #dc2626;
-  border: 2px solid #fecaca;
-  box-shadow: 0 8px 16px rgba(220, 38, 38, 0.18);
-}
-
-.app-notification-icon-wrap.is-info {
-  background: #e0f2fe;
-  color: #0284c7;
-  border: 2px solid #bae6fd;
-  box-shadow: 0 8px 16px rgba(2, 132, 199, 0.18);
-}
-
-.app-notification-icon-wrap.is-success {
-  background: #dcfce7;
-  color: #16a34a;
-  border: 2px solid #bbf7d0;
-  box-shadow: 0 8px 16px rgba(22, 163, 74, 0.18);
-}
+.app-notification-icon-wrap.is-warning { color: #d97706; }
+.app-notification-icon-wrap.is-error { color: #dc2626; }
+.app-notification-icon-wrap.is-info { color: #0284c7; }
+.app-notification-icon-wrap.is-success { color: #16a34a; }
 
 .app-notification-title {
   font-size: 21px;
   font-weight: 700;
-  color: var(--text-dark);
+  color: var(--text-primary);
   margin: 0 0 10px 0;
   line-height: 1.35;
 }
