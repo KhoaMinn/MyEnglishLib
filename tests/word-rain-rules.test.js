@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { normalizeAnswer, longestTypablePrefix, acceptedAnswers, promptOf, hintOf, fillHint, wordPoints, hintWord, speedById } from '../js/engines/word-rain-rules.js';
+import { normalizeAnswer, longestTypablePrefix, acceptedAnswers, promptOf, hintOf, fillHint, wordPoints, hintWord, speedById, laneCountFor, laneX, refitTile, keyboardAreaHeight } from '../js/engines/word-rain-rules.js';
 
 describe('normalizeAnswer', () => {
   test('bỏ hoa/thường, dấu cách, gạch nối, dấu chấm, nháy, dấu thanh', () => {
@@ -126,5 +126,64 @@ describe('longestTypablePrefix: ô gõ chỉ giữ phần còn đúng', () => {
     assert.equal(longestTypablePrefix('ea t', ['eat']), 'ea t');
     assert.equal(longestTypablePrefix('eatxyz', ['eat']), 'eat');
     assert.equal(longestTypablePrefix('', ['eat']), '');
+  });
+});
+
+describe('làn thẻ: đặt và đặt lại khi khung mưa đổi cỡ', () => {
+  test('khung hẹp 2 làn, rộng 3 làn', () => {
+    assert.equal(laneCountFor(362), 2);
+    assert.equal(laneCountFor(519), 2);
+    assert.equal(laneCountFor(520), 3);
+    assert.equal(laneCountFor(868), 3);
+  });
+
+  test('laneX: giữa làn, luôn nằm trong khung (cách mép 10px)', () => {
+    assert.equal(laneX(300, 2, 0, 100), 25);
+    assert.equal(laneX(300, 2, 1, 100), 175);
+    assert.equal(laneX(300, 3, 2, 120), 170);       // giữa làn 250 - 60 = 190 → kẹp về 300 - 120 - 10
+    assert.equal(laneX(300, 3, 0, 120), 10);
+    assert.equal(laneX(100, 2, 1, 200), 10);        // thẻ rộng hơn khung: dính mép trái
+  });
+
+  test('refitTile: máy tính → điện thoại giữa trận, thẻ về lại trong khung', () => {
+    // thẻ ở làn 2/3 của khung 868px (x = 632), khung co còn 362px, vạch đáy 480 → 400
+    const t = { lane: 2, lanes: 3, x: 632, y: 200, h: 40 };
+    const r = refitTile(t, { areaW: 362, w: 175, h: 44, floorY: 400, prevFloorY: 480 });
+    assert.equal(r.lanes, 2);
+    assert.equal(r.lane, 1);
+    assert.ok(r.x >= 10 && r.x + 175 <= 362 - 10, `x=${r.x}`);
+    // giữ tỉ lệ quãng đã rơi: đáy thẻ ở 240/480 = 50% → 200/400
+    assert.equal(r.y + 44, 200);
+  });
+
+  test('refitTile: mọi làn cũ ra làn mới hợp lệ, cả hai chiều; thẻ chưa vào khung vẫn ở trên', () => {
+    for (const [from, to] of [[3, 2], [2, 3], [3, 3], [2, 2]]) {
+      for (let lane = 0; lane < from; lane++) {
+        const r = refitTile({ lane, lanes: from, x: 0, y: -40, h: 40 }, { areaW: to === 3 ? 868 : 362, w: 120, h: 40, floorY: 400, prevFloorY: 400 });
+        assert.ok(r.lane >= 0 && r.lane < to, `${from}->${to} lane ${lane} → ${r.lane}`);
+        assert.equal(r.y, -40);
+      }
+    }
+    // cùng số làn thì giữ làn
+    assert.equal(refitTile({ lane: 1, lanes: 3, x: 0, y: 0, h: 40 }, { areaW: 700, w: 100, h: 40, floorY: 400, prevFloorY: 400 }).lane, 1);
+  });
+});
+
+describe('keyboardAreaHeight: bàn phím ảo mở thì khung mưa co cho vừa vùng nhìn thấy', () => {
+  // iPhone 13 bàn phím mở: vùng nhìn thấy ~ 844 - 336 = 508px; header dính 56px; HUD + thanh giờ + ô gõ ~ 130px
+  test('khung mưa = vùng nhìn thấy − phần bị che − HUD/ô gõ − khoảng hở', () => {
+    assert.equal(keyboardAreaHeight({ viewportH: 508, topCover: 56, bottomCover: 0, chromeH: 130, gap: 8, maxH: 439 }), 508 - 56 - 130 - 16);
+  });
+  test('không cao hơn khung mặc định (bàn phím đóng / bàn phím rời)', () => {
+    assert.equal(keyboardAreaHeight({ viewportH: 844, topCover: 56, chromeH: 130, maxH: 439 }), 439);
+  });
+  test('không thấp hơn mức tối thiểu 220px dù màn rất thấp', () => {
+    assert.equal(keyboardAreaHeight({ viewportH: 300, topCover: 56, bottomCover: 64, chromeH: 130, maxH: 439 }), 220);
+  });
+  test('thanh điều hướng đáy đè lên vùng nhìn thấy cũng được trừ', () => {
+    assert.equal(keyboardAreaHeight({ viewportH: 600, topCover: 56, bottomCover: 64, chromeH: 130, gap: 8, maxH: 439 }), 600 - 56 - 64 - 130 - 16);
+  });
+  test('số lẻ làm tròn xuống (khung không vượt vùng nhìn thấy)', () => {
+    assert.equal(keyboardAreaHeight({ viewportH: 507.6, topCover: 0, chromeH: 0, gap: 0, maxH: 1000 }), 507);
   });
 });

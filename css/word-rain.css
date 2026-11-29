@@ -205,13 +205,28 @@
   cursor: pointer;
   box-shadow: 0 3px 0 0 var(--theme-interactive-shadow);
   transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
+  position: relative;
 }
 
-.wr-icon-btn:hover {
+/* Vùng bấm ≥ 44px (điện thoại: nút 34px → vùng 46px) mà không làm nút to ra trên HUD */
+.wr-icon-btn::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+
+.wr-icon-btn:hover:not(:disabled) {
   border-color: var(--primary-blue);
 }
 
-.wr-icon-btn:active {
+/* Nút tạm dừng trong lúc đếm ngược / đã hết lượt */
+.wr-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.wr-icon-btn:active:not(:disabled) {
   transform: translateY(3px);
   box-shadow: none;
 }
@@ -439,6 +454,12 @@
 
 .wr-overlay.is-visible {
   display: flex;
+}
+
+/* Tạm dừng: giấu thẻ để không nhìn đáp án/gợi ý trong lúc đồng hồ đứng yên */
+.wr-area.is-paused .wr-tile,
+.wr-area.is-paused .wr-score-pop {
+  visibility: hidden;
 }
 
 .wr-countdown {
@@ -924,9 +945,12 @@
     padding-bottom: 24px;
   }
 
+  /* --wr-area-h: bàn phím ảo đang mở (word-rain.js fitKeyboard) → khung co cho vừa vùng nhìn thấy */
   .wr-area {
-    height: 52vh;
-    min-height: 300px;
+    height: var(--wr-area-h, 52vh);
+    min-height: min(300px, var(--wr-area-h, 300px));
+    /* đổi cỡ phải có hiệu lực ngay để đặt lại thẻ trước khung hình kế (html.motion-off cho mọi phần tử transition 0.01ms) */
+    transition: none;
   }
 
   .wr-tile {

@@ -129,6 +129,53 @@ export function hintOf(word, typed = '') {
 }
 
 // ==========================================================================
+// LÀN THẺ — chia khung mưa thành làn đều theo chiều ngang. Khung đổi cỡ giữa trận
+// (xoay máy, kéo cửa sổ) thì đặt lại thẻ theo làn, không giữ toạ độ px cũ.
+// ==========================================================================
+
+const LANE_MARGIN = 10;           // thẻ cách mép khung tối thiểu (px)
+
+/** Số làn theo bề rộng khung mưa: điện thoại 2 làn, máy tính 3 làn */
+export function laneCountFor(areaW) {
+  return areaW < 520 ? 2 : 3;
+}
+
+/** Toạ độ x (mép trái) của thẻ rộng tileW đặt giữa làn `lane`, kẹp trong khung */
+export function laneX(areaW, lanes, lane, tileW) {
+  const center = (areaW / lanes) * (lane + 0.5);
+  return Math.min(Math.max(LANE_MARGIN, center - tileW / 2), Math.max(LANE_MARGIN, areaW - tileW - LANE_MARGIN));
+}
+
+/**
+ * Khung mưa đổi cỡ: làn cũ → làn tương ứng của số làn mới, x đặt lại giữa làn,
+ * y giữ tỉ lệ quãng đã rơi (đáy thẻ / vạch đáy) để thẻ không tụt hay nhảy vượt vạch.
+ * @param {{lane:number, lanes:number, y:number, h:number}} tile
+ * @param {{areaW:number, w:number, h:number, floorY:number, prevFloorY:number}} box  w/h: cỡ thẻ đo lại
+ * @returns {{lane:number, lanes:number, x:number, y:number}}
+ */
+export function refitTile(tile, { areaW, w, h, floorY, prevFloorY }) {
+  const lanes = laneCountFor(areaW);
+  const lane = lanes === tile.lanes
+    ? tile.lane
+    : Math.min(lanes - 1, Math.max(0, Math.floor(((tile.lane + 0.5) / tile.lanes) * lanes)));
+  const ratio = prevFloorY > 0 ? floorY / prevFloorY : 1;
+  const y = (tile.y + tile.h) * ratio - h;
+  return { lane, lanes, x: laneX(areaW, lanes, lane, w), y };
+}
+
+/**
+ * Chiều cao khung mưa khi bàn phím ảo đang mở (điện thoại): HUD + khung mưa + ô gõ phải nằm
+ * gọn trong vùng nhìn thấy (visualViewport). Không cao hơn khung mặc định, không thấp hơn minH.
+ * @param {{viewportH:number, topCover?:number, bottomCover?:number, chromeH:number, gap?:number, minH?:number, maxH?:number}} m
+ *   topCover: header dính đè lên trên; bottomCover: phần thanh điều hướng đáy đè lên vùng nhìn thấy;
+ *   chromeH: phần khung chơi ngoài khung mưa (HUD, thanh giờ, ô gõ, viền); gap: khoảng hở trên/dưới
+ */
+export function keyboardAreaHeight({ viewportH, topCover = 0, bottomCover = 0, chromeH, gap = 8, minH = 220, maxH = Infinity }) {
+  const fit = Math.floor(viewportH - topCover - bottomCover - chromeH - gap * 2);
+  return Math.min(maxH, Math.max(minH, fit));
+}
+
+// ==========================================================================
 // ĐẤU 2 NGƯỜI — lịch thẻ tất định: hai máy cùng seed + cùng giờ bắt đầu thì thấy
 // cùng một màn mưa (cùng từ, cùng thứ tự, cùng làn) mà không cần đồng bộ vị trí.
 // ==========================================================================

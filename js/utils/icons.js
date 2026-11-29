@@ -34,6 +34,13 @@ export const ICONS = {
     </svg>
   `.trim(),
 
+  // Tam giác chơi tiếp — nút tạm dừng Mưa Từ khi đang dừng
+  play: (size = 18, strokeWidth = 2.5) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="7 4 19 12 7 20 7 4"></polygon>
+    </svg>
+  `.trim(),
+
   trophy: (size = 18, strokeWidth = 2.5) => `
     <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
       <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>

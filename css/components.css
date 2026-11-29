@@ -3630,6 +3630,17 @@ html.motion-off .toggle-switch::after {
   .gr-score { font-size: 44px; }
 }
 
+/* Điện thoại: 4 số liệu không vừa một hàng → lưới 2 cột cân đối (2x2), không để một mục rơi lẻ xuống dòng */
+@media (max-width: 480px) {
+  .gr-stats {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-content: center;
+    justify-items: start;
+    gap: 6px 28px;
+  }
+}
+
 /* ==========================================================================
    DÒNG KỶ LỤC (.record-badge) — màn kết quả mini-game (Mưa Từ, Ghép Cặp, Chơi Chung)
    "Kỷ lục của bạn: N" và "Kỷ lục mới!" (.is-new, nảy lên) đều là chữ trần màu chủ đạo, không nền (§4.4). Khoảng cách do CSS của trang đặt.

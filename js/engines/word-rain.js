@@ -10,13 +10,14 @@ import { audioPlayer } from '../shared/audio.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { shuffle } from '../utils/shuffle.js';
 import { ICONS } from '../utils/icons.js';
-import { normalizeAnswer, longestTypablePrefix, acceptedAnswers, promptOf, fillHint, hintWord, wordPoints, MAX_COMBO_MULTIPLIER, SPEEDS, speedById } from './word-rain-rules.js';
+import { normalizeAnswer, longestTypablePrefix, acceptedAnswers, promptOf, fillHint, hintWord, wordPoints, MAX_COMBO_MULTIPLIER, SPEEDS, speedById, laneCountFor, laneX, refitTile, keyboardAreaHeight } from './word-rain-rules.js';
 import { submitGameScore, getLocalBest, fetchMyBest } from '../core/game-scores.js';
 import { mountScoreBoard } from '../components/score-board.js';
 import { renderGameResult, missedWordItem } from '../components/game-result.js';
 import { sfx } from '../shared/sfx.js';
 import { launchConfetti, celebrate as launchCelebration } from '../components/confetti.js';
-import { burstAt } from '../components/particles.js';
+import { burstAt, motionOff } from '../components/particles.js';
+import { countValue } from '../core/motion/feedback.js';
 
 export const WORD_RAIN_GAME_ID = 'wordRain';
 
@@ -118,6 +119,7 @@ export class WordRainEngine {
 
   destroy() {
     this.stopLoop();
+    this.unwatchResize();
     this.running = false;
     document.removeEventListener('visibilitychange', this._onVisibility);
     this.timers.forEach(t => clearTimeout(t));
@@ -140,6 +142,7 @@ export class WordRainEngine {
 
   // ---------------------------------------------------------------- UI shell
   renderShell() {
+    this.unwatchResize();   // gỡ theo dõi khung + bàn phím của lượt trước (Chơi Lại, chơi chung)
     const topBar = this.container.closest('section')?.querySelector('.exercise-top-bar');
     if (topBar) topBar.style.display = '';
 
@@ -155,7 +158,7 @@ export class WordRainEngine {
             <div class="wr-hud-right">
               <span class="wr-timer" id="wrTimer">${ICONS.clock(16)}<span id="wrTimerText"></span></span>
               <button type="button" class="wr-speed-btn" id="wrSpeedBtn" title="Đổi tốc độ rơi"></button>
-              <button type="button" class="wr-icon-btn" id="wrPauseBtn" title="Tạm dừng" aria-label="Tạm dừng">${ICONS.pause(16)}</button>
+              <button type="button" class="wr-icon-btn" id="wrPauseBtn" title="Tạm dừng" aria-label="Tạm dừng" disabled>${ICONS.pause(16)}</button>
             </div>
           </div>
           <div class="wr-timebar" id="wrTimeBar" aria-hidden="true"><i></i></div>
@@ -173,12 +176,18 @@ export class WordRainEngine {
 
     this.area = this.container.querySelector('#wrArea');
     this.floorEl = this.area.querySelector('.wr-floor');
+    this.watchResize();
     this.overlay = this.container.querySelector('#wrOverlay');
     this.input = this.container.querySelector('#wrInput');
     this.updateHud();
     this.renderSpeedBtn();
 
     this.input.addEventListener('input', (e) => this.onType(e));
+    this.input.addEventListener('focus', () => this.fitKeyboard());
+    this.input.addEventListener('blur', () => {
+      // bấm nút tốc độ thì ô gõ được focus lại ngay: chờ một nhịp rồi mới trả khung về cỡ thường
+      this.later(() => { if (document.activeElement !== this.input) this.unfitKeyboard(); }, 150);
+    });
     this.input.addEventListener('keydown', (e) => {
       // Không có Enter: gõ đủ chữ là thẻ tự phá
       if (e.key === 'Enter') e.preventDefault();
@@ -189,6 +198,130 @@ export class WordRainEngine {
       this.paused ? this.resume() : this.pause();
     });
     this.container.querySelector('#wrSpeedBtn').addEventListener('click', () => this.cycleSpeed());
+  }
+
+  // Khung mưa đổi cỡ giữa trận (xoay máy, kéo cửa sổ): đặt lại thẻ theo làn, nếu không thẻ
+  // nằm ngoài khung hẹp vẫn rơi, chạm đáy và bị tính lỡ. Chơi chung dùng chung đường này.
+  watchResize() {
+    this.unwatchResize();
+    this._floorY = this.floorY();
+    if (typeof ResizeObserver !== 'function') return;
+    this._resizeObs = new ResizeObserver(() => this.refitTiles());
+    this._resizeObs.observe(this.area);
+  }
+
+  unwatchResize() {
+    this._resizeObs?.disconnect();
+    this._resizeObs = null;
+    this.unfitKeyboard();
+  }
+
+  // ---------------------------------------------------------------- bàn phím ảo (điện thoại)
+  // Bàn phím mở thì vùng nhìn thấy (visualViewport) thấp đi: co khung mưa (--wr-area-h) để HUD,
+  // khung mưa và ô gõ cùng nằm gọn trong đó. Chỉ khi ô gõ đang focus, màn ≤768px và trình duyệt
+  // có visualViewport; blur / hết lượt / vẽ lại thì gỡ. Máy tính: không làm gì.
+  fitKeyboard() {
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    if (!vv || !window.matchMedia?.('(max-width: 768px)').matches) return;
+    if (!this._kbFit) {
+      this._kbFit = {
+        vv,
+        maxH: this.area.offsetHeight,                     // cỡ mặc định (52vh), khung không cao hơn
+        onResize: () => this.applyKeyboardFit(true),
+        onScroll: () => this.applyKeyboardFit(false)
+      };
+      vv.addEventListener('resize', this._kbFit.onResize);
+      vv.addEventListener('scroll', this._kbFit.onScroll);
+    }
+    this.applyKeyboardFit(true);
+  }
+
+  unfitKeyboard() {
+    const kb = this._kbFit;
+    if (!kb) return;
+    this._kbFit = null;
+    kb.vv.removeEventListener('resize', kb.onResize);
+    kb.vv.removeEventListener('scroll', kb.onScroll);
+    if (this.area?.isConnected) {
+      this.area.style.removeProperty('--wr-area-h');
+      this.refitTiles();
+    }
+  }
+
+  /** Đo lại và đặt chiều cao khung mưa; scroll = true thì cuộn khung chơi vào vùng nhìn thấy nếu bị che */
+  applyKeyboardFit(scroll) {
+    const kb = this._kbFit;
+    if (!kb) return;
+    // Chơi chung không gọi finish() của lớp gốc: ô gõ bị khoá / mất focus / bị gỡ thì tự thôi
+    if (!this.input?.isConnected || this.input.disabled || document.activeElement !== this.input ||
+        !window.matchMedia?.('(max-width: 768px)').matches) {
+      this.unfitKeyboard();
+      return;
+    }
+    const board = this.area.closest('.wr-board') || this.area;
+    const vvTop = kb.vv.offsetTop;
+    const vvBottom = vvTop + kb.vv.height;
+    const header = document.querySelector('.mochi-header');
+    const topCover = header && /sticky|fixed/.test(getComputedStyle(header).position) ? header.offsetHeight : 0;
+    const nav = document.querySelector('.header-nav-mobile-bottom');
+    const navRect = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect() : null;
+    const bottomCover = navRect ? Math.min(navRect.height, Math.max(0, vvBottom - navRect.top)) : 0;
+    const gap = 8;
+    const setH = (h) => {
+      if (h >= kb.maxH) this.area.style.removeProperty('--wr-area-h');
+      else this.area.style.setProperty('--wr-area-h', `${h}px`);
+      // Đặt lại thẻ ngay (không chờ ResizeObserver): vòng lặp có thể chạy trước và tính nhầm thẻ chạm vạch mới
+      this.refitTiles();
+    };
+    let h = keyboardAreaHeight({
+      viewportH: kb.vv.height,
+      topCover,
+      bottomCover,
+      chromeH: board.offsetHeight - this.area.offsetHeight,
+      gap,
+      maxH: kb.maxH
+    });
+    setH(h);
+    if (scroll) {
+      const r = board.getBoundingClientRect();
+      if (r.top < vvTop + topCover || r.bottom > vvBottom - bottomCover) {
+        window.scrollBy(0, r.top - (vvTop + topCover) - gap);
+      }
+    }
+    // Trang không cuộn được tới đó (trang ngắn) → co thêm phần còn tràn để ô gõ vẫn nằm trong vùng nhìn thấy
+    const overflow = Math.ceil(board.getBoundingClientRect().bottom - (vvBottom - bottomCover - gap));
+    if (overflow > 0 && h > 220) {
+      h = Math.max(220, h - overflow);
+      setH(h);
+    }
+  }
+
+  refitTiles() {
+    if (!this.area?.isConnected) return;
+    const areaW = this.area.clientWidth;
+    const floorY = this.floorY();
+    const prevFloorY = this._floorY;
+    this._floorY = floorY;
+    for (const t of this.tiles) {
+      const fit = refitTile(t, { areaW, w: t.el.offsetWidth, h: t.el.offsetHeight, floorY, prevFloorY });
+      t.w = t.el.offsetWidth;
+      t.h = t.el.offsetHeight;
+      Object.assign(t, fit);
+      t.el.style.translate = `${t.x}px ${t.y}px`;
+      t.danger = t.y + t.h + TILE_SHADOW > floorY - 60;   // vạch đáy dời chỗ: tính lại trạng thái sắp chạm
+      t.el.classList.toggle('is-danger', t.danger);
+    }
+  }
+
+  /** Nút tạm dừng: chỉ bấm được khi mưa đang chạy (không trong đếm ngược); đang dừng thì hiện ▶ */
+  setPauseBtn({ enabled, paused = false }) {
+    const btn = this.container.querySelector('#wrPauseBtn');
+    if (!btn) return;
+    btn.disabled = !enabled;
+    const label = paused ? 'Chơi tiếp' : 'Tạm dừng';
+    btn.innerHTML = paused ? ICONS.play(16) : ICONS.pause(16);
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
   }
 
   // Chậm → Vừa → Nhanh → Chậm…; đổi giữa trận thì mọi ô cùng đổi tốc độ nên vẫn cách đều
@@ -271,18 +404,21 @@ export class WordRainEngine {
     sfx[name](...args);
   }
 
-  // Điểm trên HUD đếm dần lên giá trị mới và nảy nhẹ
+  // Điểm trên HUD đếm dần lên giá trị mới và nảy nhẹ (tắt "Chuyển Động Mượt" thì hiện ngay)
   animateScore() {
     const el = this.container.querySelector('#wrScore');
     if (!el) return;
     const from = Number(el.textContent) || 0;
     const to = this.score;
-    const t0 = performance.now();
     cancelAnimationFrame(this._scoreRaf);
+    if (motionOff()) {
+      el.textContent = String(to);
+      return;
+    }
+    const t0 = performance.now();
     const step = (now) => {
-      const k = Math.min((now - t0) / 450, 1);
-      el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
-      if (k < 1) this._scoreRaf = requestAnimationFrame(step);
+      el.textContent = String(countValue(from, to, now - t0, 450));
+      if (now - t0 < 450) this._scoreRaf = requestAnimationFrame(step);
     };
     this._scoreRaf = requestAnimationFrame(step);
     const wrap = el.closest('.wr-score');
@@ -318,16 +454,21 @@ export class WordRainEngine {
 
   begin() {
     this.running = true;
+    this.setPauseBtn({ enabled: true });
     this.input.disabled = false;
     this.input.focus();
     this.lastTs = performance.now();
     this.rafId = requestAnimationFrame(ts => this.loop(ts));
   }
 
+  // Tạm dừng thì giấu thẻ (đồng hồ đứng yên, không cho dừng để nghĩ đáp án lượt tính điểm)
   pause() {
     this.paused = true;
     this.stopLoop();
     this.input.disabled = true;
+    this.unfitKeyboard();
+    this.area.classList.add('is-paused');
+    this.setPauseBtn({ enabled: true, paused: true });
     this.showOverlay(`
       <div class="wr-overlay-title">Tạm dừng</div>
       <button type="button" class="btn-3d-primary" id="wrResumeBtn">Chơi Tiếp</button>
@@ -338,6 +479,8 @@ export class WordRainEngine {
   resume() {
     if (!this.running) return;
     this.paused = false;
+    this.area.classList.remove('is-paused');
+    this.setPauseBtn({ enabled: true });
     this.hideOverlay();
     this.input.disabled = false;
     this.input.focus();
@@ -428,7 +571,7 @@ export class WordRainEngine {
     return true;
   }
 
-  laneCount() { return this.area.clientWidth < 520 ? 2 : 3; }
+  laneCount() { return laneCountFor(this.area.clientWidth); }
 
   /**
    * Tạo thẻ cho `item` ở làn do `pickLane(lanes)` chọn. Chế độ đấu dùng lại hàm này với
@@ -445,19 +588,16 @@ export class WordRainEngine {
     el.querySelector('.wr-tile-hint').textContent = hint0.done + hint0.rest;
     this.area.appendChild(el);
 
-    const areaW = this.area.clientWidth;
     const w = el.offsetWidth;
     const h = el.offsetHeight;
-    // Chia làn đều theo chiều ngang
+    // Chia làn đều theo chiều ngang; nhớ làn để đặt lại khi khung đổi cỡ (refitTiles)
     const lanes = this.laneCount();
     const lane = pickLane(lanes);
-    const laneCenter = (areaW / lanes) * (lane + 0.5);
-    const bestX = Math.min(Math.max(10, laneCenter - w / 2), Math.max(10, areaW - w - 10));
 
     const answers = new Set([...acceptedAnswers(item.word), ...(this.promptIndex.get(prompt) || [])]);
     const tile = {
       id: this.nextId++, item, prompt, answers, el, w, h,
-      x: bestX, y: -h,
+      lane, lanes, x: laneX(this.area.clientWidth, lanes, lane, w), y: -h,
       danger: false,
       ...extra
     };
@@ -669,6 +809,8 @@ export class WordRainEngine {
     this.running = false;
     this.stopLoop();
     this.input.disabled = true;
+    this.unfitKeyboard();
+    this.setPauseBtn({ enabled: false });
     this.tiles.forEach(t => t.el.classList.add('is-frozen'));
     this.showOverlay(`<div class="wr-overlay-title">${escapeHtml(title)}</div>`);
     this.playSfx(this.practice ? 'fanfare' : 'end');
@@ -702,6 +844,7 @@ export class WordRainEngine {
 
     // Màn kết quả dùng chung (js/components/game-result.js); ô riêng = bảng xếp hạng (chỉ lượt tính điểm)
     this.result?.destroy();
+    this.unwatchResize();
     this.container.innerHTML = '<div class="wr-result"></div>';
     this.result = renderGameResult(this.container.firstElementChild, {
       label: this.mistakeBank ? '' : (this.practice ? 'Ôn Lại Từ Bị Lỡ' : 'Kết Thúc Lượt Chơi'),

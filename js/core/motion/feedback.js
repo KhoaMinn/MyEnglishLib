@@ -56,3 +56,13 @@ export function springLinear({ stiffness = 170, damping = 15, mass = 1, steps = 
   points[points.length - 1] = 1;
   return `linear(${points.join(', ')})`;
 }
+
+/**
+ * Giá trị của số đang đếm từ `from` lên `to` sau `elapsedMs` (ease-out bậc ba, làm tròn).
+ * Mốc thời gian của requestAnimationFrame có thể nhỏ hơn performance.now() lấy lúc bắt đầu,
+ * nên tiến độ được kẹp vào [0, 1]: không bao giờ ra số âm hay vượt đích.
+ */
+export function countValue(from, to, elapsedMs, duration) {
+  const k = duration > 0 ? Math.min(1, Math.max(0, elapsedMs / duration)) : 1;
+  return Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+}

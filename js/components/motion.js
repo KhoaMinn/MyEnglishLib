@@ -6,6 +6,7 @@
 // ==========================================================================
 
 import { motionOff } from './particles.js';
+import { countValue } from '../core/motion/feedback.js';
 
 /**
  * Chạy `update` (vẽ lại DOM) bên trong một View Transition nếu được.
@@ -42,10 +43,8 @@ export function countUp(el, to, { duration = 900, landClass = 'is-landed', onDon
   }
   const start = performance.now();
   const tick = (now) => {
-    const k = Math.min(1, (now - start) / duration);
-    const eased = 1 - Math.pow(1 - k, 3);
-    el.textContent = String(Math.round(target * eased));
-    if (k < 1) requestAnimationFrame(tick);
+    el.textContent = String(countValue(0, target, now - start, duration));
+    if (now - start < duration) requestAnimationFrame(tick);
     else finish();
   };
   el.textContent = '0';
