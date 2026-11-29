@@ -160,8 +160,10 @@ export class MatchGameEngine {
     this.board.querySelectorAll('.mg-tile').forEach((el, i) => {
       el.style.setProperty('--mg-delay', `${i * 18}ms`);
       el.classList.add('is-in');
-      // Gỡ is-in khi vào xong: nếu không, bỏ is-bad / is-selected sẽ chạy lại hoạt ảnh vào (thẻ biến mất rồi hiện lại)
-      el.addEventListener('animationend', (e) => { if (e.animationName === 'motionRise') el.classList.remove('is-in'); });
+      // Gỡ is-in khi vào xong hoặc bị class có animation (is-bad…) cắt ngang: còn is-in thì gỡ class đó sẽ chạy lại hoạt ảnh vào
+      const settle = (e) => { if (e.animationName === 'motionRise') el.classList.remove('is-in'); };
+      el.addEventListener('animationend', settle);
+      el.addEventListener('animationcancel', settle);
     });
     const levelEl = this.container.querySelector('#mgLevel');
     levelEl.className = 'mg-level';
@@ -233,6 +235,7 @@ export class MatchGameEngine {
     if (el.classList.contains('is-ok') || el.classList.contains('is-gone')) return;
     const tile = this.tileByKey.get(el.dataset.key);
     if (!tile) return;
+    el.classList.remove('is-in');   // đã chạm: thôi hoạt ảnh vào, để hoạt ảnh trạng thái sau đó không chạy lại nó
     if (tile.kind === 'audio') {
       audioPlayer.speak(hintWord(this.wordById.get(tile.wordId).word));
       el.classList.remove('is-playing');
