@@ -80,6 +80,36 @@ export function parseSetup(search, defaults = {}) {
   return { type, status, stage, count, mode, isCheckpoint };
 }
 
+const SETUP_PARAMS = ['type', 'stage', 'status', 'filter', 'mode', 'count', 'checkpoint'];
+
+/**
+ * Does the URL ask for a different test than the saved unfinished one?
+ * Only the params the URL actually gives are compared; no setup params (plain F5) → false.
+ * Checkpoint vs normal practice always differs, even on the same stage.
+ * `saved` is the myenglishlib_active_test record: { type, status, stage, count, submode, engineState }.
+ */
+export function isDifferentTestRequest(search, saved) {
+  if (!saved || typeof saved !== 'object') return false;
+  const params = toParams(search);
+  if (!SETUP_PARAMS.some(k => params.has(k))) return false;
+
+  const req = parseSetup(params);
+  const savedCheckpoint = !!saved.engineState?.session?.meta?.isCheckpoint;
+  const savedStage = parseStage(saved.stage ?? 'all');
+
+  if (req.isCheckpoint || savedCheckpoint) {
+    return req.isCheckpoint !== savedCheckpoint || req.stage !== savedStage;
+  }
+
+  const modeParam = params.get('mode');
+  if (params.has('type') && req.type !== saved.type) return true;
+  if (params.has('stage') && req.stage !== savedStage) return true;
+  if ((params.has('status') || params.has('filter') || modeParam === 'srs') && req.status !== (saved.status || 'all')) return true;
+  if (modeParam && modeParam !== 'srs' && modeParam !== 'checkpoint' && req.mode !== saved.submode) return true;
+  if (params.has('count') && String(req.count) !== String(saved.count)) return true;
+  return false;
+}
+
 /** Number of questions actually played: 'all' → available; else min(count, available); ≥ 0. */
 export function resolveCount(count, available) {
   const avail = Math.max(0, Math.floor(Number(available) || 0));

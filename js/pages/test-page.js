@@ -7,7 +7,7 @@ import { storage, updateHeaderStats } from '../core/storage.js';
 import { getStages, stageWordCounts } from '../core/practice/stages.js';
 import {
   parseSetup, parseCount, selectWords, resolveCount, scopeBadgeText, statusSuffix,
-  statusHelp, isRankedWordRain
+  statusHelp, isRankedWordRain, isDifferentTestRequest
 } from '../core/practice/setup.js';
 import { getVocabularyWords } from '../utils/data-loader.js';
 import { escapeHtml } from '../utils/sanitize.js';
@@ -122,17 +122,10 @@ class TestPageApp {
     // Check if an active unfinished test session exists
     if (this.hasActiveUnfinishedTest()) {
       const params = new URLSearchParams(window.location.search);
-      const stageParam = params.get('stage');
-      const typeParam = params.get('type');
-      const statusParam = params.get('status') || params.get('filter');
       const autostart = params.get('autostart') === '1' || params.get('autostart') === 'true';
 
-      const saved = this.getActiveTestData();
-      const hasMismatch = (stageParam && stageParam !== String(saved?.stage)) ||
-                          (typeParam && typeParam !== String(saved?.type)) ||
-                          (statusParam && statusParam !== String(saved?.status));
-
-      if (hasMismatch || (autostart && hasMismatch)) {
+      // Link tới bài khác (kể cả Checkpoint ↔ bài luyện cùng chặng, khác kiểu hỏi) → hỏi trước
+      if (isDifferentTestRequest(params, this.getActiveTestData())) {
         // Explicit request for a different test: ask confirmation before canceling active test
         this.showConfirmModal({
           title: 'Bắt Đầu Bài Mới?',
