@@ -612,7 +612,25 @@ async function checkpointPassResult(b) {
   assert(await b.count('[data-rs-id="retry-wrong"]') === 0, 'no wrong answers -> no retry button');
   const st = await b.storage(STAGES);
   assert(st?.['3']?.completed && !st['4'], `stage 3 completed and no stage 4 entry expected, got ${JSON.stringify(st)}`);
-  return 'title, "Sang Chặng 4" -> flashcard.html?stage=4, stage 3 completed (no stage 4 record written)';
+
+  // F5 on the result screen shows the same result again, without recording the attempt twice
+  assert((await b.storage(ACTIVE))?.engineState?.session?.result, 'a finished test keeps its result until the learner leaves it');
+  await b.reload(); await b.waitFor('.rs-card');
+  assert((await b.text('.rs-title')) === title, `title after F5: "${await b.text('.rs-title')}"`);
+  assert(JSON.stringify(await b.storage(STAGES)) === JSON.stringify(st), 'reloading the result must not record the checkpoint again');
+  assert(await b.ev(`return getComputedStyle(document.querySelector('#testSetupView')).display === 'none'`), 'setup hidden behind the restored result');
+  // Leaving the result (Đổi Thiết Lập) clears it; opening test.html again (not F5) shows setup, not the old result
+  await b.click('[data-rs-id="reconfigure"]');
+  await b.waitUntil(`document.querySelector('#testSetupView').style.display === 'block'`, 'setup after Đổi Thiết Lập');
+  assert(await b.storage(ACTIVE) === null, 'leaving the result clears the saved test');
+  await b.resetStorage(stage3Seed());
+  await startTest(b, 'type=quiz&mode=checkpoint&stage=3');
+  await playAll(b, 'quiz', () => true);
+  await b.open('test.html');
+  await b.waitUntil(`document.querySelector('#setupTestStage option')?.textContent.includes('(')`, 'test page ready');
+  assert(await b.count('.rs-card') === 0 && await b.storage(ACTIVE) === null, 'a finished result only comes back on F5, not on a new visit');
+  assert(!b.errors().length, `console errors ${b.errors().join(' / ')}`);
+  return 'title, "Sang Chặng 4" -> flashcard.html?stage=4, stage 3 completed once; F5 keeps the result; leaving clears it';
 }
 
 async function scrambleResultMobile(b) {

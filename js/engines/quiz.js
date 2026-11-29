@@ -13,7 +13,7 @@ import { buildChoiceQuestions } from '../core/session/choice-questions.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
 import { renderResultScreen } from '../components/result-screen.js';
 import { answerBurst } from '../components/particles.js';
-import { withViewTransition } from '../components/motion.js';
+import { withViewTransition, revealInView, scrollRunToTop } from '../components/motion.js';
 import { autoAdvanceAfterCorrect } from '../components/auto-advance.js';
 
 const KIND = 'quiz';
@@ -187,6 +187,7 @@ export class QuizController {
       answerBurst(btn, this.session.streak());
       autoAdvanceAfterCorrect(this.container.querySelector('#btnQuizNext'), 'quiz');
     }
+    revealInView(this.container.querySelector('#btnQuizNext'));
     this.notifyStateChange();
   }
 
@@ -197,6 +198,7 @@ export class QuizController {
     const { done } = this.session.next();
     if (!done) {
       withViewTransition(() => {
+        scrollRunToTop();
         this.renderQuestion(false);
         this.notifyStateChange();
       });

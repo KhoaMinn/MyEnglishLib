@@ -1517,6 +1517,11 @@ html.has-cached-user #auth-user-widget {
     padding-bottom: calc(64px + env(safe-area-inset-bottom));
   }
 
+  /* scrollIntoView (revealInView ở motion.js, focus) dừng ngay trên bottom nav, không chui dưới nó */
+  html {
+    scroll-padding-bottom: calc(64px + env(safe-area-inset-bottom) + 12px);
+  }
+
   /* --- HEADER: slim, single row --- */
   .mochi-header {
     display: flex;

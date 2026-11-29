@@ -9,7 +9,7 @@ Tests (`npm test`) cover rules, not rendering. A UI change is done when a headle
 
 ## Steps
 
-1. `npm run e2e` runs `scripts/e2e/smoke.mjs` (12 scenarios, ~35 s): a quiz result and "Ôn lại", b checkpoint fail/bypass, c F5 restore, d scramble check button, e six pages at 1200 and 390 px, f `?stage=`, g flashcard rating into Word Progress and Sổ từ sai, h dictionary search/stage/status filters, i Sổ từ sai run with streak dots and reload restore, j `storage.resetToDefault()` session-key cleanup, k checkpoint pass result screen, l scramble result at 390 px. Every scenario prints PASS or FAIL; exit code 1 on any FAIL. `node scripts/e2e/smoke.mjs c` runs one scenario by its letter.
+1. `npm run e2e` runs `scripts/e2e/smoke.mjs` (12 scenarios, ~35 s): a quiz result and "Ôn lại", b checkpoint fail/bypass, c F5 restore, d scramble check button, e six pages at 1200 and 390 px, f `?stage=`, g flashcard rating into Word Progress and Sổ từ sai, h dictionary search/stage/status filters, i Sổ từ sai run with streak dots and reload restore, j `storage.resetToDefault()` session-key cleanup, k checkpoint pass result screen + F5 keeps it, l scramble result at 390 px. Every scenario prints PASS or FAIL; exit code 1 on any FAIL. `node scripts/e2e/smoke.mjs c` runs one scenario by its letter.
 2. Changed something the smoke does not reach? Write an ad-hoc check with `scripts/e2e/lib.mjs`, in the session scratchpad, not the repo:
 
 ```js

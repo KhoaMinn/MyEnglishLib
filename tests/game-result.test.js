@@ -50,11 +50,11 @@ describe('gameResultHtml', () => {
     assert.match(gameResultHtml({ score: 1, primary: { label: 'A' }, secondary: [{ label: 'B' }] }), /rs-secondary single/);
   });
 
-  test('danh sách từ dùng chung với màn kết quả bài luyện: quá 5 từ thì "Xem thêm"', () => {
+  test('danh sách từ dùng chung với màn kết quả bài luyện: quá 5 từ thì "Xem Thêm N Từ"', () => {
     const html = gameResultHtml({ score: 1, missed: { title: 'Từ bị lỡ (7)', note: 'đã lưu vào Sổ từ sai', items: words(7) } });
     assert.equal(count(html, /class="rs-row"/g), 7);
     assert.equal(count(html, /class="rs-row" hidden/g), 2);
-    assert.match(html, /Xem thêm 2 từ/);
+    assert.match(html, /Xem Thêm 2 Từ/);
     assert.match(html, /<p class="rs-list-title">Từ bị lỡ \(7\) <span>đã lưu vào Sổ từ sai<\/span><\/p>/);
     assert.doesNotMatch(gameResultHtml({ score: 1, missed: { title: 'x', items: [] } }), /rs-list/);
   });

@@ -220,17 +220,20 @@ function rowHtml(item, index, pickedLabel) {
 /**
  * Danh sách từ dùng chung: màn kết quả bài luyện (từ sai) và màn kết quả mini-game (từ bị lỡ).
  * Hàng nền xen kẽ: từ + từ loại + nút loa, nghĩa bên dưới, lựa chọn sai (nếu có) bên phải;
- * quá VISIBLE_ROWS hàng thì ẩn bớt sau nút "Xem thêm". Bấm loa / Xem thêm: handleWordListClick.
+ * quá VISIBLE_ROWS hàng thì ẩn bớt sau nút "Xem Thêm N Từ". Bấm loa / Xem Thêm: handleWordListClick.
  * @param {{ title: string, note?: string, items: object[], pickedLabel?: string, unit?: string }} opts
  *   items: { word, pos?, meaning, picked?, speakText? }; note: chữ xám cạnh tiêu đề.
  */
+/** Nhãn nút Hoa Đầu Mỗi Chữ (§1): "từ" → "Từ". */
+const titleWord = (t) => String(t).replace(/(^|\s)(\S)/g, (m, sp, c) => sp + c.toUpperCase());
+
 export function wordListHtml({ title, note = '', items = [], pickedLabel = 'Bạn chọn', unit = 'từ' } = {}) {
   if (!Array.isArray(items) || items.length === 0) return '';
   const extra = items.length - VISIBLE_ROWS;
   return '<div class="rs-list">'
     + `<p class="rs-list-title">${escapeHtml(title)}${note ? ` <span>${escapeHtml(note)}</span>` : ''}</p>`
     + items.map((it, i) => rowHtml(it || {}, i, pickedLabel)).join('')
-    + (extra > 0 ? `<button type="button" class="rs-more">Xem thêm ${extra} ${escapeHtml(unit)}</button>` : '')
+    + (extra > 0 ? `<button type="button" class="rs-more">Xem Thêm ${extra} ${escapeHtml(titleWord(unit))}</button>` : '')
     + '</div>';
 }
 

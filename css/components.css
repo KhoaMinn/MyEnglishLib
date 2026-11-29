@@ -713,58 +713,56 @@ body:has(#flashcardContainer) .controls-panel {
   gap: 6px;
 }
 
+/* Nút icon (loa, yêu thích): icon trần, chỉ màu (§1), không nền tròn, không viền */
 .icon-btn {
+  position: relative;
   width: 34px;
   height: 34px;
+  padding: 0;
   border-radius: 50%;
   border: none;
-  background: var(--theme-subtle-bg);
+  background: none;
   color: var(--primary-text);
-  border: 1px solid var(--theme-subtle-border);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: opacity 0.15s ease, color 0.15s ease, transform var(--motion-release) var(--spring-fast);
 }
 
-/* Vùng bấm 44px trên màn cảm ứng, nút vẫn hiện 34px */
+/* Vùng bấm 44px trên màn cảm ứng, icon vẫn hiện trong ô 34px */
 @media (pointer: coarse) {
-  .icon-btn { position: relative; }
   .icon-btn::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
   .card-actions { gap: 10px; }
 }
 
 .icon-btn:hover {
-  background: var(--primary-blue);
-  color: var(--on-primary);
+  opacity: 0.75;
+}
+
+.icon-btn:active {
+  transform: scale(0.88);
+  transition-duration: var(--motion-press);
+}
+
+.icon-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.3);
 }
 
 .icon-btn.favorite.active {
-  color: #e74c3c;
-  background: #ffebee;
+  color: #dc2626;
 }
 
-/* Khi từ đã thuộc: đổi nút loa (btn-speak) theo tone màu xanh */
+/* Khi từ đã thuộc: nút loa theo tông xanh lá (§2.4) */
 .vocab-card.learned .icon-btn.btn-speak {
-  background: #dcfce7;
   color: #16a34a;
-  border-color: #86efac;
 }
 
-.vocab-card.learned .icon-btn.btn-speak:hover {
-  background: #16a34a;
-  color: #ffffff;
-  border-color: #16a34a;
-  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
-}
-
-/* Khi từ đã thuộc: khóa nút favorite thành huy hiệu tích xanh không cho click */
+/* Khi từ đã thuộc: khóa nút favorite thành dấu tích xanh không cho click */
 .vocab-card.learned .icon-btn.favorite,
 .icon-btn.favorite.learned {
-  background: #dcfce7 !important;
   color: #16a34a !important;
-  border-color: #86efac !important;
   cursor: default !important;
   pointer-events: none !important;
   opacity: 1 !important;
@@ -1404,29 +1402,27 @@ html.has-active-test #testSetupView {
   animation: motionSquash 0.55s var(--spring-base);
 }
 
+/* Màu trạng thái §2.4: nền + viền theo bảng; chữ và bóng đáy dùng bản đậm hơn cùng tông
+   (#15803d / #b91c1c) để chữ đậm 16px đạt ≥ 4.5:1 trên nền nhạt */
 .quiz-option-btn.correct {
-  background: #e8f5e9 !important;
-  border-color: #2ecc71 !important;
-  color: #27ae60 !important;
-  box-shadow: 0 3px 0 0 #219653 !important;
+  background: #dcfce7 !important;
+  border-color: #16a34a !important;
+  color: #15803d !important;
+  box-shadow: 0 3px 0 0 #15803d !important;
 }
 
 .quiz-option-btn.incorrect {
-  background: #ffebee !important;
-  border-color: #e74c3c !important;
-  color: #c0392b !important;
-  box-shadow: 0 3px 0 0 #b71c1c !important;
+  background: #fee2e2 !important;
+  border-color: #dc2626 !important;
+  color: #b91c1c !important;
+  box-shadow: 0 3px 0 0 #b91c1c !important;
 }
 
-/* Nút loa cạnh từ hỏi: hình 34px, vùng chạm 44px */
-.quiz-target-word .icon-btn {
-  position: relative;
-}
-
+/* Nút loa cạnh từ hỏi: icon 34px, vùng chạm 44px (cả khi không phải màn cảm ứng) */
 .quiz-target-word .icon-btn::after {
   content: "";
   position: absolute;
-  inset: -6px; /* tính từ trong viền 1px */
+  inset: -5px;
   border-radius: 50%;
 }
 
@@ -2244,6 +2240,15 @@ html.has-active-test #testSetupView {
   padding: 36px 48px 40px;
 }
 
+/* Điện thoại: nút Bắt Đầu dính ngay trên bottom nav, không phải cuộn mới thấy */
+@media (max-width: 768px) {
+  #testSetupView .setup-btn-start {
+    position: sticky;
+    bottom: calc(64px + env(safe-area-inset-bottom) + 12px);
+    z-index: 5;
+  }
+}
+
 @media (max-width: 600px) {
   .setup-types {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2769,9 +2774,9 @@ html.has-active-test #testSetupView {
 }
 
 .dot-indicator.dot-active {
-  background: #2ecc71;
+  background: #16a34a;
   transform: scale(1.15);
-  box-shadow: 0 0 6px rgba(46, 204, 113, 0.5);
+  box-shadow: 0 0 6px rgba(22, 163, 74, 0.45);
 }
 
 .quiz-option-letter {

@@ -11,6 +11,8 @@ import {
 } from '../core/practice/setup.js';
 import { getVocabularyWords } from '../utils/data-loader.js';
 import { escapeHtml } from '../utils/sanitize.js';
+import { isPageReload } from '../utils/page-reload.js';
+import { savedTestStatus } from '../core/practice/active-test.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
 import { QuizController } from '../engines/quiz.js';
 import { ScrambleEngine } from '../engines/scramble.js';
@@ -119,8 +121,12 @@ class TestPageApp {
     this.renderStageOptions();
     this.updateLivePreview();
 
-    // Check if an active unfinished test session exists
-    if (this.hasActiveUnfinishedTest()) {
+    // Bài đã lưu: làm dở → khôi phục / hỏi; đã xong → chỉ F5 ở màn kết quả mới hiện lại kết quả đó
+    const savedStatus = savedTestStatus(this.getActiveTestData(), { isReload: isPageReload() });
+    if (savedStatus === 'discard') this.clearActiveTest();
+    if (savedStatus === 'finished' && this.tryRestoreActiveTest()) return;
+
+    if (savedStatus === 'unfinished') {
       const params = new URLSearchParams(window.location.search);
       const autostart = params.get('autostart') === '1' || params.get('autostart') === 'true';
 
@@ -395,25 +401,14 @@ class TestPageApp {
     return unfinishedSession || this.hasActiveUnfinishedTest() || !!(eng?.running || eng?.engine?.running);
   }
 
+  /** Có bài làm dở (không tính bài đã xong đang giữ kết quả cho F5). Bản hỏng / cũ / quá hạn bị xoá. */
   hasActiveUnfinishedTest() {
-    try {
-      const raw = localStorage.getItem('myenglishlib_active_test');
-      if (!raw) return false;
-      const saved = JSON.parse(raw);
-      // Bản lưu định dạng cũ (engineState không có v:2) không dựng lại được: coi như không có,
-      // để không mời "Tiếp Tục Bài Cũ" rồi báo hết hạn.
-      if (!saved || !saved.type || saved.type === 'word-rain' || saved.type === 'match' || !saved.engineState || saved.engineState.v !== 2) {
-        this.clearActiveTest();
-        return false;
-      }
-      if (saved.timestamp && Date.now() - saved.timestamp > 24 * 60 * 60 * 1000) {
-        this.clearActiveTest();
-        return false;
-      }
-      return true;
-    } catch (e) {
-      return false;
-    }
+    const saved = this.getActiveTestData();
+    // Bản lưu định dạng cũ (engineState không có v:2) không dựng lại được: coi như không có,
+    // để không mời "Tiếp Tục Bài Cũ" rồi báo hết hạn.
+    const status = savedTestStatus(saved, { isReload: true });
+    if (status === 'discard') this.clearActiveTest();
+    return status === 'unfinished';
   }
 
   getActiveTestData() {
@@ -514,7 +509,7 @@ class TestPageApp {
     const Engine = engines[kind];
     this.currentEngine = new Engine(document.getElementById(boxIds[kind]), {
       onComplete: () => {
-        this.clearActiveTest();
+        this.saveActiveTest(); // giữ kết quả để F5 hiện lại; rời màn kết quả thì bản lưu bị thay / xoá
         this.updateHeaderStats();
         if (topBar) topBar.style.display = 'none';
       },
@@ -532,10 +527,6 @@ class TestPageApp {
   saveActiveTest() {
     if (!this.currentEngine || typeof this.currentEngine.getState !== 'function') return;
     const engineState = this.currentEngine.getState();
-    if (engineState?.session?.result) {
-      this.clearActiveTest();
-      return;
-    }
     const scopeBadge = document.getElementById('exerciseTestScopeBadge');
     const data = {
       version: 1,

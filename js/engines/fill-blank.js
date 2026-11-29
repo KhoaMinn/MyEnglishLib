@@ -12,7 +12,7 @@ import { storageRecorder } from '../core/session/storage-recorder.js';
 import { renderResultScreen } from '../components/result-screen.js';
 import { sfx } from '../shared/sfx.js';
 import { answerBurst } from '../components/particles.js';
-import { withViewTransition } from '../components/motion.js';
+import { withViewTransition, revealInView, scrollRunToTop } from '../components/motion.js';
 import { autoAdvanceAfterCorrect } from '../components/auto-advance.js';
 
 const KIND = 'fill-blank';
@@ -352,6 +352,7 @@ export class FillBlankEngine {
       answerBurst(btn, this.session.streak());
       autoAdvanceAfterCorrect(this.container.querySelector('#btnNextQuestion'), 'fill-blank');
     }
+    revealInView(this.container.querySelector('#btnNextQuestion'));
     this.notifyStateChange();
   }
 
@@ -360,6 +361,7 @@ export class FillBlankEngine {
     const { done } = this.session.next();
     if (!done) {
       withViewTransition(() => {
+        scrollRunToTop();
         this.renderQuestion();
         this.notifyStateChange();
       });
