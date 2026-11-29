@@ -4,7 +4,7 @@
 // ==========================================================================
 
 import { getStages, stageOfWord, stageWordCounts } from '../core/practice/stages.js';
-import { storage, updateHeaderStats } from '../core/storage.js';
+import { storage, updateHeaderStats, invalidateProgressCache } from '../core/storage.js';
 import { getVocabularyWords, clearVocabularyCache } from '../utils/data-loader.js';
 import { renderErrorBoundary } from '../components/error-boundary.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
@@ -320,6 +320,16 @@ function bootRoadmapPage() {
   eventBus.on(EVENTS.CHECKPOINT_FINISHED, () => {
     app.renderRoadmapStages();
     app.renderOverallSummary();
+  });
+
+  // Quay lại bằng nút Back (bfcache): trang được khôi phục nguyên trạng cũ, kể cả cache tiến độ
+  // trong bộ nhớ, trong khi trang khác (Thẻ Nhớ, Kiểm Tra) vừa ghi localStorage → đọc lại và vẽ lại.
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted || app.allWords.length === 0) return;
+    invalidateProgressCache();
+    app.renderRoadmapStages();
+    app.renderOverallSummary();
+    app.updateHeaderStats();
   });
 }
 
