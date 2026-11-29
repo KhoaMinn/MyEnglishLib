@@ -215,7 +215,7 @@ export class FlashcardController {
       ? (stillDue > 0
         ? `Còn <strong>${stillDue}</strong> từ đến hạn chưa chấm. Làm <strong>Bài Kiểm Tra</strong> để ôn nốt nhé!`
         : `Bạn đã ôn hết <strong>${this.wordsList.length}</strong> từ đến hạn hôm nay.`)
-      : `Bạn đã học hết <strong>${this.wordsList.length}</strong> từ của <strong>Chặng ${escapeHtml(this.currentStage)}</strong>.<br>
+      : `Bạn đã xem hết <strong>${this.wordsList.length}</strong> thẻ của <strong>Chặng ${escapeHtml(this.currentStage)}</strong>.<br>
           Làm <strong>Bài Kiểm Tra</strong> để củng cố nhé!`;
     const restartLabel = isReview ? 'Ôn Lại Từ Đầu' : 'Học Lại Chặng Này Từ Đầu';
     this.container.innerHTML = `
