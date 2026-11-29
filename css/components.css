@@ -989,6 +989,14 @@ body.page-flashcard .app-shell {
   right: clamp(12px, 2vw, 20px);
 }
 
+/* Vùng chạm 44px quanh nút loa 34px (iOS), không đổi cỡ nhìn thấy */
+.card-face-audio::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+}
+
 .flashcard-big-word {
   font-size: clamp(28px, min(8dvh, 10vw), 48px);
   font-weight: 700;
@@ -1118,6 +1126,12 @@ body.page-flashcard .app-shell {
   width: 100%;
   max-width: 860px;
   padding-bottom: 4px;   /* chỗ cho bóng 3D của nút */
+}
+
+/* Vùng chạm tối thiểu 44px (iOS) cho cả 4 nút dưới thẻ */
+.btn-card-nav,
+.btn-srs-rate {
+  min-height: 44px;
 }
 
 .btn-card-nav {
