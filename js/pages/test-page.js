@@ -674,7 +674,7 @@ class TestPageApp {
           title: 'Chưa có từ vựng đã học',
           message: 'Phạm vi này chưa có từ đã học. Hãy chọn "Tất Cả".',
           type: 'warning',
-          confirmText: 'Đã hiểu'
+          confirmText: 'Đã Hiểu'
         });
       } else if (this.currentStatus === 'unlearned') {
         showNotificationModal({
@@ -688,14 +688,14 @@ class TestPageApp {
           title: 'Danh sách từ sai đang trống!',
           message: 'Không có từ sai nào trong phạm vi này.',
           type: 'success',
-          confirmText: 'Đã hiểu'
+          confirmText: 'Đã Hiểu'
         });
       } else {
         showNotificationModal({
           title: 'Không tìm thấy từ vựng',
           message: 'Không tìm thấy từ vựng nào trong chặng này. Vui lòng chọn lại chặng học!',
           type: 'warning',
-          confirmText: 'Đã hiểu'
+          confirmText: 'Đã Hiểu'
         });
       }
       return;
