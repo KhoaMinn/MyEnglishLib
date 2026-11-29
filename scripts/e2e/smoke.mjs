@@ -288,7 +288,6 @@ async function fitState(b, label, selectors) {
 async function fitsWithoutScrolling(b) {
   const fails = [], soft = [];
   const add = (r) => { fails.push(...r.fails); soft.push(...r.soft); };
-  const shotAt = async (name) => { await b.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 700, deviceScaleFactor: 1, mobile: true }); await b.shot(name + '-phone'); };
 
   // flashcard: front, then back (rating buttons appear after the flip)
   await b.resetStorage();
@@ -301,41 +300,40 @@ async function fitsWithoutScrolling(b) {
   await b.sleep(400);
   add(await fitState(b, 'flashcard back', ['#flashcardElement', '#btnSrsForgot', '#btnSrsRemembered', '#btnPrevCard', '#btnNextCard']));
 
-  // test setup: the whole form fits on a laptop; on a phone the Start button must stay reachable
-  await b.resetStorage();
-  await b.open('test.html?type=quiz&stage=1');
-  await b.waitUntil("document.querySelector('#setupTestStage option')?.textContent.includes('(')", 'test page ready');
-  await b.sleep(300);
-  const setupSel = ['#btnStartTest'];
-  const setup = await fitState(b, 'test setup', setupSel);
-  add(setup);
-  // laptop: the entire setup card, not just the button
-  await b.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 650, deviceScaleFactor: 1, mobile: false });
-  await b.ev('window.scrollTo(0,0); await new Promise(r => requestAnimationFrame(r))');
-  const cardBottom = await b.ev("return Math.round(document.querySelector('.practice-setup-card').getBoundingClientRect().bottom)");
-  if (cardBottom > 650) fails.push(`test setup card @laptop 1366x650: bottom=${cardBottom}>650`);
-
-  // the three exercise types: question + all answers, then the Next button after answering
-  const RUN = {
-    quiz: { before: ['.exercise-top-bar', '.quiz-container', '.quiz-option-btn'], after: ['#btnQuizNext'] },
-    'fill-blank': { before: ['.exercise-top-bar', '.fill-blank-option-btn'], after: ['#btnNextQuestion'] },
-    scramble: { before: ['.exercise-top-bar', '#scrambleWordBank .word-chip', '#btnCheckAnswer'], after: ['#btnCheckAnswer'] },
-  };
-  for (const type of Object.keys(RUN)) {
-    await b.resetStorage();
-    await b.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 650, deviceScaleFactor: 1, mobile: false });
-    await startTest(b, `type=${type}&stage=1`, { count: 10 });
-    await b.sleep(300);
-    add(await fitState(b, type + ' question', RUN[type].before));
-    await shotAt('fit-' + type + '-q');
-    await answer(b, type, true);
-    await b.sleep(300);
-    add(await fitState(b, type + ' answered', RUN[type].after));
-  }
   await b.send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 900, deviceScaleFactor: 1, mobile: false });
   const note = soft.length ? ` | best-effort misses: ${soft.length}` : '';
   assert(!fails.length, fails.length + ' misses: ' + fails.join(' ; ').slice(0, 1500) + note);
-  return 'every action visible without scrolling on laptop and phone' + note;
+  return 'flashcard: every action visible without scrolling on laptop and phone' + note;
+}
+
+/** The phone bottom nav ships in the HTML (not injected by JS), so it never vanishes and reappears between pages. */
+async function bottomNavInHtml(b) {
+  await b.resetStorage();
+  await b.open('index.html');
+  const r = await b.ev(`
+    const out = [];
+    for (const [, url] of ${JSON.stringify(PAGES)}) {
+      const html = await (await fetch(url)).text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const nav = doc.querySelectorAll('nav.header-nav-mobile-bottom');
+      const links = [...doc.querySelectorAll('nav.header-nav-mobile-bottom a')].map(a => a.getAttribute('href'));
+      const active = [...doc.querySelectorAll('nav.header-nav-mobile-bottom a.active')].map(a => a.getAttribute('href'));
+      out.push({ url, navs: nav.length, links: links.length, active: active.join(','), scripts: doc.querySelectorAll('script[src*="navbar"]').length });
+    }
+    return out;`);
+  for (const p of r) {
+    assert(p.navs === 1 && p.links === 6, `${p.url}: expected 1 bottom nav with 6 links in raw HTML, got ${p.navs}/${p.links}`);
+    assert(p.active === p.url, `${p.url}: active bottom-nav link "${p.active}"`);
+    assert(p.scripts === 0, `${p.url}: navbar.js should be gone`);
+  }
+  await b.mobile(true);
+  await b.open('dictionary.html');
+  await b.waitFor('.header-nav-mobile-bottom');
+  const vis = await b.ev("const r = document.querySelector('.header-nav-mobile-bottom').getBoundingClientRect(); return [Math.round(r.bottom), innerHeight, Math.round(r.height)]");
+  await b.shot('p-bottom-nav');
+  await b.mobile(false);
+  assert(vis[0] === vis[1] && vis[2] >= 60, `bottom nav not pinned at the bottom: ${vis}`);
+  return `bottom nav is in the raw HTML of ${r.length} pages with the right active tab; pinned at the bottom on phone`;
 }
 
 async function stageQueryParam(b) {
@@ -609,7 +607,8 @@ const SCENARIOS = [
   ['l scramble result at 390px', scrambleResultMobile],
   ['m roadmap: all stages open', roadmapAllOpen],
   ['n header stays on scroll', stickyHeader],
-  ['o no scrolling to act', fitsWithoutScrolling],
+  ['o flashcard fits one screen', fitsWithoutScrolling],
+  ['p bottom nav ships in HTML', bottomNavInHtml],
 ];
 
 const only = process.argv[2]; // optional: letter, e.g. `node scripts/e2e/smoke.mjs c`

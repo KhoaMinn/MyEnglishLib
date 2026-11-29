@@ -17,7 +17,7 @@ Web học từ vựng Cambridge A1/A2 (tiếng Việt). HTML/CSS/JS thuần (ES 
 ## Cấu trúc
 
 - Mỗi trang là một file `.html` ở gốc, nạp script trang từ `js/pages/`.
-- `js/core/` (auth, firebase, storage, sync), `js/engines/` (logic bài tập), `js/components/` (navbar, theme, modal, custom-select), `js/utils/`.
+- `js/core/` (auth, firebase, storage, sync), `js/engines/` (logic bài tập), `js/components/` (theme, modal, custom-select), `js/utils/`.
 - `css/style.css` (token, theme, header, nút) · `css/components.css` (component dùng chung) · CSS riêng theo trang.
 - Head + header dùng chung nằm ở `partials/`; sửa ở đó rồi chạy `npm run shell` (không sửa tay vùng `<!-- shell:… -->` trong trang). Không dùng `?v=` cho script/CSS/import.
 - Dữ liệu: `vocabulary_cambridge_a1_a2.json` (nguồn thật, app đọc file này) · `js/data/roadmap-data.js` (chặng). Bản đọc cho người: `docs/vocabulary-a1-a2.md`.

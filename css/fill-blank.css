@@ -1,59 +1,63 @@
 /* ==========================================================================
    MYENGLISHLIB - FILL IN THE BLANK (MULTIPLE CHOICE) STYLES
-   Gọn để không phải cuộn: hàng đầu (.practice-head), thẻ câu hỏi, hàng hành động
-   (.practice-action-row: kết quả bên trái, nút Next bên phải) — xem components.css
-   "PRACTICE RUNNING VIEW". Chiều rộng cột: --run-w đặt ở #testExerciseView.
    ========================================================================== */
 
 .fill-blank-wrapper {
-  width: var(--run-w, 70%);
+  width: 70%;
   max-width: 100%;
   margin: 0 auto;
+  padding-bottom: 60px;
 }
 
-/* Question Box: một khung duy nhất (bóng mềm, không viền); mọi khối bên trong phẳng */
+/* Question Box */
 .fill-blank-card {
   width: 100%;
-  box-sizing: border-box;
   background: var(--white);
-  border-radius: var(--radius-round);
-  padding: clamp(12px, 2vh, 18px) 22px clamp(10px, 1.6vh, 14px);
-  box-shadow: 0 8px 30px rgba(var(--primary-rgb), 0.08);
-  border: none;
+  border-radius: var(--radius-card);
+  padding: 32px 36px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--theme-subtle-border);
+  margin-bottom: 24px;
+  transition: all 0.2s ease;
 }
 
 .fill-blank-meta-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: clamp(6px, 1.2vh, 10px);
+  margin-bottom: 20px;
   flex-wrap: wrap;
-  gap: 6px 10px;
+  gap: 10px;
 }
 
-/* Nhãn: nền tint, bo tròn, không viền */
 .fill-blank-type-tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   background: var(--bg-light-blue);
   color: var(--primary-blue);
-  padding: 4px 12px;
-  border-radius: var(--radius-full);
-  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 13.5px;
   font-weight: 700;
+  border: 1.5px solid var(--primary-blue);
 }
 
-/* Sentence with Blank Slot: chữ trần trên nền thẻ */
+/* Sentence with Blank Slot */
 .fill-blank-sentence-box {
-  margin-bottom: clamp(8px, 1.6vh, 14px);
+  background: var(--bg-light-blue);
+  border: 2px solid var(--theme-card-border);
+  border-radius: 20px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
 }
 
 .fill-blank-sentence {
-  font-size: clamp(18px, 3.2vh, 22px);
+  font-size: 22px;
   font-weight: 700;
   color: #1a2530;
-  line-height: 1.5;
+  line-height: 1.6;
+  margin-bottom: 12px;
 }
 
 /* The Blank Slot in the Sentence */
@@ -61,16 +65,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 96px;
-  height: 32px;
-  padding: 0 12px;
+  min-width: 120px;
+  height: 38px;
+  padding: 0 16px;
   margin: 0 4px;
   background: #ffffff;
   border: 2.5px dashed var(--primary-blue);
   border-radius: 12px;
   color: var(--primary-shadow-blue);
   font-weight: 700;
-  font-size: 18px;
+  font-size: 20px;
   vertical-align: middle;
   transition: all 0.25s ease;
 }
@@ -101,15 +105,15 @@
 
 /* Vietnamese Context Translation - Hidden initially, revealed when user selects an answer */
 .fill-blank-translation {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text-muted);
   display: none;
   align-items: baseline;
-  gap: 6px;
-  line-height: 1.45;
-  margin-top: 8px;
-  padding-top: 8px;
+  gap: 8px;
+  line-height: 1.5;
+  margin-top: 14px;
+  padding-top: 12px;
   border-top: 1px dashed var(--theme-subtle-border);
   animation: fadeIn 0.3s ease;
 }
@@ -147,31 +151,35 @@
   transform: scale(1.08);
 }
 
-/* 4 Multiple Choice Options Grid: 2x2 trên cả laptop và điện thoại (tiết kiệm chiều cao) */
+/* 4 Multiple Choice Options Grid (2x2 on desktop, 1 col on mobile) */
 .fill-blank-options-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(8px, 1.4vh, 10px);
-  margin-bottom: clamp(8px, 1.4vh, 10px);
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 640px) {
+  .fill-blank-options-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .fill-blank-option-btn {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: clamp(8px, 1.4vh, 11px) 12px;
+  gap: 12px;
+  padding: 16px 20px;
   background: var(--white);
   border: 2px solid var(--theme-subtle-border);
   border-bottom: 4px solid var(--theme-interactive-shadow);
   border-radius: 16px;
   font-family: var(--font-family-base);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   color: #2c3e50;
   cursor: pointer;
   text-align: left;
-  overflow-wrap: anywhere;
   transition: transform var(--motion-release) var(--spring-fast), border-color 0.15s ease, background 0.15s ease;
   user-select: none;
 }
@@ -190,16 +198,16 @@
 }
 
 .fill-blank-option-letter {
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
   background: var(--bg-light-blue);
   color: var(--primary-blue);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 14.5px;
   flex-shrink: 0;
   transition: all 0.15s ease;
 }
@@ -242,36 +250,42 @@
   cursor: default;
 }
 
-/* Feedback: chữ trần (đúng xanh, sai đỏ), nằm bên trái hàng hành động; ẩn tới khi trả lời */
+/* Feedback Box */
 .fill-blank-feedback {
-  display: none;
-  flex: 1;
-  min-width: 0;
-  font-size: 14px;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-radius: 14px;
+  margin-bottom: 24px;
+  font-size: 15.5px;
   font-weight: 700;
-  line-height: 1.4;
+  display: none;
 }
 
 .fill-blank-feedback.is-correct {
-  display: block;
+  display: flex;
+  background: #d7ffb8;
   color: #2b6100;
+  border: 1px solid #a4eb6a;
 }
 
 .fill-blank-feedback.is-incorrect {
-  display: block;
+  display: flex;
+  background: #ffdfe0;
   color: #9e1414;
+  border: 1px solid #ff9da1;
 }
 
 .btn-fill-next {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  flex: none;
-  margin-left: auto;
-  padding: 9px 22px;
+  gap: 8px;
+  padding: 12px 40px;
   font-family: var(--font-family-base);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: #ffffff;
   background-color: var(--primary-blue);
@@ -292,29 +306,26 @@
   box-shadow: 0 1px 0 var(--primary-shadow-blue);
 }
 
+#fillBlankExerciseView .exercise-top-bar,
+#testExerciseView .exercise-top-bar {
+  width: 70%;
+  margin: 0 auto 20px;
+  justify-content: center;
+  gap: 16px;
+}
+
 @media (max-width: 768px) {
   .fill-blank-wrapper {
     width: 100%;
   }
 
+  #fillBlankExerciseView .exercise-top-bar,
+  #testExerciseView .exercise-top-bar {
+    width: 100% !important;
+  }
+
   .fill-blank-card {
-    padding: 12px 14px 10px;
-  }
-
-  .fill-blank-sentence {
-    font-size: clamp(17px, 2.8vh, 20px);
-  }
-
-  .fill-blank-option-btn {
-    gap: 8px;
-    padding: 8px 10px;
-    font-size: 15px;
-  }
-
-  .fill-blank-option-letter {
-    width: 24px;
-    height: 24px;
-    border-radius: 8px;
-    font-size: 13px;
+    width: 100%;
+    padding: 24px 18px;
   }
 }

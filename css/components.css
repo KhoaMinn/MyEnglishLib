@@ -1268,12 +1268,13 @@ html.has-active-test #testSetupView {
   display: none !important;
 }
 
-/* Thanh trên của màn làm bài (nút "Đổi Thiết Lập Bài"). Mưa Từ / Chơi Chung dùng đúng kiểu này
-   (một hàng riêng phía trên bàn chơi); ba dạng còn lại gộp vào hàng đầu, xem "PRACTICE RUNNING VIEW". */
+#quizExerciseView .exercise-top-bar,
+#scrambleExerciseView .exercise-top-bar,
+#fillBlankExerciseView .exercise-top-bar,
 #testExerciseView .exercise-top-bar {
   width: 70%;
-  margin: 0 auto 20px;
-  justify-content: center;
+  margin: 0 auto 16px;
+  justify-content: flex-end;
   gap: 16px;
 }
 
@@ -1380,222 +1381,6 @@ html.has-active-test #testSetupView {
   text-align: center;
   font-weight: 700;
   font-size: 16px;
-}
-
-/* ==========================================================================
-   PRACTICE RUNNING VIEW (test.html: Trắc Nghiệm, Điền Từ, Ghép Câu)
-   Mục tiêu: không cuộn mới thao tác được (tổng quan vẫn đủ: câu số, điểm, đề, đáp án, nút, kết quả).
-   - .practice-head: hàng đầu (câu số · điểm) + thanh tiến độ mảnh; nút "Đổi Thiết Lập Bài" của trang
-     (.exercise-top-bar) nằm cùng hàng, đè lên khoảng trống bên phải (--head-reserve).
-   - .practice-action-row: kết quả bên trái, nút Next bên phải; luôn giữ chỗ nên nút không bị đẩy xuống.
-   - Phạm vi #testExerciseView: trang Sổ từ sai cũng dùng .quiz-container, không bị đổi.
-   - Style riêng từng dạng: fill-blank.css, scramble.css.
-   ========================================================================== */
-.test-main {
-  padding-top: 14px;
-  padding-bottom: 28px;
-}
-
-#testExerciseView {
-  --run-w: min(100%, 780px);
-  --head-h: 34px;
-  --head-reserve: 158px;
-}
-
-#testExerciseView:is([data-test-type="quiz"], [data-test-type="fill-blank"], [data-test-type="scramble"]) {
-  position: relative;
-}
-
-#testExerciseView:is([data-test-type="quiz"], [data-test-type="fill-blank"], [data-test-type="scramble"]) .exercise-top-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  width: var(--run-w);
-  height: var(--head-h);
-  margin: 0 auto;
-  justify-content: flex-end;
-  flex-wrap: nowrap;
-  pointer-events: none;
-  z-index: 2;
-}
-
-#testExerciseView:is([data-test-type="quiz"], [data-test-type="fill-blank"], [data-test-type="scramble"]) .btn-reconfigure {
-  pointer-events: auto;
-  padding: 5px 14px;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-#testExerciseView .practice-head {
-  width: var(--run-w);
-  margin: 0 auto clamp(6px, 1.4vh, 10px);
-}
-
-.practice-head-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: var(--head-h);
-  padding-right: var(--head-reserve);
-}
-
-.quiz-progress-text,
-.fill-blank-progress-count,
-.scramble-progress-count {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--secondary-blue);
-  white-space: nowrap;
-}
-
-/* Điểm: nhãn nền tint bo tròn, không viền */
-#testExerciseView .quiz-score-badge,
-.fill-blank-score-badge,
-.scramble-score-badge {
-  background: #fff8e1;
-  color: #b78103;
-  padding: 3px 12px;
-  border-radius: var(--radius-full);
-  font-weight: 700;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.practice-progress {
-  height: 6px;
-  border-radius: var(--radius-full);
-  background: var(--theme-progress-track);
-  overflow: hidden;
-}
-
-.practice-progress-fill {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--primary-blue);
-  transition: width 0.3s ease;
-}
-
-.practice-action-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 46px;
-}
-
-/* --- Trắc Nghiệm --- */
-#testExerciseView .quiz-container {
-  width: var(--run-w);
-  box-sizing: border-box;
-  padding: clamp(12px, 2vh, 18px) 22px clamp(10px, 1.6vh, 14px);
-  border: none;
-  box-shadow: 0 8px 30px rgba(var(--primary-rgb), 0.08);
-}
-
-#testExerciseView .quiz-question-box {
-  margin-bottom: clamp(10px, 2vh, 16px);
-}
-
-#testExerciseView .quiz-prompt-label {
-  font-size: 12px;
-  margin-bottom: 4px;
-}
-
-#testExerciseView .quiz-target-word {
-  font-size: clamp(26px, 4.6vh, 34px);
-  line-height: 1.2;
-  margin-bottom: 4px;
-  overflow-wrap: anywhere;
-}
-
-.quiz-audio-btn {
-  display: inline-flex;
-  vertical-align: middle;
-  margin-left: 8px;
-}
-
-.quiz-target-meta {
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-#testExerciseView .quiz-options-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(8px, 1.4vh, 10px);
-  margin-bottom: clamp(8px, 1.4vh, 10px);
-}
-
-#testExerciseView .quiz-option-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0 4px;
-  min-width: 0;
-  min-height: 48px;
-  padding: clamp(8px, 1.4vh, 11px) 12px;
-  font-size: 15px;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.quiz-option-pos {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-#testExerciseView .quiz-feedback-box {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  text-align: left;
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.quiz-feedback-text.is-correct {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #27ae60;
-}
-
-.quiz-feedback-text.is-wrong {
-  color: var(--secondary-blue);
-  font-weight: 600;
-}
-
-.quiz-next-btn {
-  flex: none;
-  margin-left: auto;
-  padding: 9px 22px;
-  font-size: 15px;
-  gap: 6px;
-}
-
-@media (max-width: 768px) {
-  .test-main {
-    padding: 8px 12px 20px;
-  }
-
-  #testExerciseView {
-    --head-h: 32px;
-    --head-reserve: 148px;
-  }
-
-  #testExerciseView .quiz-container {
-    padding: 12px 14px 10px;
-  }
-
-  #testExerciseView .quiz-options-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  #testExerciseView .quiz-option-btn {
-    padding: 8px 10px;
-    font-size: 14px;
-  }
 }
 
 /* ==========================================================================
@@ -2485,20 +2270,43 @@ html.has-active-test #testSetupView {
 
   .setup-row {
     grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
+    gap: 8px;
   }
 
   .setup-rows {
-    gap: 8px;
+    gap: 16px;
+    margin-bottom: 20px;
   }
 
   .setup-row-label {
     padding-top: 0;
   }
 
-  /* 5 trạng thái không vừa một hàng 390px: xuống dòng thay vì giấu mục cuối sau thanh cuộn */
+  /* Số Câu, Kiểu Hỏi: thanh chọn ngắn → nhãn nằm bên trái cho đỡ một dòng (nút Bắt Đầu vẫn lọt màn 390×700) */
+  .setup-row + .setup-row {
+    grid-template-columns: 68px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Thanh chọn rộng hết hàng, các mục giãn đều; 5 trạng thái không vừa một hàng thì xuống dòng
+     (mỗi dòng vẫn giãn kín), không giấu mục cuối sau thanh cuộn */
   .setup-seg {
+    display: flex;
     flex-wrap: wrap;
+    width: 100%;
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .setup-seg button {
+    flex: 1 1 auto;
+    padding: 9px 10px;
+  }
+
+  /* 5 trạng thái: chia 3 + 2 cho đều, không để một mục lẻ loi ở dòng dưới */
+  #setupTestStatusGroup button {
+    flex-basis: calc(33.333% - 4px);
   }
 }
 
@@ -3089,10 +2897,6 @@ html.has-active-test #testSetupView {
 [data-theme="coral-pink"] .scramble-progress-count,
 [data-theme="cream-sand"] .scramble-progress-count,
 [data-theme="apricot-orange"] .scramble-progress-count,
-[data-theme="chamomile"] .quiz-feedback-text.is-wrong,
-[data-theme="coral-pink"] .quiz-feedback-text.is-wrong,
-[data-theme="cream-sand"] .quiz-feedback-text.is-wrong,
-[data-theme="apricot-orange"] .quiz-feedback-text.is-wrong,
 [data-theme="chamomile"] .fill-blank-type-tag,
 [data-theme="coral-pink"] .fill-blank-type-tag,
 [data-theme="cream-sand"] .fill-blank-type-tag,
