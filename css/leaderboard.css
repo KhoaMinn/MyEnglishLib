@@ -400,8 +400,10 @@
   background: #ffffff;
 }
 
-.leaderboard-row.is-current-user {
-  background: var(--theme-chip-bg);
+/* Hàng của bạn: nổi bằng nền tint, không viền (§4.4) */
+.leaderboard-row.is-current-user,
+.leaderboard-row.is-current-user:hover {
+  background: var(--theme-pill-active);
 }
 
 .row-rank {
@@ -497,82 +499,10 @@
   margin-left: 20px;
 }
 
-/* MY RANK STICKY BANNER - Chuẩn màu và bóng 3D style.md */
-.my-rank-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  background: var(--theme-rank-gradient);
-  border-radius: 20px;
-  padding: 18px 24px;
-  color: var(--on-primary);
-  box-shadow: 0 6px 0 0 var(--primary-shadow-blue), 0 12px 28px rgba(var(--primary-rgb), 0.25);
-}
-
-.my-rank-left {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.my-rank-pos {
-  font-size: 22px;
-  font-weight: 700;
-  background: rgba(255, 255, 255, 0.2);
-  padding: 4px 12px;
-  border-radius: 12px;
-}
-
-.my-rank-avatar-wrap .avatar-circle,
-.my-rank-avatar-wrap .avatar-placeholder {
-  width: 48px;
-  height: 48px;
-  border-color: #ffffff;
-}
-
-.my-rank-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px;
-}
-
-
-.my-rank-badge {
-  font-size: 12px;
-  opacity: 0.95;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.my-rank-stats {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.stat-bubble {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 6px 14px;
-}
-
-.stat-label {
-  font-size: 15px;
-  opacity: 0.95;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.stat-val {
-  font-size: 15px;
-  font-weight: 700;
+/* Hàng "của bạn" khi nằm ngoài bảng: cùng mẫu .leaderboard-row, tách bằng nét đứt (giống .sb-self) */
+.leaderboard-self {
+  border-top: 2px dashed var(--theme-subtle-border);
+  padding-top: 16px;
 }
 
 /* Responsive */
@@ -639,15 +569,6 @@
 
   .row-sub-stats {
     display: none;
-  }
-
-  .my-rank-banner {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .my-rank-stats {
-    justify-content: space-between;
   }
 }
 
@@ -781,45 +702,6 @@
   width: 120px;
   height: 14px;
   margin-left: auto;
-  border-radius: 6px;
-}
-
-/* Skeleton banner at bottom */
-.leaderboard-skeleton-banner {
-  pointer-events: none;
-}
-
-.leaderboard-skeleton-banner .skeleton-banner-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.6);
-  flex-shrink: 0;
-}
-
-.leaderboard-skeleton-banner .skeleton-banner-name {
-  width: 120px;
-  height: 16px;
-  border-radius: 6px;
-}
-
-.leaderboard-skeleton-banner .skeleton-banner-badge {
-  width: 80px;
-  height: 12px;
-  margin-top: 6px;
-  border-radius: 4px;
-}
-
-.leaderboard-skeleton-banner .skeleton-stat-label {
-  width: 50px;
-  height: 12px;
-  border-radius: 4px;
-}
-
-.leaderboard-skeleton-banner .skeleton-stat-val {
-  width: 40px;
-  height: 16px;
-  margin-top: 6px;
   border-radius: 6px;
 }
 

@@ -97,6 +97,33 @@ export function minutesSinceActive(user, now = Date.now()) {
   return ts === null ? null : Math.floor(Math.max(0, now - ts) / 60000);
 }
 
+/** Số hàng bảng hiển thị (bục top 3 + danh sách đến hạng này). */
+export const LEADERBOARD_TOP = 20;
+
+/** Hạng `rank` có nằm trong phần bảng đang hiển thị không (để quyết định có hiện hàng "của bạn" riêng). */
+export function isRankVisible(rank, top = LEADERBOARD_TOP) {
+  return Number.isInteger(rank) && rank >= 1 && rank <= top;
+}
+
+/**
+ * Trạng thái hiển thị dưới tên: { isOnline, text }. Một nguồn duy nhất cho mọi chỗ hiện người dùng.
+ * Chính mình: khách -> "Chưa đăng nhập", đã đăng nhập -> "Đang hoạt động".
+ */
+export function activityStatus(user, now = Date.now()) {
+  if (user.isCurrentUser) {
+    return user.isGuest
+      ? { isOnline: false, text: 'Chưa đăng nhập' }
+      : { isOnline: true, text: 'Đang hoạt động' };
+  }
+  if (isOnline(user, now)) return { isOnline: true, text: 'Đang hoạt động' };
+  const mins = minutesSinceActive(user, now);
+  if (mins === null) return { isOnline: false, text: 'Hoạt động gần đây' };
+  if (mins < 60) return { isOnline: false, text: `Hoạt động ${mins} phút trước` };
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return { isOnline: false, text: `Hoạt động ${hours} giờ trước` };
+  return { isOnline: false, text: `Hoạt động ${Math.floor(hours / 24)} ngày trước` };
+}
+
 // ---- Throttle ----
 
 /**
