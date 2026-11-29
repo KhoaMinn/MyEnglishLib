@@ -21,9 +21,39 @@ export function withViewTransition(update) {
     const t = document.startViewTransition(update);
     t?.ready?.catch(() => {});          // transition bị bỏ (ví dụ trùng tên) vẫn cập nhật DOM
     t?.finished?.catch(() => {});
+    replayTapsAfter(t);
   } catch (e) {
     update();
   }
+}
+
+const TAPPABLE = 'button, a[href], [role="button"], [role="switch"], [role="radio"], label';
+const OLD_CARD_FADE_MS = 120; // = motionCardOut trong style.css: sau đó chỉ còn thấy câu mới
+
+/**
+ * Trong lúc View Transition chạy (~0.25s), trình duyệt dồn mọi cú chạm vào <html>
+ * (`::view-transition { pointer-events: none }` không đổi được điều đó), nên chạm vào câu mới
+ * bị nuốt. Giữ cú chạm cuối rơi vào <html> sau khi câu cũ đã mờ hẳn, rồi bấm lại đúng chỗ đó
+ * khi chuyển xong. Chạm lúc câu cũ còn hiện (vd. chạm đúp "Tiếp Tục") vẫn bị bỏ, để không
+ * bấm vào câu mới người học chưa thấy.
+ */
+function replayTapsAfter(t) {
+  if (!t?.finished || !t.ready) return;
+  const root = document.documentElement;
+  let armedAt = Infinity;
+  let tap = null;
+  t.ready.then(() => { armedAt = performance.now() + OLD_CARD_FADE_MS; }, () => {});
+  const onClick = (e) => {
+    if (e.target === root && e.isTrusted && performance.now() >= armedAt) tap = { x: e.clientX, y: e.clientY };
+  };
+  document.addEventListener('click', onClick, true);
+  const done = () => {
+    document.removeEventListener('click', onClick, true);
+    if (!tap) return;
+    const el = document.elementFromPoint(tap.x, tap.y)?.closest(TAPPABLE);
+    if (el && !el.disabled) el.click();
+  };
+  t.finished.then(done, done);
 }
 
 /**

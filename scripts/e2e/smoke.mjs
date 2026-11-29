@@ -318,15 +318,22 @@ async function gameReconfigure(b) {
     const playing = type === 'match' ? '.mg-card' : '.wr-board';
     await b.waitFor(playing);
     await b.click('#btnReconfigTest');
-    await b.waitUntil(`getComputedStyle(document.getElementById('testSetupView')).display === 'block'`, `${type}: back to setup`);
+    // Đang chơi (Ghép Cặp ngay từ đầu; Mưa Từ sau đếm ngược) → hỏi "Hủy Bài Đang Làm?" trước
+    const modalUp = `document.getElementById('appNotificationModal')?.style.display === 'flex'`;
+    const setupUp = `getComputedStyle(document.getElementById('testSetupView')).display === 'block'`;
+    await b.waitUntil(`${modalUp} || ${setupUp}`, `${type}: confirm or setup`);
+    const asked = await b.ev(`return ${modalUp};`);
+    if (type === 'match') assert(asked, 'match: no confirm before dropping a running round');
+    if (asked) await b.click('#btnAppNotificationPrimary');
+    notes.push(`${type}${asked ? ' (asked)' : ''}`);
+    await b.waitUntil(setupUp, `${type}: back to setup`);
     const left = await b.ev(`return !!document.querySelector('${playing}');`);
     assert(!left, `${type}: game view still mounted after Đổi Thiết Lập Bài`);
     await b.click('#btnStartTest');
     await b.waitFor(playing);
     assert(!b.errors().length, `${type}: console errors ${b.errors().join(' / ')}`);
-    notes.push(type);
   }
-  return `${notes.join(', ')}: Đổi Thiết Lập Bài mid-game -> setup, start again works, no errors`;
+  return `${notes.join(', ')}: Đổi Thiết Lập Bài mid-game -> confirm -> setup, start again works, no errors`;
 }
 
 /** The phone bottom nav ships in the HTML (not injected by JS), so it never vanishes and reappears between pages. */

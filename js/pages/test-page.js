@@ -7,7 +7,7 @@ import { storage, updateHeaderStats } from '../core/storage.js';
 import { getStages, stageWordCounts } from '../core/practice/stages.js';
 import {
   parseSetup, parseCount, selectWords, resolveCount, scopeBadgeText, statusSuffix,
-  statusHelp, isRankedWordRain
+  statusHelp, isRankedWordRain, isDifferentTestRequest, setupToSearch
 } from '../core/practice/setup.js';
 import { getVocabularyWords } from '../utils/data-loader.js';
 import { escapeHtml } from '../utils/sanitize.js';
@@ -56,7 +56,7 @@ class TestPageApp {
         btnText: 'Bắt Đầu Trắc Nghiệm',
         unit: 'câu trắc nghiệm',
         modes: [
-          { mode: 'mixed', label: 'Xen kẽ' },
+          { mode: 'mixed', label: 'Xen Kẽ' },
           { mode: 'en_to_vi', label: 'Anh ➔ Việt' },
           { mode: 'vi_to_en', label: 'Việt ➔ Anh' }
         ]
@@ -68,7 +68,7 @@ class TestPageApp {
         btnText: 'Bắt Đầu Ghép Câu',
         unit: 'câu ghép',
         modes: [
-          { mode: 'mixed', label: 'Xen kẽ' },
+          { mode: 'mixed', label: 'Xen Kẽ' },
           { mode: 'vi_to_en', label: 'Việt ➔ Anh' },
           { mode: 'en_to_vi', label: 'Anh ➔ Việt' }
         ]
@@ -80,7 +80,7 @@ class TestPageApp {
         btnText: 'Bắt Đầu Điền Từ',
         unit: 'câu hỏi điền từ',
         modes: [
-          { mode: '4choices', label: 'Trắc nghiệm 4 lựa chọn (A, B, C, D)' }
+          { mode: '4choices', label: 'Trắc Nghiệm 4 Lựa Chọn' }
         ]
       },
       'word-rain': {
@@ -122,17 +122,10 @@ class TestPageApp {
     // Check if an active unfinished test session exists
     if (this.hasActiveUnfinishedTest()) {
       const params = new URLSearchParams(window.location.search);
-      const stageParam = params.get('stage');
-      const typeParam = params.get('type');
-      const statusParam = params.get('status') || params.get('filter');
       const autostart = params.get('autostart') === '1' || params.get('autostart') === 'true';
 
-      const saved = this.getActiveTestData();
-      const hasMismatch = (stageParam && stageParam !== String(saved?.stage)) ||
-                          (typeParam && typeParam !== String(saved?.type)) ||
-                          (statusParam && statusParam !== String(saved?.status));
-
-      if (hasMismatch || (autostart && hasMismatch)) {
+      // Link tới bài khác (kể cả Checkpoint ↔ bài luyện cùng chặng, khác kiểu hỏi) → hỏi trước
+      if (isDifferentTestRequest(params, this.getActiveTestData())) {
         // Explicit request for a different test: ask confirmation before canceling active test
         this.showConfirmModal({
           title: 'Bắt Đầu Bài Mới?',
@@ -377,10 +370,29 @@ class TestPageApp {
       }
     });
 
-    // Đổi thiết lập: chuyển thẳng về màn thiết lập (showSetupView tự bỏ bài đang làm dở)
+    // Đổi thiết lập: showSetupView bỏ bài đang làm dở → đang làm/đang chơi thì hỏi trước
     document.getElementById('btnReconfigTest')?.addEventListener('click', () => {
-      this.showSetupView();
+      if (!this.isRunInProgress()) {
+        this.showSetupView();
+        return;
+      }
+      const eng = this.currentEngine;
+      if (eng?.running && !eng.paused && typeof eng.pause === 'function') eng.pause(); // Mưa Từ một mình
+      this.showConfirmModal({
+        title: 'Hủy Bài Đang Làm?',
+        desc: 'Bài này chưa xong. Hủy để đổi thiết lập?',
+        confirmText: 'Hủy & Đổi Thiết Lập',
+        cancelText: 'Làm Tiếp',
+        onConfirm: () => this.showSetupView()
+      });
     });
+  }
+
+  /** Bài luyện chưa xong, hoặc mini-game (Mưa Từ, Ghép Cặp, Chơi Chung) đang chạy. */
+  isRunInProgress() {
+    const eng = this.currentEngine;
+    const unfinishedSession = typeof eng?.session?.isFinished === 'function' && !eng.session.isFinished();
+    return unfinishedSession || this.hasActiveUnfinishedTest() || !!(eng?.running || eng?.engine?.running);
   }
 
   hasActiveUnfinishedTest() {
@@ -413,65 +425,17 @@ class TestPageApp {
     }
   }
 
-  showConfirmModal({ title, desc, confirmText, cancelText, onConfirm, onCancel }) {
-    const modal = document.getElementById('testConfirmModal');
-    const titleEl = document.getElementById('testConfirmTitle');
-    const descEl = document.getElementById('testConfirmDesc');
-    const confirmBtn = document.getElementById('btnConfirmNewTest');
-    const cancelBtn = document.getElementById('btnConfirmKeepTest');
-
-    if (!modal) {
-      if (confirm(desc || 'Bạn có chắc chắn muốn hủy bài cũ để tạo bài mới không?')) {
-        onConfirm?.();
-      } else {
-        onCancel?.();
-      }
-      return;
-    }
-
-    if (titleEl) titleEl.textContent = title || 'Hủy Bài Kiểm Tra Đang Làm?';
-    if (descEl) descEl.textContent = desc || 'Bài cũ chưa xong. Tạo bài mới sẽ xóa tiến độ bài hiện tại.';
-    if (confirmBtn && confirmText) confirmBtn.textContent = confirmText;
-    if (cancelBtn && cancelText) cancelBtn.textContent = cancelText;
-
-    const cleanup = () => {
-      modal.style.display = 'none';
-      modal.setAttribute('aria-hidden', 'true');
-      confirmBtn?.removeEventListener('click', handleConfirm);
-      cancelBtn?.removeEventListener('click', handleCancel);
-      modal.removeEventListener('click', handleBackdropClick);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-
-    const handleConfirm = () => {
-      cleanup();
-      onConfirm?.();
-    };
-
-    const handleCancel = () => {
-      cleanup();
-      onCancel?.();
-    };
-
-    const handleBackdropClick = (e) => {
-      if (e.target === modal) {
-        handleCancel();
-      }
-    };
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        handleCancel();
-      }
-    };
-
-    confirmBtn?.addEventListener('click', handleConfirm);
-    cancelBtn?.addEventListener('click', handleCancel);
-    modal.addEventListener('click', handleBackdropClick);
-    document.addEventListener('keydown', handleKeyDown);
-
-    modal.style.display = 'flex';
-    modal.setAttribute('aria-hidden', 'false');
+  /** Hỏi trước khi bỏ bài đang làm: modal dùng chung (đóng bằng nền/Esc = chọn nút phụ). */
+  async showConfirmModal({ title, desc, confirmText, cancelText, onConfirm, onCancel }) {
+    const ok = await showNotificationModal({
+      title,
+      message: desc,
+      type: 'warning',
+      confirmText,
+      secondaryText: cancelText
+    });
+    if (ok) onConfirm?.();
+    else onCancel?.();
   }
 
   getMatchingWords() {
@@ -508,11 +472,11 @@ class TestPageApp {
       if (solo) {
         rankNote.textContent = isRankedWordRain(this.getSetup())
           ? 'Lượt này được tính xếp hạng.'
-          : `Không tính xếp hạng. Muốn ghi điểm, chọn "Tất cả" và "Tất cả ${TOTAL_STAGES} chặng".`;
+          : `Không tính xếp hạng. Muốn ghi điểm, chọn "Tất Cả" và "Tất cả ${TOTAL_STAGES} chặng".`;
       } else if (match) {
         rankNote.textContent = isRankedMatch(this.getSetup())
           ? 'Lượt này được tính xếp hạng riêng cho chế độ này.'
-          : `Không tính xếp hạng. Muốn ghi điểm, chọn "Tất cả" và "Tất cả ${TOTAL_STAGES} chặng".`;
+          : `Không tính xếp hạng. Muốn ghi điểm, chọn "Tất Cả" và "Tất cả ${TOTAL_STAGES} chặng".`;
       }
     }
 
@@ -635,6 +599,7 @@ class TestPageApp {
       this.currentStage = saved.stage;
       this.currentCount = saved.count;
       this.currentSubmode = saved.submode;
+      this.isCheckpoint = !!saved.engineState?.session?.meta?.isCheckpoint;
 
       // Synchronize setup UI inputs
       const stageSelect = document.getElementById('setupTestStage');
@@ -653,8 +618,11 @@ class TestPageApp {
         exerciseView.dataset.testType = this.currentType;
       }
       if (scopeBadge && saved.scopeBadgeText) {
-        scopeBadge.textContent = saved.scopeBadgeText;
+        scopeBadge.textContent = this.isCheckpoint
+          ? scopeBadgeText(this.getSetup(), saved.engineState.session.questions?.length ?? saved.count)
+          : saved.scopeBadgeText;
       }
+      if (scopeBadge) scopeBadge.hidden = !this.isCheckpoint;
 
       const engine = this.mountEngine(this.currentType);
       const wordsById = new Map(this.allWords.map(w => [w.id, w]));
@@ -704,14 +672,14 @@ class TestPageApp {
       } else if (this.currentStatus === 'learned') {
         showNotificationModal({
           title: 'Chưa có từ vựng đã học',
-          message: 'Phạm vi này chưa có từ đã học. Hãy chọn "Tất cả".',
+          message: 'Phạm vi này chưa có từ đã học. Hãy chọn "Tất Cả".',
           type: 'warning',
           confirmText: 'Đã hiểu'
         });
       } else if (this.currentStatus === 'unlearned') {
         showNotificationModal({
           title: 'Đã hoàn thành chặng này!',
-          message: 'Bạn đã gặp hết từ trong phạm vi này. Chọn "Đã học" hoặc "Tất cả" để ôn lại.',
+          message: 'Bạn đã gặp hết từ trong phạm vi này. Chọn "Đã Học" hoặc "Tất Cả" để ôn lại.',
           type: 'success',
           confirmText: 'Tuyệt vời'
         });
@@ -739,6 +707,8 @@ class TestPageApp {
     const wordRainBox = document.getElementById('wordRainContainer');
 
     this.destroyEngine();
+    this.syncUrlToSetup();
+    if (scopeBadge) scopeBadge.hidden = !this.isCheckpoint; // chỉ Checkpoint cần báo đang làm bài gì
     if (setupView) setupView.style.display = 'none';
     if (exerciseView) {
       exerciseView.style.display = 'block';
@@ -833,6 +803,17 @@ class TestPageApp {
 
     this.saveActiveTest();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /**
+   * URL = bài đang chạy, không còn `autostart`: F5 ở màn kết quả không tự mở bài mới,
+   * F5 giữa bài khớp đúng bài đã lưu, F5 giữa mini-game giữ dạng + chế độ đã chọn.
+   */
+  syncUrlToSetup() {
+    try {
+      const search = setupToSearch(this.getSetup());
+      window.history.replaceState({}, '', window.location.pathname + (search ? `?${search}` : ''));
+    } catch (e) {}
   }
 
   destroyEngine() {

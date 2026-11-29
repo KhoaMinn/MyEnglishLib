@@ -43,7 +43,7 @@
 /* Prompt Card */
 .scramble-prompt-card {
   background: var(--white);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-round);
   padding: 28px 32px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
   border: 1px solid #eef2f7;
@@ -68,18 +68,13 @@
   margin-top: 12px;
 }
 
+/* Icon trần (§1): không nền tròn, không viền */
 .scramble-avatar-circle {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--theme-subtle-bg);
-  border: 2.5px solid var(--primary-blue);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  color: var(--primary-blue);
 }
 
 .scramble-user-avatar {
@@ -99,42 +94,13 @@
   color: var(--primary-blue);
 }
 
+/* Câu đề: chữ trần trong thẻ đề (một lớp viền, §4.4), không khung bong bóng */
 .scramble-speech-bubble {
-  position: relative;
-  background: var(--theme-subtle-bg);
-  border: 2px solid var(--theme-subtle-border);
-  border-radius: 18px;
-  padding: 16px 24px;
-  flex-grow: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
   text-align: center;
-}
-
-.scramble-speech-bubble::before {
-  content: '';
-  position: absolute;
-  left: -10px;
-  top: calc(50% - 8px);
-  width: 0;
-  height: 0;
-  border-top: 8px solid transparent;
-  border-bottom: 8px solid transparent;
-  border-right: 10px solid var(--theme-subtle-border);
-}
-
-.scramble-speech-bubble::after {
-  content: '';
-  position: absolute;
-  left: -7px;
-  top: calc(50% - 7px);
-  width: 0;
-  height: 0;
-  border-top: 7px solid transparent;
-  border-bottom: 7px solid transparent;
-  border-right: 9px solid var(--theme-subtle-bg);
 }
 
 .scramble-source-sentence {
@@ -375,10 +341,8 @@
   animation: popIn 0.25s ease;
 }
 
+/* Icon trần (§1): dấu ✓/✗ màu trạng thái, không nền tròn */
 .scramble-feedback-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -408,8 +372,7 @@
 }
 
 .scramble-action-bar.is-correct .scramble-feedback-icon {
-  background: #58a700;
-  color: #ffffff;
+  color: #58a700;
 }
 
 .scramble-action-bar.is-correct .scramble-feedback-text h4 {
@@ -428,8 +391,7 @@
 }
 
 .scramble-action-bar.is-incorrect .scramble-feedback-icon {
-  background: #ea2b2b;
-  color: #ffffff;
+  color: #ea2b2b;
 }
 
 .scramble-action-bar.is-incorrect .scramble-feedback-text h4 {

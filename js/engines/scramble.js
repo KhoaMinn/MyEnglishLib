@@ -280,7 +280,7 @@ export class ScrambleEngine {
             Không có câu ví dụ nào để luyện trong phạm vi này.
           </p>
           <button class="btn-3d-secondary" id="btnReconfigScrambleCompletion">
-            Thiết lập bài mới
+            Thiết Lập Bài Mới
           </button>
         </div>
       </div>
@@ -382,7 +382,7 @@ export class ScrambleEngine {
             </div>
 
             <button class="btn-duo-check" id="btnCheckAnswer" ${this._isTrayComplete() ? '' : 'disabled'}>
-              Kiểm tra
+              Kiểm Tra
             </button>
           </div>
         </div>
@@ -1016,7 +1016,7 @@ export class ScrambleEngine {
 
       if (feedbackIcon) {
         feedbackIcon.innerHTML = `
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
         `;
@@ -1030,7 +1030,7 @@ export class ScrambleEngine {
       }
 
       if (checkBtn) {
-        checkBtn.textContent = 'Tiếp tục';
+        checkBtn.textContent = 'Tiếp Tục';
         checkBtn.className = 'btn-duo-check';
         checkBtn.disabled = false;
       }
@@ -1042,7 +1042,7 @@ export class ScrambleEngine {
 
       if (feedbackIcon) {
         feedbackIcon.innerHTML = `
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -1057,7 +1057,7 @@ export class ScrambleEngine {
       }
 
       if (checkBtn) {
-        checkBtn.textContent = 'Đã hiểu / Tiếp tục';
+        checkBtn.textContent = 'Đã Hiểu, Tiếp Tục';
         checkBtn.className = 'btn-duo-check btn-danger';
         checkBtn.disabled = false;
       }
@@ -1101,7 +1101,9 @@ export class ScrambleEngine {
   }
 
   nextQuestion() {
-    if (!this.session || !this.isAnswered) return;
+    // Theo session, không theo this.isAnswered: cờ đó chỉ đặt lại trong View Transition (frame sau),
+    // nên chạm đúp / tự chuyển câu sẽ bỏ qua một câu hoặc vẽ câu cuối đè lên màn kết quả.
+    if (!this.session || this.session.isFinished() || !this.session.current().answer) return;
     const { done } = this.session.next();
     if (done) {
       const result = this.session.finish();

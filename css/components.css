@@ -1399,12 +1399,40 @@ html.has-active-test #testSetupView {
   box-shadow: 0 3px 0 0 #b71c1c !important;
 }
 
+/* Nút loa cạnh từ hỏi: hình 34px, vùng chạm 44px */
+.quiz-target-word .icon-btn {
+  position: relative;
+}
+
+.quiz-target-word .icon-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px; /* tính từ trong viền 1px */
+  border-radius: 50%;
+}
+
 .quiz-feedback-box {
   min-height: 48px;
   margin-bottom: 20px;
   text-align: center;
   font-weight: 700;
   font-size: 16px;
+}
+
+.quiz-feedback-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.quiz-feedback-msg.is-correct {
+  color: var(--accent-green-shadow);
+}
+
+.quiz-feedback-msg.is-wrong {
+  display: inline;
+  color: var(--secondary-blue);
+  font-weight: 600;
 }
 
 /* ==========================================================================
@@ -1477,98 +1505,6 @@ html.has-active-test #testSetupView {
   0% { opacity: 1; translate: 0 0; rotate: 0deg; }
   85% { opacity: 1; }
   100% { opacity: 0; translate: var(--drift) 520px; rotate: var(--spin); }
-}
-
-/* ==========================================================================
-   TEST CONFIRMATION MODAL (Cancel / New Test Prompt)
-   ========================================================================== */
-.test-confirm-modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  z-index: 1200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.test-confirm-card {
-  background: var(--white);
-  border: 3px solid var(--theme-card-border);
-  border-radius: var(--radius-round);
-  padding: 32px 28px;
-  max-width: 440px;
-  width: 100%;
-  text-align: center;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
-  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.test-confirm-icon-wrap {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  background: #fef3c7;
-  color: #d97706;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 18px;
-  box-shadow: 0 8px 16px rgba(217, 119, 6, 0.15);
-}
-
-.test-confirm-title {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--primary-blue);
-  margin-bottom: 10px;
-}
-
-.test-confirm-desc {
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--text-muted);
-  margin-bottom: 24px;
-}
-
-.test-confirm-actions {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.btn-danger-3d {
-  font-family: var(--font-family-base);
-  font-size: 14.5px;
-  font-weight: 700;
-  padding: 10px 20px;
-  border-radius: var(--radius-md);
-  border: none;
-  cursor: pointer;
-  background: #ef4444;
-  color: #ffffff;
-  box-shadow: 0 4px 0 0 #b91c1c;
-  transition: all 0.15s ease;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-
-.btn-danger-3d:hover {
-  background: #dc2626;
-  box-shadow: 0 4px 0 0 #991b1b;
-  transform: translateY(-1px);
-}
-
-.btn-danger-3d:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 0 #991b1b;
 }
 
 /* Responsive adjustments for controls-panel & flashcard */
@@ -2077,32 +2013,9 @@ html.has-active-test #testSetupView {
   border-top: 2px dashed var(--theme-subtle-border);
 }
 
+/* Nút Bắt Đầu: kiểu, bóng 3D và lún khi bấm lấy từ .btn-3d-primary (§4.2); ở đây chỉ cỡ */
 .setup-btn-start {
-  font-family: var(--font-family-base);
-  font-size: 17px;
-  font-weight: 800;
   padding: 16px 48px;
-  background: var(--primary-blue);
-  color: var(--white);
-  border: none;
-  border-radius: var(--radius-pill);
-  border-bottom: 4px solid var(--primary-shadow-blue);
-  cursor: pointer;
-  box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.3);
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  transition: all 0.15s ease;
-}
-
-.setup-btn-start:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(var(--primary-rgb), 0.4);
-}
-
-.setup-btn-start:active {
-  transform: translateY(2px);
-  border-bottom-width: 1px;
 }
 
 /* --- Màn thiết lập test.html (mockup duyệt 2026-11-29): ảnh màn chơi → 3 hàng tuỳ chọn → một nút --- */
@@ -2238,7 +2151,28 @@ html.has-active-test #testSetupView {
   color: var(--text-body);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease,
+    transform var(--motion-release) var(--spring-fast), box-shadow var(--motion-release) var(--spring-fast);
+}
+
+/* Bấm: lún 2px như nút trong segmented control (§4.2) */
+.setup-seg button:active,
+.setup-seg button.active:active {
+  transform: translateY(2px) scale(0.98, 0.96);
+  box-shadow: none;
+  transition-duration: 0.15s, 0.15s, var(--motion-press), var(--motion-press);
+  transition-timing-function: ease, ease, ease-out, ease-out;
+}
+
+/* Vùng chạm cao 44px (iPhone) mà không đổi bố cục: phủ cả lề 4px của thanh chọn */
+.setup-seg button {
+  position: relative;
+}
+
+.setup-seg button::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
 }
 
 .setup-seg button small {
@@ -2349,6 +2283,12 @@ html.has-active-test #testSetupView {
   margin-bottom: 20px;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+/* Nhãn "Checkpoint Chặng N" trên thanh làm bài (chỉ hiện khi làm Checkpoint): tag nền tint, không viền */
+.exercise-scope-badge {
+  background: var(--theme-chip-bg);
+  color: var(--action-blue);
 }
 
 .btn-reconfigure {
@@ -3061,14 +3001,6 @@ html.has-active-test #testSetupView {
   color: var(--action-blue);
 }
 
-/* Test confirm modal title */
-[data-theme="chamomile"] .test-confirm-title,
-[data-theme="coral-pink"] .test-confirm-title,
-[data-theme="cream-sand"] .test-confirm-title,
-[data-theme="apricot-orange"] .test-confirm-title {
-  color: var(--action-blue);
-}
-
 /* Slider value badge */
 [data-theme="chamomile"] .slider-value-badge,
 [data-theme="coral-pink"] .slider-value-badge,
@@ -3523,6 +3455,17 @@ html.motion-off .toggle-switch::after {
   background: none;
   border: 0;
   cursor: pointer;
+}
+
+/* Vùng chạm cao 44px mà dòng vẫn thấp như nút "Đổi Thiết Lập Bài" */
+.auto-advance-switch {
+  position: relative;
+}
+
+.auto-advance-switch::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
 }
 
 .auto-advance-switch[aria-checked="true"] {
