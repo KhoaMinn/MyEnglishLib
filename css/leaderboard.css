@@ -393,12 +393,11 @@
   background: var(--theme-subtle-bg);
   border-radius: 18px;
   padding: 14px 20px;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease;
 }
 
 .leaderboard-row:hover {
   background: #ffffff;
-  transform: translateX(4px);
 }
 
 .leaderboard-row.is-current-user {

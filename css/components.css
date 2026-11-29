@@ -527,14 +527,13 @@ body:has(#flashcardContainer) .controls-panel {
   cursor: pointer;
   user-select: none;
   outline: none;
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .custom-dropdown-item:hover,
 .custom-dropdown-item:focus-visible {
   background-color: var(--theme-hover-bg);
   color: var(--primary-text);
-  transform: translateX(2px);
 }
 
 .custom-dropdown-item.is-selected {
