@@ -15,6 +15,9 @@ import { searchWords } from '../core/word-search.js';
 import { heartBurst } from '../components/particles.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
 
+/** Số thẻ thêm vào lưới mỗi khung hình khi "Hiện nốt" (giữ mỗi khung dưới ~20ms). */
+const RENDER_CHUNK = 24;
+
 class DictionaryPageApp {
   constructor() {
     this.allWords = [];
@@ -22,8 +25,9 @@ class DictionaryPageApp {
     this.currentStatus = 'all';
     this.currentStage = 'all';
     this.searchQuery = '';
-    this.currentPage = 1;
     this.pageSize = 24;
+    this.shownCount = 0;      // số thẻ đang có trong lưới
+    this.renderToken = 0;     // tăng mỗi lần vẽ lại → lượt vẽ dần cũ tự dừng
 
     this.init();
   }
@@ -116,45 +120,15 @@ class DictionaryPageApp {
     // 3. Tìm kiếm: không phân biệt dấu, xếp theo độ khớp (js/core/word-search.js)
     this.filteredWords = searchWords(byStage, this.searchQuery);
 
-    this.currentPage = 1;
     this.render();
   }
 
-  render() {
-    const grid = document.getElementById('vocabGrid');
-    if (!grid) return;
-    if (this.allWords.length === 0) {
-      this.renderLoadError(grid);
-      return;
-    }
+  /** HTML một thẻ từ trong lưới. */
+  cardHtml(w) {
+    const isFav = storage.isFavorite(w.id);
+    const isLearned = storage.isWordLearned(w.id);
 
-    const countBadge = document.getElementById('resultCountBadge');
-    if (countBadge) {
-      countBadge.textContent = `${this.filteredWords.length} từ vựng`;
-    }
-
-    const total = this.filteredWords.length;
-    const endIndex = this.currentPage * this.pageSize;
-    const batch = this.filteredWords.slice(0, endIndex);
-
-    if (batch.length === 0) {
-      grid.innerHTML = `
-        <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px;">
-          <div style="margin-bottom: 16px; color: var(--secondary-blue); display: flex; justify-content: center;">
-            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          </div>
-          <h3 style="color: var(--secondary-blue); font-size: 20px;">Không tìm thấy từ vựng phù hợp</h3>
-          <p style="color: var(--text-muted); margin-top: 8px;">Thử từ khóa hoặc bộ lọc khác.</p>
-        </div>
-      `;
-      return;
-    }
-
-    grid.innerHTML = batch.map(w => {
-      const isFav = storage.isFavorite(w.id);
-      const isLearned = storage.isWordLearned(w.id);
-
-      return `
+    return `
         <div class="vocab-card ${isLearned ? 'learned' : ''}" data-id="${w.id}">
           <div>
             <div class="card-header-row">
@@ -191,45 +165,92 @@ class DictionaryPageApp {
           </div>
         </div>
       `;
-    }).join('');
+  }
 
-    const loadMoreBtn = document.getElementById('btnLoadMore');
-    if (loadMoreBtn) {
-      loadMoreBtn.style.display = endIndex < total ? 'inline-flex' : 'none';
-      // Nút hiện toàn bộ phần còn lại (không phải thêm từng trang), nên nói rõ số từ
-      const label = loadMoreBtn.querySelector('.load-more-label');
-      if (label) label.textContent = `Hiện Nốt ${total - batch.length} Từ Còn Lại`;
+  render() {
+    const grid = document.getElementById('vocabGrid');
+    if (!grid) return;
+    this.renderToken++;              // huỷ lượt "Hiện nốt" đang vẽ dần (bộ lọc vừa đổi)
+    if (this.allWords.length === 0) {
+      this.renderLoadError(grid);
+      return;
     }
 
-    grid.querySelectorAll('.btn-speak').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        audioPlayer.speak(btn.dataset.word);
-      });
-    });
+    const countBadge = document.getElementById('resultCountBadge');
+    if (countBadge) {
+      countBadge.textContent = `${this.filteredWords.length} từ vựng`;
+    }
 
-    grid.querySelectorAll('.icon-btn.favorite').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const card = btn.closest('.vocab-card');
-        const isCurrentlyLearned = card && card.classList.contains('learned');
-        if (isCurrentlyLearned || btn.disabled) {
-          return; // Đã được tích xanh thì khóa, không cho click
-        }
-        const id = parseInt(btn.dataset.id, 10);
-        const active = storage.toggleFavorite(id);
-        btn.classList.toggle('active', active);
-        btn.title = active ? 'Bỏ lưu yêu thích' : 'Lưu từ yêu thích';
-        const svg = btn.querySelector('svg');
-        if (svg) svg.setAttribute('fill', active ? 'currentColor' : 'none');
-        if (active) {
-          btn.classList.remove('is-popping');
-          void btn.offsetWidth;                 // chạy lại hoạt ảnh nảy mỗi lần thả tim
-          btn.classList.add('is-popping');
-          heartBurst(btn);
-        }
-      });
-    });
+    const total = this.filteredWords.length;
+    this.shownCount = Math.min(this.pageSize, total);
+
+    if (total === 0) {
+      grid.innerHTML = `
+        <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px;">
+          <div style="margin-bottom: 16px; color: var(--secondary-blue); display: flex; justify-content: center;">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </div>
+          <h3 style="color: var(--secondary-blue); font-size: 20px;">Không tìm thấy từ vựng phù hợp</h3>
+          <p style="color: var(--text-muted); margin-top: 8px;">Thử từ khóa hoặc bộ lọc khác.</p>
+        </div>
+      `;
+      this.updateLoadMore();
+      return;
+    }
+
+    grid.innerHTML = this.filteredWords.slice(0, this.shownCount).map(w => this.cardHtml(w)).join('');
+    this.updateLoadMore();
+  }
+
+  updateLoadMore() {
+    const loadMoreBtn = document.getElementById('btnLoadMore');
+    if (!loadMoreBtn) return;
+    const remaining = this.filteredWords.length - this.shownCount;
+    loadMoreBtn.style.display = remaining > 0 ? 'inline-flex' : 'none';
+    // Nút hiện toàn bộ phần còn lại (không phải thêm từng trang), nên nói rõ số từ
+    const label = loadMoreBtn.querySelector('.load-more-label');
+    if (label) label.textContent = `Hiện Nốt ${remaining} Từ Còn Lại`;
+  }
+
+  /**
+   * "Hiện Nốt N Từ Còn Lại": thêm dần RENDER_CHUNK thẻ mỗi khung hình thay vì vẽ cả
+   * 880 thẻ một lúc (từng khoá trang ~700ms). Đổi bộ lọc giữa chừng thì lượt này dừng.
+   */
+  showRemaining() {
+    const grid = document.getElementById('vocabGrid');
+    if (!grid) return;
+    const token = ++this.renderToken;
+    const words = this.filteredWords;
+    const loadMoreBtn = document.getElementById('btnLoadMore');
+    if (loadMoreBtn) loadMoreBtn.style.display = 'none';
+
+    const step = () => {
+      if (token !== this.renderToken) return;
+      const end = Math.min(this.shownCount + RENDER_CHUNK, words.length);
+      grid.insertAdjacentHTML('beforeend', words.slice(this.shownCount, end).map(w => this.cardHtml(w)).join(''));
+      this.shownCount = end;
+      if (end < words.length) requestAnimationFrame(step);
+    };
+    step();
+  }
+
+  toggleFavorite(btn) {
+    const card = btn.closest('.vocab-card');
+    if ((card && card.classList.contains('learned')) || btn.disabled) {
+      return; // Đã được tích xanh thì khóa, không cho click
+    }
+    const id = parseInt(btn.dataset.id, 10);
+    const active = storage.toggleFavorite(id);
+    btn.classList.toggle('active', active);
+    btn.title = active ? 'Bỏ lưu yêu thích' : 'Lưu từ yêu thích';
+    const svg = btn.querySelector('svg');
+    if (svg) svg.setAttribute('fill', active ? 'currentColor' : 'none');
+    if (active) {
+      btn.classList.remove('is-popping');
+      void btn.offsetWidth;                 // chạy lại hoạt ảnh nảy mỗi lần thả tim
+      btn.classList.add('is-popping');
+      heartBurst(btn);
+    }
   }
 
   bindDOMEvents() {
@@ -274,10 +295,19 @@ class DictionaryPageApp {
       this.applyFilters();
     });
 
-    // 3. Load all remaining words
-    document.getElementById('btnLoadMore')?.addEventListener('click', () => {
-      this.currentPage = Math.ceil(this.filteredWords.length / this.pageSize) || 1;
-      this.render();
+    // 3. Load all remaining words (vẽ dần, xem showRemaining)
+    document.getElementById('btnLoadMore')?.addEventListener('click', () => this.showRemaining());
+
+    // 4. Loa + tim trên thẻ: một listener cho cả lưới (thẻ được thêm dần)
+    document.getElementById('vocabGrid')?.addEventListener('click', (e) => {
+      const target = e.target instanceof Element ? e.target : null;
+      const speakBtn = target?.closest('.btn-speak');
+      if (speakBtn) {
+        audioPlayer.speak(speakBtn.dataset.word);
+        return;
+      }
+      const favBtn = target?.closest('.icon-btn.favorite');
+      if (favBtn) this.toggleFavorite(favBtn);
     });
   }
 }
