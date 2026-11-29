@@ -106,15 +106,24 @@ export function resultLayout(input = {}) {
 
   if (kind === 'mistakes') {
     const resolved = Number(input.resolvedCount) || 0;
-    subtitle = resolved > 0
-      ? `Đã khắc phục ${resolved} từ`
-      : (K > 0 ? `${K} từ cần luyện thêm` : 'Không sai câu nào');
-    const newRun = handlerAction('restart', 'Luyện lượt mới', 'restart');
-    primary = K > 0 ? retryWrong : newRun;
-    secondary = [
-      K > 0 ? newRun : null,
-      handlerAction('back-to-list', 'Về Sổ từ sai', 'backToList')
-    ].filter(Boolean);
+    // remainingCount: số từ còn sai trong sổ sau lượt này (không truyền = không biết)
+    const bankEmpty = K === 0 && input.remainingCount === 0;
+    if (bankEmpty) {
+      // Sổ đã trống: lượt mới / về sổ chỉ dẫn tới danh sách rỗng → mời học thẻ mới
+      subtitle = resolved > 0 ? `Đã khắc phục ${resolved} từ · Sổ từ sai đã trống` : 'Sổ từ sai đã trống';
+      primary = hrefAction('new-flashcards', 'Học thẻ mới', 'flashcard.html');
+      secondary = [];
+    } else {
+      subtitle = resolved > 0
+        ? `Đã khắc phục ${resolved} từ`
+        : (K > 0 ? `${K} từ cần luyện thêm` : 'Không sai câu nào');
+      const newRun = handlerAction('restart', 'Luyện lượt mới', 'restart');
+      primary = K > 0 ? retryWrong : newRun;
+      secondary = [
+        K > 0 ? newRun : null,
+        handlerAction('back-to-list', 'Về Sổ từ sai', 'backToList')
+      ].filter(Boolean);
+    }
   } else {
     if (K > 0) {
       subtitle = `${K} từ đã vào ${MISTAKES_LINK.text} · nhắc ôn lại vào ngày mai`;

@@ -209,6 +209,20 @@ describe('resultLayout — Sổ từ sai', () => {
     assert.equal(l.showList, false);
   });
 
+  test('sổ đã trống (remainingCount 0): không mời luyện lượt mới, nút chính sang thẻ nhớ', () => {
+    const l = m({ score: 8, total: 8, resolvedCount: 3, remainingCount: 0 });
+    assert.equal(l.subtitle, 'Đã khắc phục 3 từ · Sổ từ sai đã trống');
+    assert.deepEqual(l.primary, { id: 'new-flashcards', label: 'Học thẻ mới', type: 'href', href: 'flashcard.html' });
+    assert.deepEqual(l.secondary, []);
+    assert.equal(l.link.label, 'Về lộ trình');
+    assert.ok(![l.primary, ...l.secondary].some(a => a.handler === 'restart'));
+  });
+
+  test('sổ trống, không khắc phục thêm từ nào trong lượt', () => {
+    const l = m({ score: 2, total: 2, resolvedCount: 0, remainingCount: 0 });
+    assert.equal(l.subtitle, 'Sổ từ sai đã trống');
+  });
+
   test('checkpoint flag bị bỏ qua cho kind mistakes không có kết quả checkpoint', () => {
     const l = m({ score: 8, total: 8, isCheckpoint: true, isRetry: true });
     assert.equal(l.subtitle, 'Không sai câu nào');

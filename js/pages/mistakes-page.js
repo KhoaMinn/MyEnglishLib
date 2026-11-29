@@ -398,7 +398,8 @@ class MistakePracticeRunner {
       checkpoint: null,
       wrongItems,
       restartCount: count === MISTAKE_COUNT_ALL ? result.total : count,
-      resolvedCount: this.resolvedIds.size
+      resolvedCount: this.resolvedIds.size,
+      remainingCount: this.activeMistakes().length
     }, {
       // Ôn lại đúng các từ vừa sai trong lượt này (lượt mới, số câu = số từ sai)
       retryWrong: () => this.start(wrongItems.map(w => ({ id: w.wordId })), wrongItems.length),
