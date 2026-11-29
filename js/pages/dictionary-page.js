@@ -11,7 +11,6 @@ import { TOTAL_STAGES } from '../core/progress/policy.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { getVocabularyWords, clearVocabularyCache } from '../utils/data-loader.js';
 import { debounce } from '../utils/debounce.js';
-import { renderErrorBoundary } from '../components/error-boundary.js';
 import { heartBurst } from '../components/particles.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
 
@@ -51,30 +50,45 @@ class DictionaryPageApp {
   }
 
   async loadData() {
-    this.allWords = await getVocabularyWords();
-    if (!this.allWords || this.allWords.length === 0) {
-      const container = document.getElementById('dictGrid');
-      if (container) {
-        renderErrorBoundary(container, {
-          title: 'Không thể tải từ vựng',
-          message: 'Không tải được từ điển. Kiểm tra mạng rồi thử lại.',
-          onRetry: async () => {
-            clearVocabularyCache();
-            await this.loadData();
-            if (this.allWords && this.allWords.length > 0) {
-              this.populateFilters();
-              this.applyFilters();
-            }
-          }
-        });
-      }
-    }
+    this.allWords = (await getVocabularyWords()) || [];
+  }
+
+  /** Không tải được từ điển: báo lỗi + Thử Lại (cùng mẫu .empty-state với Sổ từ sai), không báo "không tìm thấy". */
+  renderLoadError(grid) {
+    const countBadge = document.getElementById('resultCountBadge');
+    if (countBadge) countBadge.textContent = '–';
+    const loadMoreBtn = document.getElementById('btnLoadMore');
+    if (loadMoreBtn) loadMoreBtn.style.display = 'none';
+
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon is-error" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <h3 class="empty-state-title">Không Tải Được Dữ Liệu Từ Vựng</h3>
+        <p class="empty-state-text">Kiểm tra mạng rồi thử lại.</p>
+        <div class="empty-state-actions">
+          <button type="button" class="btn-3d-primary" id="btnRetryDictionary">Thử Lại</button>
+        </div>
+      </div>
+    `;
+    grid.querySelector('#btnRetryDictionary')?.addEventListener('click', async (e) => {
+      e.currentTarget.disabled = true;
+      clearVocabularyCache();
+      await this.loadData();
+      this.populateFilters();
+      this.applyFilters();
+    });
   }
 
   populateFilters() {
-    // Stage dropdown
+    // Stage dropdown (chưa tải được từ điển thì giữ nhãn sẵn có, không ghi "0 từ vựng")
     const stageSelect = document.getElementById('filterStage');
-    if (stageSelect) {
+    if (stageSelect && this.allWords.length > 0) {
       const counts = stageWordCounts(this.allWords);
       stageSelect.innerHTML = `<option value="all">Tất cả ${TOTAL_STAGES} chặng (${this.allWords.length} từ vựng)</option>`
         + getStages().map(stg =>
@@ -116,13 +130,17 @@ class DictionaryPageApp {
   }
 
   render() {
+    const grid = document.getElementById('vocabGrid');
+    if (!grid) return;
+    if (this.allWords.length === 0) {
+      this.renderLoadError(grid);
+      return;
+    }
+
     const countBadge = document.getElementById('resultCountBadge');
     if (countBadge) {
       countBadge.textContent = `${this.filteredWords.length} từ vựng`;
     }
-
-    const grid = document.getElementById('vocabGrid');
-    if (!grid) return;
 
     const total = this.filteredWords.length;
     const endIndex = this.currentPage * this.pageSize;
