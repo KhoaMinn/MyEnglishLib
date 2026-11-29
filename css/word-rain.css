@@ -53,7 +53,7 @@
   font-size: 32px;
   font-weight: 700;
   line-height: 1;
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 /* Combo đang có (từ chuỗi 2): chip nhỏ cạnh điểm, nảy khi tăng */
@@ -85,7 +85,7 @@
 }
 
 .wr-record strong {
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .wr-record.is-broken {
@@ -112,7 +112,7 @@
 }
 
 .wr-timer svg {
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .wr-timer.is-ending,
@@ -153,7 +153,7 @@
   font-family: var(--font-family-base);
   font-size: 13px;
   font-weight: 700;
-  color: var(--primary-blue);
+  color: var(--primary-text);
   background: var(--white);
   border: 2px solid var(--theme-card-border);
   border-radius: var(--radius-full);
@@ -201,7 +201,7 @@
   border-radius: 50%;
   border: 2px solid var(--theme-card-border);
   background: var(--white);
-  color: var(--primary-blue);
+  color: var(--primary-text);
   cursor: pointer;
   box-shadow: 0 3px 0 0 var(--theme-interactive-shadow);
   transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
@@ -313,7 +313,7 @@
 /* Chữ đã gõ hiện thẳng vào gợi ý: phần đã gõ đậm, phần "_ _" còn lại nhạt */
 .wr-hint-done {
   font-weight: 700;
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .wr-tile.is-hit .wr-tile-hint,
@@ -465,7 +465,7 @@
 .wr-countdown {
   font-size: 36px;
   font-weight: 700;
-  color: var(--primary-blue);
+  color: var(--primary-text);
   width: 96px;
   height: 96px;
   display: flex;
@@ -589,7 +589,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .wr-lobby-title {
@@ -626,7 +626,7 @@
   margin-bottom: 12px;
   font-size: 15px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
 }
 
 .wr-room-list {
@@ -745,7 +745,7 @@
 }
 
 .wr-split-me {
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .wr-split-mate {

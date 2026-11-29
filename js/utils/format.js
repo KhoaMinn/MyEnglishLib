@@ -11,10 +11,10 @@
  */
 export function formatStudyTime(totalSeconds) {
   const sec = totalSeconds || 0;
-  if (sec < 60) return `${sec}s`;
+  if (sec < 60) return `${sec} giây`;
   const minutes = Math.floor(sec / 60);
   if (minutes < 60) return `${minutes} phút`;
   const hours = Math.floor(minutes / 60);
   const remainMins = minutes % 60;
-  return remainMins > 0 ? `${hours}h ${remainMins}m` : `${hours} giờ`;
+  return remainMins > 0 ? `${hours} giờ ${remainMins} phút` : `${hours} giờ`;
 }

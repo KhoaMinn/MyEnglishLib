@@ -43,7 +43,7 @@
 .leaderboard-title-group h3 {
   font-size: 26px;
   font-weight: 700;
-  color: var(--secondary-blue, #507fbd);
+  color: var(--secondary-text);
   margin-top: 0;
   margin-bottom: 6px;
 }
@@ -100,7 +100,7 @@
 
 /* Khi tab active: Chuyển sang diện mạo 3D Primary Button */
 .leaderboard-tab-btn.active {
-  color: #ffffff;
+  color: var(--on-primary);
   background-color: var(--primary-blue, #4786e3);
   box-shadow: var(--shadow-3d-blue, 0 4px 0 0 #0950ae);
   border: 1px solid var(--primary-blue);
@@ -177,7 +177,7 @@
   height: 72px;
   border-radius: 50%;
   background: var(--theme-rank-gradient);
-  color: #ffffff;
+  color: var(--on-primary);
   font-size: 26px;
   font-weight: 700;
   display: flex;
@@ -238,7 +238,7 @@
 
 .podium-gold .podium-user-name {
   font-size: 18px;
-  color: var(--primary-shadow-blue);
+  color: var(--primary-text);
 }
 
 .podium-user-tag {
@@ -309,7 +309,7 @@
 
 .podium-stat-words {
   font-size: 15px;
-  color: var(--primary-blue, #4786e3);
+  color: var(--primary-text);
 }
 
 .podium-stat-words strong {
@@ -393,12 +393,11 @@
   background: var(--theme-subtle-bg);
   border-radius: 18px;
   padding: 14px 20px;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease;
 }
 
 .leaderboard-row:hover {
   background: #ffffff;
-  transform: translateX(4px);
 }
 
 .leaderboard-row.is-current-user {
@@ -433,7 +432,7 @@
   height: 42px;
   border-radius: 50%;
   background: var(--secondary-blue);
-  color: #ffffff;
+  color: var(--on-primary);
   font-size: 16px;
   font-weight: 700;
   display: flex;
@@ -454,7 +453,7 @@
 }
 
 .tag-you {
-  color: var(--primary-blue);
+  color: var(--primary-text);
   font-size: 12px;
   font-weight: 700;
   margin-left: 4px;
@@ -470,7 +469,7 @@
 }
 
 .row-badge.status-online {
-  color: #16a34a;
+  color: #15803d;
 }
 
 .row-badge.status-offline {
@@ -479,7 +478,7 @@
 
 .row-stat-primary {
   font-size: 15px;
-  color: var(--primary-blue, #4786e3);
+  color: var(--primary-text);
   text-align: right;
   min-width: 110px;
 }
@@ -508,7 +507,7 @@
   background: var(--theme-rank-gradient);
   border-radius: 20px;
   padding: 18px 24px;
-  color: #ffffff;
+  color: var(--on-primary);
   box-shadow: 0 6px 0 0 var(--primary-shadow-blue), 0 12px 28px rgba(var(--primary-rgb), 0.25);
 }
 

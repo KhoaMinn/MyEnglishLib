@@ -82,7 +82,7 @@ body:has(#flashcardContainer) .controls-panel {
 .search-input-wrapper input {
   width: 100%;
   font-family: var(--font-family-base);
-  font-size: 15.5px;
+  font-size: 16px; /* < 16px thì Safari iOS tự phóng to trang khi chạm vào ô */
   font-weight: 600;
   padding: 13px 44px 13px 48px;
   border-radius: var(--radius-pill);
@@ -116,7 +116,7 @@ body:has(#flashcardContainer) .controls-panel {
   left: 16px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   pointer-events: none;
   display: flex;
   align-items: center;
@@ -125,7 +125,7 @@ body:has(#flashcardContainer) .controls-panel {
 }
 
 .search-input-wrapper:focus-within .search-icon {
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .search-clear-btn {
@@ -180,14 +180,14 @@ body:has(#flashcardContainer) .controls-panel {
   border: none;
   background: transparent;
   cursor: pointer;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   transition: all 0.2s;
 }
 
 .level-btn.active,
 .status-btn.active {
   background: var(--primary-blue);
-  color: var(--white);
+  color: var(--on-primary);
   box-shadow: 0 2px 0 0 var(--primary-shadow-blue);
 }
 
@@ -274,7 +274,7 @@ body:has(#flashcardContainer) .controls-panel {
   border: none;
   background: transparent;
   cursor: pointer;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   transition: all 0.2s ease;
   white-space: nowrap;
   line-height: 1.4;
@@ -282,12 +282,12 @@ body:has(#flashcardContainer) .controls-panel {
 
 .dictionary-controls-panel .status-btn:hover:not(.active) {
   background: rgba(var(--primary-rgb), 0.08);
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .dictionary-controls-panel .status-btn.active {
   background: var(--primary-blue);
-  color: var(--white);
+  color: var(--on-primary);
   box-shadow: 0 2px 0 0 var(--primary-shadow-blue);
 }
 
@@ -303,7 +303,7 @@ body:has(#flashcardContainer) .controls-panel {
   justify-content: center;
   font-size: 14px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   white-space: nowrap;
   height: 42px;
   box-sizing: border-box;
@@ -341,7 +341,7 @@ body:has(#flashcardContainer) .controls-panel {
   font-family: var(--font-family-base);
   font-size: 14.5px;
   font-weight: 600;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   background-color: var(--white);
   background-image: var(--theme-select-arrow);
   background-repeat: no-repeat;
@@ -391,7 +391,7 @@ body:has(#flashcardContainer) .controls-panel {
   font-family: var(--font-family-base);
   font-size: 14.5px;
   font-weight: 600;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   background-color: var(--white);
   padding: 10px 18px;
   min-height: 44px;
@@ -433,12 +433,12 @@ body:has(#flashcardContainer) .controls-panel {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   letter-spacing: -0.1px;
 }
 
 .custom-select-wrapper.is-open .custom-dropdown-label {
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 /* Chevron arrow */
@@ -447,7 +447,7 @@ body:has(#flashcardContainer) .controls-panel {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: var(--primary-blue);
+  color: var(--primary-text);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -456,12 +456,15 @@ body:has(#flashcardContainer) .controls-panel {
 }
 
 /* Custom Dropdown Menu Container */
+/* Rộng theo nội dung (không cắt chữ khi còn chỗ), ít nhất bằng nút, tối đa bằng màn hình trừ lề;
+   custom-select.js dịch menu sang trái nếu tràn mép phải và đóng menu khi cuộn trang. */
 .custom-dropdown-menu {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
-  width: 100%;
+  width: max-content;
   min-width: 100%;
+  max-width: calc(100vw - 32px);
   background: var(--white);
   border-radius: 16px;
   border: 2px solid var(--theme-subtle-border);
@@ -527,19 +530,18 @@ body:has(#flashcardContainer) .controls-panel {
   cursor: pointer;
   user-select: none;
   outline: none;
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .custom-dropdown-item:hover,
 .custom-dropdown-item:focus-visible {
   background-color: var(--theme-hover-bg);
-  color: var(--primary-blue);
-  transform: translateX(2px);
+  color: var(--primary-text);
 }
 
 .custom-dropdown-item.is-selected {
   background-color: var(--theme-pill-active);
-  color: var(--primary-blue);
+  color: var(--primary-text);
   font-weight: 700;
 }
 
@@ -565,7 +567,7 @@ body:has(#flashcardContainer) .controls-panel {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-  color: var(--primary-blue);
+  color: var(--primary-text);
   opacity: 0;
   transform: scale(0.6);
   transition: opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1), transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
@@ -578,7 +580,7 @@ body:has(#flashcardContainer) .controls-panel {
 
 .control-label {
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   font-size: 15px;
   display: inline-flex;
   align-items: center;
@@ -593,7 +595,7 @@ body:has(#flashcardContainer) .controls-panel {
   gap: 8px;
   font-size: 14px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   padding: 0 8px;
 }
 
@@ -717,7 +719,7 @@ body:has(#flashcardContainer) .controls-panel {
   border-radius: 50%;
   border: none;
   background: var(--theme-subtle-bg);
-  color: var(--primary-blue);
+  color: var(--primary-text);
   border: 1px solid var(--theme-subtle-border);
   display: flex;
   align-items: center;
@@ -735,7 +737,7 @@ body:has(#flashcardContainer) .controls-panel {
 
 .icon-btn:hover {
   background: var(--primary-blue);
-  color: var(--white);
+  color: var(--on-primary);
 }
 
 .icon-btn.favorite.active {
@@ -773,7 +775,7 @@ body:has(#flashcardContainer) .controls-panel {
 .vocab-word-title {
   font-size: 22px;
   font-weight: 700;
-  color: var(--primary-blue);
+  color: var(--primary-text);
   margin-bottom: 4px;
   display: flex;
   align-items: center;
@@ -812,7 +814,7 @@ body:has(#flashcardContainer) .controls-panel {
   font-size: 12.5px;
 }
 
-.example-vi strong { color: var(--secondary-blue); }
+.example-vi strong { color: var(--secondary-text); }
 
 .card-topic-tag {
   font-size: 11px;
@@ -925,7 +927,7 @@ body.page-flashcard .app-shell {
 
 .flashcard-progress-count {
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   font-size: 14px;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1018,7 +1020,7 @@ body.page-flashcard .app-shell {
   font-size: clamp(28px, min(8dvh, 10vw), 48px);
   font-weight: 700;
   line-height: 1.15;
-  color: var(--primary-blue);
+  color: var(--primary-text);
   margin-bottom: 6px;
   overflow-wrap: anywhere;
 }
@@ -1067,7 +1069,7 @@ body.page-flashcard .app-shell {
 }
 
 .flashcard-example-quote strong {
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .flashcard-example-quote p {
@@ -1130,7 +1132,7 @@ body.page-flashcard .app-shell {
 .flashcard-shortcuts-guide kbd {
   font: inherit;
   font-weight: 700;
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 /* Flashcard Action Controls: một hàng dưới thẻ — Quay lại · Chưa Nhớ · Đã Nhớ · Tiếp theo.
@@ -1212,13 +1214,13 @@ body.page-flashcard .app-shell {
   display: flex;
   justify-content: center;
   margin: 0 auto clamp(10px, 2dvh, 16px);
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .completion-title {
   font-size: clamp(20px, 3.6dvh, 24px);
   font-weight: 700;
-  color: var(--primary-blue);
+  color: var(--primary-text);
   margin-bottom: 8px;
   line-height: 1.3;
 }
@@ -1279,7 +1281,7 @@ body.page-flashcard .app-shell {
   font-family: inherit;
   font-size: 14px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   cursor: pointer;
   padding: 8px 16px;
   border-radius: var(--radius-pill);
@@ -1291,7 +1293,7 @@ body.page-flashcard .app-shell {
 
 .btn-text-restart:hover {
   background: var(--bg-light-blue);
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 /* ==========================================================================
@@ -1331,7 +1333,7 @@ html.has-active-test #testSetupView {
 .quiz-progress-text {
   font-size: 15px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
 }
 
 /* Điểm trong lúc làm bài (Trắc Nghiệm, Điền Từ): chữ trần cạnh "Câu x / y", không nền (§4.4) */
@@ -1358,7 +1360,7 @@ html.has-active-test #testSetupView {
 .quiz-target-word {
   font-size: 36px;
   font-weight: 700;
-  color: var(--primary-blue);
+  color: var(--primary-text);
   margin-bottom: 8px;
 }
 
@@ -1448,7 +1450,7 @@ html.has-active-test #testSetupView {
 
 .quiz-feedback-msg.is-wrong {
   display: inline;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   font-weight: 600;
 }
 
@@ -1880,7 +1882,7 @@ html.has-active-test #testSetupView {
   gap: 8px;
   font-size: 15px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
 }
 
 .setup-grid svg,
@@ -1907,7 +1909,7 @@ html.has-active-test #testSetupView {
 .slider-value-badge {
   font-size: 15px;
   font-weight: 800;
-  color: var(--primary-blue);
+  color: var(--primary-text);
   background: var(--theme-chip-bg);
   border: 1.5px solid var(--theme-card-border);
   border-radius: var(--radius-pill);
@@ -2023,7 +2025,7 @@ html.has-active-test #testSetupView {
 
 .chip-btn.active {
   background: var(--primary-blue);
-  color: var(--white);
+  color: var(--on-primary);
   border-color: var(--primary-blue);
   border-bottom-color: var(--primary-shadow-blue);
   box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.25);
@@ -2101,7 +2103,7 @@ html.has-active-test #testSetupView {
 }
 
 .setup-type.active .setup-type-name {
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .setup-type:focus-visible {
@@ -2208,12 +2210,12 @@ html.has-active-test #testSetupView {
 }
 
 .setup-seg button:hover {
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .setup-seg button.active {
   background: var(--primary-blue);
-  color: var(--white);
+  color: var(--on-primary);
   box-shadow: 0 2px 0 0 var(--primary-shadow-blue);
 }
 
@@ -2322,7 +2324,7 @@ html.has-active-test #testSetupView {
   font-weight: 700;
   padding: 8px 18px;
   background: var(--white);
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   border: 2px solid var(--theme-subtle-border);
   border-bottom: 3.5px solid var(--theme-interactive-shadow);
   border-radius: var(--radius-pill);
@@ -2336,7 +2338,7 @@ html.has-active-test #testSetupView {
 .btn-reconfigure:hover {
   background: var(--bg-light-blue);
   border-color: var(--primary-blue);
-  color: var(--primary-blue);
+  color: var(--primary-text);
   transform: translateY(-1px);
 }
 
@@ -2391,7 +2393,7 @@ html.has-active-test #testSetupView {
   font-weight: 700;
   padding: 10px 24px;
   background: var(--primary-blue);
-  color: var(--white);
+  color: var(--on-primary);
   border: none;
   border-radius: var(--radius-pill);
   box-shadow: 0 4px 0 var(--primary-shadow-blue);
@@ -2445,49 +2447,29 @@ html.has-active-test #testSetupView {
   align-items: center;
 }
 
+/* Icon trần (style guide §1): chỉ màu trạng thái §2.4, không nền tròn, không viền, không bóng */
 .app-notification-icon-wrap {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
   flex-shrink: 0;
 }
 
-.app-notification-icon-wrap.is-warning {
-  background: #fef3c7;
-  color: #d97706;
-  border: 2px solid #fde68a;
-  box-shadow: 0 8px 16px rgba(217, 119, 6, 0.18);
+.app-notification-icon-wrap svg {
+  width: 44px;
+  height: 44px;
 }
 
-.app-notification-icon-wrap.is-error {
-  background: #fee2e2;
-  color: #dc2626;
-  border: 2px solid #fecaca;
-  box-shadow: 0 8px 16px rgba(220, 38, 38, 0.18);
-}
-
-.app-notification-icon-wrap.is-info {
-  background: #e0f2fe;
-  color: #0284c7;
-  border: 2px solid #bae6fd;
-  box-shadow: 0 8px 16px rgba(2, 132, 199, 0.18);
-}
-
-.app-notification-icon-wrap.is-success {
-  background: #dcfce7;
-  color: #16a34a;
-  border: 2px solid #bbf7d0;
-  box-shadow: 0 8px 16px rgba(22, 163, 74, 0.18);
-}
+.app-notification-icon-wrap.is-warning { color: #d97706; }
+.app-notification-icon-wrap.is-error { color: #dc2626; }
+.app-notification-icon-wrap.is-info { color: #0284c7; }
+.app-notification-icon-wrap.is-success { color: #16a34a; }
 
 .app-notification-title {
   font-size: 21px;
   font-weight: 700;
-  color: var(--text-dark);
+  color: var(--text-primary);
   margin: 0 0 10px 0;
   line-height: 1.35;
 }
@@ -2742,7 +2724,7 @@ html.has-active-test #testSetupView {
   display: grid;
   place-items: center;
   margin: 0 auto 14px;
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .empty-state-icon svg { width: 44px; height: 44px; }
@@ -2785,10 +2767,6 @@ html.has-active-test #testSetupView {
   transition: all 0.25s ease;
 }
 
-[data-theme="dark"] .dot-indicator {
-  background: rgba(255, 255, 255, 0.2);
-}
-
 .dot-indicator.dot-active {
   background: #2ecc71;
   transform: scale(1.15);
@@ -2804,67 +2782,18 @@ html.has-active-test #testSetupView {
 
 /* ==========================================================================
    PASTEL LIGHT THEMES — Components text contrast fix
-   Các element trong components.css dùng color: var(--primary-blue) trên nền sáng.
-   Override sang --action-blue (màu đậm hơn) cho 4 theme pastel sáng.
+   Chữ màu chủ đạo dùng token --primary-text / --secondary-text, chữ trên nền màu chủ đạo dùng
+   --on-primary (style.css §:root): 4 theme pastel tự đặt các token này nên phần lớn component
+   không cần override. Ở đây chỉ còn những chỗ mà CSS gốc (fill-blank.css, scramble.css,
+   match-game.css) chưa chuyển sang token.
    ========================================================================== */
 
-/* Màn kết quả mini-game (.gr-score) + dòng kỷ lục (.record-badge): chữ màu chủ đạo trên nền trắng */
-[data-theme="chamomile"] .gr-score,
-[data-theme="coral-pink"] .gr-score,
-[data-theme="cream-sand"] .gr-score,
-[data-theme="apricot-orange"] .gr-score {
-  color: var(--action-blue);
-}
-
-[data-theme="chamomile"] .record-badge,
-[data-theme="coral-pink"] .record-badge,
-[data-theme="cream-sand"] .record-badge,
-[data-theme="apricot-orange"] .record-badge {
-  color: var(--action-blue);
-}
-
-/* Bảng xếp hạng mini-game (.sb-*): tiêu đề, chữ "(bạn)"; avatar chữ cái (.avatar-fallback) */
-[data-theme="chamomile"] .sb-title,
-[data-theme="coral-pink"] .sb-title,
-[data-theme="cream-sand"] .sb-title,
-[data-theme="apricot-orange"] .sb-title,
-[data-theme="chamomile"] .sb-name em,
-[data-theme="coral-pink"] .sb-name em,
-[data-theme="cream-sand"] .sb-name em,
-[data-theme="apricot-orange"] .sb-name em,
-[data-theme="chamomile"] .avatar-fallback,
-[data-theme="coral-pink"] .avatar-fallback,
-[data-theme="cream-sand"] .avatar-fallback,
-[data-theme="apricot-orange"] .avatar-fallback {
-  color: var(--action-blue);
-}
-
-/* Màn thiết lập test.html: tên dạng luyện đang chọn, chữ hover của thanh chọn */
-[data-theme="chamomile"] .setup-type.active .setup-type-name,
-[data-theme="coral-pink"] .setup-type.active .setup-type-name,
-[data-theme="cream-sand"] .setup-type.active .setup-type-name,
-[data-theme="apricot-orange"] .setup-type.active .setup-type-name,
-[data-theme="chamomile"] .setup-seg button:not(.active):hover,
-[data-theme="coral-pink"] .setup-seg button:not(.active):hover,
-[data-theme="cream-sand"] .setup-seg button:not(.active):hover,
-[data-theme="apricot-orange"] .setup-seg button:not(.active):hover {
-  color: var(--action-blue);
-}
-
-/* Mục đang chọn của thanh chọn + nút bắt đầu + nhãn "Mới": nền màu chủ đạo sáng → chữ tối (như .chip-btn.active) */
+/* Nhãn "Mới" (match-game.css): nền màu chủ đạo sáng → chữ tối */
 [data-theme="chamomile"] .setup-type-new,
 [data-theme="coral-pink"] .setup-type-new,
 [data-theme="cream-sand"] .setup-type-new,
-[data-theme="apricot-orange"] .setup-type-new,
-[data-theme="chamomile"] .setup-btn-start,
-[data-theme="coral-pink"] .setup-btn-start,
-[data-theme="cream-sand"] .setup-btn-start,
-[data-theme="apricot-orange"] .setup-btn-start,
-[data-theme="chamomile"] .setup-seg button.active,
-[data-theme="coral-pink"] .setup-seg button.active,
-[data-theme="cream-sand"] .setup-seg button.active,
-[data-theme="apricot-orange"] .setup-seg button.active {
-  color: var(--text-primary);
+[data-theme="apricot-orange"] .setup-type-new {
+  color: var(--on-primary);
 }
 
 [data-theme="chamomile"] .setup-seg button.active small,
@@ -2874,82 +2803,7 @@ html.has-active-test #testSetupView {
   color: rgba(15, 17, 20, 0.6);
 }
 
-/* Custom dropdown: label, arrow, item hover/selected, checkmark */
-[data-theme="chamomile"] .custom-select-wrapper.is-open .custom-dropdown-label,
-[data-theme="coral-pink"] .custom-select-wrapper.is-open .custom-dropdown-label,
-[data-theme="cream-sand"] .custom-select-wrapper.is-open .custom-dropdown-label,
-[data-theme="apricot-orange"] .custom-select-wrapper.is-open .custom-dropdown-label,
-[data-theme="chamomile"] .custom-dropdown-arrow,
-[data-theme="coral-pink"] .custom-dropdown-arrow,
-[data-theme="cream-sand"] .custom-dropdown-arrow,
-[data-theme="apricot-orange"] .custom-dropdown-arrow {
-  color: var(--action-blue);
-}
-
-[data-theme="chamomile"] .custom-dropdown-item:hover,
-[data-theme="chamomile"] .custom-dropdown-item:focus-visible,
-[data-theme="chamomile"] .custom-dropdown-item.is-selected,
-[data-theme="chamomile"] .custom-dropdown-item-check,
-[data-theme="coral-pink"] .custom-dropdown-item:hover,
-[data-theme="coral-pink"] .custom-dropdown-item:focus-visible,
-[data-theme="coral-pink"] .custom-dropdown-item.is-selected,
-[data-theme="coral-pink"] .custom-dropdown-item-check,
-[data-theme="cream-sand"] .custom-dropdown-item:hover,
-[data-theme="cream-sand"] .custom-dropdown-item:focus-visible,
-[data-theme="cream-sand"] .custom-dropdown-item.is-selected,
-[data-theme="cream-sand"] .custom-dropdown-item-check,
-[data-theme="apricot-orange"] .custom-dropdown-item:hover,
-[data-theme="apricot-orange"] .custom-dropdown-item:focus-visible,
-[data-theme="apricot-orange"] .custom-dropdown-item.is-selected,
-[data-theme="apricot-orange"] .custom-dropdown-item-check {
-  color: var(--action-blue);
-}
-
-/* Search icon when focused */
-[data-theme="chamomile"] .search-input-wrapper:focus-within .search-icon,
-[data-theme="coral-pink"] .search-input-wrapper:focus-within .search-icon,
-[data-theme="cream-sand"] .search-input-wrapper:focus-within .search-icon,
-[data-theme="apricot-orange"] .search-input-wrapper:focus-within .search-icon {
-  color: var(--action-blue);
-}
-
-/* Dictionary status btn hover */
-[data-theme="chamomile"] .dictionary-controls-panel .status-btn:hover:not(.active),
-[data-theme="coral-pink"] .dictionary-controls-panel .status-btn:hover:not(.active),
-[data-theme="cream-sand"] .dictionary-controls-panel .status-btn:hover:not(.active),
-[data-theme="apricot-orange"] .dictionary-controls-panel .status-btn:hover:not(.active) {
-  color: var(--action-blue);
-}
-
-/* Vocabulary card: word title (e.g. "machine", "glass") */
-[data-theme="chamomile"] .vocab-word-title,
-[data-theme="coral-pink"] .vocab-word-title,
-[data-theme="cream-sand"] .vocab-word-title,
-[data-theme="apricot-orange"] .vocab-word-title {
-  color: var(--action-blue);
-}
-
-/* Icon button (speaker, favorite) default state */
-[data-theme="chamomile"] .icon-btn,
-[data-theme="coral-pink"] .icon-btn,
-[data-theme="cream-sand"] .icon-btn,
-[data-theme="apricot-orange"] .icon-btn {
-  color: var(--action-blue);
-}
-
-/* Flashcard big word */
-[data-theme="chamomile"] .flashcard-big-word,
-[data-theme="coral-pink"] .flashcard-big-word,
-[data-theme="cream-sand"] .flashcard-big-word,
-[data-theme="apricot-orange"] .flashcard-big-word {
-  color: var(--action-blue);
-}
-
-/* Màn làm bài (Trắc Nghiệm, Điền Từ, Ghép Câu): chữ nhạt / chữ màu chủ đạo trên nền trắng */
-[data-theme="chamomile"] .quiz-progress-text,
-[data-theme="coral-pink"] .quiz-progress-text,
-[data-theme="cream-sand"] .quiz-progress-text,
-[data-theme="apricot-orange"] .quiz-progress-text,
+/* Màn làm bài Điền Từ, Ghép Câu: chữ màu chủ đạo trên nền trắng */
 [data-theme="chamomile"] .fill-blank-progress-count,
 [data-theme="coral-pink"] .fill-blank-progress-count,
 [data-theme="cream-sand"] .fill-blank-progress-count,
@@ -2978,7 +2832,7 @@ html.has-active-test #testSetupView {
 [data-theme="coral-pink"] .scramble-avatar-circle,
 [data-theme="cream-sand"] .scramble-avatar-circle,
 [data-theme="apricot-orange"] .scramble-avatar-circle {
-  color: var(--action-blue);
+  color: var(--primary-text);
 }
 
 /* Điền Từ: nút Next và chữ cái đáp án khi hover (nền màu chủ đạo sáng → chữ tối) */
@@ -2990,92 +2844,15 @@ html.has-active-test #testSetupView {
 [data-theme="coral-pink"] .fill-blank-option-btn:hover:not(:disabled) .fill-blank-option-letter,
 [data-theme="cream-sand"] .fill-blank-option-btn:hover:not(:disabled) .fill-blank-option-letter,
 [data-theme="apricot-orange"] .fill-blank-option-btn:hover:not(:disabled) .fill-blank-option-letter {
-  color: #3b2a00;
+  color: var(--on-primary);
 }
 
-/* Flashcard: bộ đếm thẻ, phím tắt, nhãn "Dịch" (chữ nhạt trên nền trắng) */
-[data-theme="chamomile"] .flashcard-progress-count,
-[data-theme="coral-pink"] .flashcard-progress-count,
-[data-theme="cream-sand"] .flashcard-progress-count,
-[data-theme="apricot-orange"] .flashcard-progress-count,
-[data-theme="chamomile"] .flashcard-shortcuts-guide kbd,
-[data-theme="coral-pink"] .flashcard-shortcuts-guide kbd,
-[data-theme="cream-sand"] .flashcard-shortcuts-guide kbd,
-[data-theme="apricot-orange"] .flashcard-shortcuts-guide kbd,
-[data-theme="chamomile"] .flashcard-example-quote strong,
-[data-theme="coral-pink"] .flashcard-example-quote strong,
-[data-theme="cream-sand"] .flashcard-example-quote strong,
-[data-theme="apricot-orange"] .flashcard-example-quote strong {
-  color: var(--action-blue);
-}
-
-/* Completion screen: icon wrapper & title */
-[data-theme="chamomile"] .completion-icon-wrapper,
-[data-theme="coral-pink"] .completion-icon-wrapper,
-[data-theme="cream-sand"] .completion-icon-wrapper,
-[data-theme="apricot-orange"] .completion-icon-wrapper,
-[data-theme="chamomile"] .completion-title,
-[data-theme="coral-pink"] .completion-title,
-[data-theme="cream-sand"] .completion-title,
-[data-theme="apricot-orange"] .completion-title {
-  color: var(--action-blue);
-}
-
-/* Quiz target word */
-[data-theme="chamomile"] .quiz-target-word,
-[data-theme="coral-pink"] .quiz-target-word,
-[data-theme="cream-sand"] .quiz-target-word,
-[data-theme="apricot-orange"] .quiz-target-word {
-  color: var(--action-blue);
-}
-
-/* Slider value badge */
-[data-theme="chamomile"] .slider-value-badge,
-[data-theme="coral-pink"] .slider-value-badge,
-[data-theme="cream-sand"] .slider-value-badge,
-[data-theme="apricot-orange"] .slider-value-badge {
-  color: var(--action-blue);
-}
-
-/* Btn text restart hover */
-[data-theme="chamomile"] .btn-text-restart:hover,
-[data-theme="coral-pink"] .btn-text-restart:hover,
-[data-theme="cream-sand"] .btn-text-restart:hover,
-[data-theme="apricot-orange"] .btn-text-restart:hover {
-  color: var(--action-blue);
-}
-
-/* Btn reconfigure hover */
+/* Nút "Đổi Thiết Lập Bài" khi hover: viền màu chủ đạo sáng gần như mất trên nền nhạt */
 [data-theme="chamomile"] .btn-reconfigure:hover,
 [data-theme="coral-pink"] .btn-reconfigure:hover,
 [data-theme="cream-sand"] .btn-reconfigure:hover,
 [data-theme="apricot-orange"] .btn-reconfigure:hover {
-  color: var(--action-blue);
-  border-color: var(--action-blue);
-}
-
-/* Result screen (.rs-*): icon tông "mid", link trong subtitle, "Xem thêm", hover loa/link */
-[data-theme="chamomile"] .rs-icon.mid,
-[data-theme="coral-pink"] .rs-icon.mid,
-[data-theme="cream-sand"] .rs-icon.mid,
-[data-theme="apricot-orange"] .rs-icon.mid,
-[data-theme="chamomile"] .rs-sub a,
-[data-theme="coral-pink"] .rs-sub a,
-[data-theme="cream-sand"] .rs-sub a,
-[data-theme="apricot-orange"] .rs-sub a,
-[data-theme="chamomile"] .rs-more,
-[data-theme="coral-pink"] .rs-more,
-[data-theme="cream-sand"] .rs-more,
-[data-theme="apricot-orange"] .rs-more,
-[data-theme="chamomile"] .rs-speak:hover,
-[data-theme="coral-pink"] .rs-speak:hover,
-[data-theme="cream-sand"] .rs-speak:hover,
-[data-theme="apricot-orange"] .rs-speak:hover,
-[data-theme="chamomile"] .rs-link:hover,
-[data-theme="coral-pink"] .rs-link:hover,
-[data-theme="cream-sand"] .rs-link:hover,
-[data-theme="apricot-orange"] .rs-link:hover {
-  color: var(--action-blue);
+  border-color: var(--primary-text);
 }
 
 /* ==========================================================================
@@ -3109,7 +2886,7 @@ html.has-active-test #testSetupView {
 
 .btn-srs-remembered {
   background: var(--primary-blue);
-  color: var(--white);
+  color: var(--on-primary);
   border-color: var(--primary-blue);
   box-shadow: var(--shadow-3d-blue);
 }
@@ -3169,7 +2946,7 @@ html.has-active-test #testSetupView {
   cursor: pointer;
   border: none;
   background-color: var(--primary-blue);
-  color: var(--white);
+  color: var(--on-primary);
   box-shadow: var(--shadow-3d-blue);
   transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease;
   user-select: none;
@@ -3207,14 +2984,14 @@ html.has-active-test #testSetupView {
 }
 .rs-icon svg { width: 44px; height: 44px; }
 .rs-icon.low { color: #d97706; }
-.rs-icon.mid { color: var(--primary-blue); }
+.rs-icon.mid { color: var(--primary-text); }
 .rs-icon.high { color: #16a34a; }
 
 .rs-title { font-size: 22px; font-weight: 700; color: var(--text-primary); margin: 0 0 6px; }
 .rs-score { font-size: 36px; font-weight: 700; color: var(--text-primary); line-height: 1.1; margin: 10px 0 4px; }
 .rs-score small { font-size: 20px; color: var(--text-muted); font-weight: 600; }
 .rs-sub { font-size: 14px; color: var(--text-muted); font-weight: 600; margin: 0; }
-.rs-sub a { color: var(--secondary-blue); text-decoration: none; }
+.rs-sub a { color: var(--secondary-text); text-decoration: none; }
 .rs-sub a:hover { text-decoration: underline; }
 
 .rs-status {
@@ -3272,7 +3049,7 @@ html.has-active-test #testSetupView {
   display: inline-grid;
   transition: color 0.15s ease;
 }
-.rs-speak:hover { color: var(--primary-blue); }
+.rs-speak:hover { color: var(--primary-text); }
 .rs-more {
   display: block;
   width: 100%;
@@ -3281,7 +3058,7 @@ html.has-active-test #testSetupView {
   border: 0;
   background: none;
   font: 700 14px var(--font-family-base);
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   cursor: pointer;
   border-radius: var(--radius-md);
   transition: background-color 0.15s ease;
@@ -3313,7 +3090,7 @@ html.has-active-test #testSetupView {
   border-radius: var(--radius-sm);
   transition: color 0.15s ease, background-color 0.15s ease;
 }
-.rs-link:hover { color: var(--primary-blue); background: var(--theme-hover-bg); }
+.rs-link:hover { color: var(--primary-text); background: var(--theme-hover-bg); }
 
 /* ==========================================================================
    HELP NOTE — dòng hướng dẫn ngắn (phẳng: nền tint, không viền; §4.4)
@@ -3327,7 +3104,7 @@ html.has-active-test #testSetupView {
   color: var(--text-muted);
   text-align: center;
 }
-.help-note strong { font-weight: 700; color: var(--primary-blue); }
+.help-note strong { font-weight: 700; color: var(--primary-text); }
 .help-note[hidden] { display: none; }
 
 @media (max-width: 480px) {
@@ -3373,6 +3150,13 @@ html.has-active-test #testSetupView {
   transition: background 0.15s;
 }
 
+/* Màn cảm ứng: mỗi dòng đủ 44px để chạm */
+@media (pointer: coarse) {
+  .toggle-row {
+    min-height: 44px;
+  }
+}
+
 .toggle-row:hover {
   background: var(--theme-hover-bg);
 }
@@ -3384,7 +3168,7 @@ html.has-active-test #testSetupView {
 
 .toggle-row-icon {
   display: inline-flex;
-  color: var(--primary-blue);
+  color: var(--primary-text);
   flex-shrink: 0;
 }
 
@@ -3504,7 +3288,7 @@ html.motion-off .toggle-switch::after {
 }
 
 .auto-advance-switch[aria-checked="true"] {
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .auto-advance-switch[aria-checked="true"] .toggle-switch {
@@ -3562,7 +3346,7 @@ html.motion-off .toggle-switch::after {
   font-size: 52px;
   font-weight: 700;
   line-height: 1.05;
-  color: var(--primary-blue);
+  color: var(--primary-text);
   font-variant-numeric: tabular-nums;
 }
 
@@ -3636,7 +3420,7 @@ html.motion-off .toggle-switch::after {
   display: inline-block;
   font-size: 15px;
   font-weight: 700;
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .record-badge[hidden] { display: none; }
@@ -3663,7 +3447,7 @@ html.motion-off .toggle-switch::after {
   text-align: center;
   font-size: 17px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
 }
 
 .sb-title span {
@@ -3732,7 +3516,7 @@ html.motion-off .toggle-switch::after {
   justify-content: center;
   font-size: 14px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   background: var(--theme-chip-bg);
 }
 
@@ -3756,7 +3540,7 @@ html.motion-off .toggle-switch::after {
 .sb-name em {
   font-style: normal;
   font-weight: 700;
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .sb-score {

@@ -85,6 +85,11 @@
     selectEl.parentNode.insertBefore(wrapper, selectEl);
     wrapper.appendChild(selectEl);
     selectEl.classList.add('custom-select-hidden');
+    // Select gốc chỉ giữ giá trị + sự kiện change; bàn phím và trình đọc màn hình dùng nút thay thế,
+    // nên không cho Tab dừng ở nó (trước đây Tab dừng hai lần ở mỗi dropdown).
+    const originalTabIndex = selectEl.getAttribute('tabindex');
+    selectEl.tabIndex = -1;
+    selectEl.setAttribute('aria-hidden', 'true');
 
     // 2. Create toggle button
     const toggle = document.createElement('button');
@@ -157,20 +162,57 @@
       });
     });
 
+    // Menu rộng theo nội dung: nếu tràn mép phải màn hình thì dịch sang trái (giữ lề 16px).
+    const VIEWPORT_GUTTER = 16;
+    function placeMenu() {
+      menu.style.left = '';
+      const wrapperLeft = wrapper.getBoundingClientRect().left;
+      const viewportWidth = document.documentElement.clientWidth;
+      const overflow = wrapperLeft + menu.offsetWidth - (viewportWidth - VIEWPORT_GUTTER);
+      if (overflow > 0) {
+        const shift = Math.min(overflow, Math.max(0, wrapperLeft - VIEWPORT_GUTTER));
+        menu.style.left = `${-shift}px`;
+      }
+    }
+
+    // Menu nằm theo nút (position: absolute) nên cuộn trang / đổi cỡ màn hình thì đóng lại,
+    // để nó không trôi lên đè header dính đầu trang. Cuộn bên trong menu không tính.
+    function onViewportChange(e) {
+      if (e && e.type === 'scroll' && e.target instanceof Node && menu.contains(e.target)) return;
+      closeMenu();
+    }
+
+    // Focus một mục mà không cuộn trang (cuộn trang sẽ đóng menu); tự cuộn menu cho mục hiện ra
+    function focusItem(item) {
+      if (!item) return;
+      item.focus({ preventScroll: true });
+      if (item.offsetTop < menu.scrollTop) {
+        menu.scrollTop = item.offsetTop;
+      } else if (item.offsetTop + item.offsetHeight > menu.scrollTop + menu.clientHeight) {
+        menu.scrollTop = item.offsetTop + item.offsetHeight - menu.clientHeight;
+      }
+    }
+
     function openMenu() {
       wrapper.classList.add('is-open');
       toggle.setAttribute('aria-expanded', 'true');
+      placeMenu();
 
-      // Scroll active item into view smoothly
+      // Đưa mục đang chọn vào giữa menu bằng cách cuộn chính menu (scrollIntoView có thể cuộn cả trang)
       const activeItem = list.querySelector('.custom-dropdown-item.is-selected');
       if (activeItem) {
-        activeItem.scrollIntoView({ block: 'nearest' });
+        menu.scrollTop = Math.max(0, activeItem.offsetTop - (menu.clientHeight - activeItem.offsetHeight) / 2);
       }
+
+      window.addEventListener('scroll', onViewportChange, { capture: true, passive: true });
+      window.addEventListener('resize', onViewportChange, { passive: true });
     }
 
     function closeMenu() {
       wrapper.classList.remove('is-open');
       toggle.setAttribute('aria-expanded', 'false');
+      window.removeEventListener('scroll', onViewportChange, { capture: true });
+      window.removeEventListener('resize', onViewportChange);
     }
 
     // Toggle dropdown state
@@ -324,7 +366,7 @@
         }
         const activeOrFirst = list.querySelector('.custom-dropdown-item.is-selected') ||
                               list.querySelector('.custom-dropdown-item:not(.is-disabled)');
-        if (activeOrFirst) activeOrFirst.focus();
+        focusItem(activeOrFirst);
       }
     });
 
@@ -335,11 +377,11 @@
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         const nextIndex = (currentIndex + 1) % items.length;
-        items[nextIndex]?.focus();
+        focusItem(items[nextIndex]);
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         const prevIndex = (currentIndex - 1 + items.length) % items.length;
-        items[prevIndex]?.focus();
+        focusItem(items[prevIndex]);
       } else if (['Enter', ' '].includes(e.key)) {
         e.preventDefault();
         if (document.activeElement && document.activeElement.classList.contains('custom-dropdown-item')) {
@@ -362,11 +404,15 @@
       sync: syncActiveOption,
       destroy() {
         observer.disconnect();
+        closeMenu();
         destroyed = true;
         if (unregisterDropdown) unregisterDropdown();
         wrapper.parentNode.insertBefore(selectEl, wrapper);
         wrapper.remove();
         selectEl.classList.remove('custom-select-hidden');
+        if (originalTabIndex === null) selectEl.removeAttribute('tabindex');
+        else selectEl.setAttribute('tabindex', originalTabIndex);
+        selectEl.removeAttribute('aria-hidden');
         delete selectEl._customSelectController;
       }
     };

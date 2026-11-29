@@ -32,7 +32,9 @@ Tên biến giữ chữ `blue` vì lịch sử (từ bản Mochi gốc) — **`-
 | `--primary-blue` | Màu chủ đạo: nền header, nút chính, chip/tab active, viền focus, chữ nhấn |
 | `--primary-shadow-blue` | Bóng 3D đáy của nút chính, viền đáy chip active |
 | `--secondary-blue` | Tiêu đề phụ, label của setup field, icon search, bóng nút phụ |
-| `--action-blue` | Chữ của nút phụ (`.btn-3d-secondary`) |
+| `--action-blue` | Chữ của nút phụ (`.btn-3d-secondary`), nền nút Checkpoint (chữ trắng ≥ 3:1) |
+| `--primary-text` / `--secondary-text` | **Màu chủ đạo dùng làm chữ** trên nền trắng/tint (≥ 4.5:1 trên nền trắng). Mọi `color:` mang màu chủ đạo dùng hai token này, không dùng `--primary-blue`/`--secondary-blue` (hai màu đó để làm nền, viền, bóng). Mặc định bằng `--primary-blue`/`--secondary-blue`; theme có màu chủ đạo quá sáng để làm chữ (ocean, greenish, peach, purplish và 4 theme pastel) tự đặt bản đậm hơn |
+| `--on-primary` | Chữ/icon đặt trên nền `--primary-blue` (nút chính, chip/segmented đang chọn, banner hạng). Mặc định trắng, theme pastel là nâu đậm |
 | `--bg-light-blue` | Nền nhạt khi hover chip |
 | `--primary-rgb` / `--primary-shadow-rgb` | Dùng trong `rgba(var(--primary-rgb), 0.08)` cho bóng mờ, overlay, focus ring |
 | `--theme-subtle-bg` / `--theme-hover-bg` | Nền khối phụ (setup field, nút option) / nền khi hover |
@@ -40,7 +42,7 @@ Tên biến giữ chữ `blue` vì lịch sử (từ bản Mochi gốc) — **`-
 | `--theme-subtle-border` / `--theme-card-border` / `--theme-hover-border` | Viền nhạt → viền card → viền hover |
 | `--theme-interactive-shadow` | Bóng 3D nhạt của nút option / chip chưa chọn |
 | `--shadow-card` / `--shadow-card-hover` | Bóng mềm của card thường / khi hover |
-| `--text-primary` `#0f1114` · `--text-body` `#2d3748` · `--text-muted` `#718096` | Chữ tiêu đề · chữ thân · chữ phụ |
+| `--text-primary` `#0f1114` · `--text-body` `#2d3748` · `--text-muted` `#64748b` | Chữ tiêu đề · chữ thân · chữ phụ (muted vẫn ≥ 4.5:1 trên nền trắng và tint nhạt) |
 | `--white`, `--accent-yellow` (+`-shadow`), `--accent-green` (+`-shadow`), `--accent-orange` | Màu cố định, không đổi theo theme |
 
 Toàn bộ định nghĩa: [`css/style.css`](../css/style.css) phần `:root` và `THEME COLOR PALETTES`.
@@ -53,12 +55,12 @@ Khai báo trong [`js/components/theme.js`](../js/components/theme.js) (`THEMES`)
 
 ### 2.3 Theme pastel — bẫy tương phản
 
-4 theme `chamomile`, `coral-pink`, `cream-sand`, `apricot-orange` có màu chủ đạo **rất sáng** → chữ trắng trên `--primary-blue` không đọc được. Các theme này có khối override chữ tối riêng:
+4 theme `chamomile`, `coral-pink`, `cream-sand`, `apricot-orange` có màu chủ đạo **rất sáng** → chữ trắng trên `--primary-blue` và chữ `--primary-blue` trên nền trắng đều không đọc được (≈ 1.3–2:1). Cách xử lý là **ở tầng token**, không override từng component:
 
-- `style.css`: ngay sau khối token của từng theme pastel (ví dụ `.btn-3d-primary` + `.chip-btn.active` dùng chung chữ tối), và phần `PASTEL LIGHT THEMES — Text contrast fix` cuối file.
-- `components.css`: phần `PASTEL LIGHT THEMES — Components text contrast fix` cuối file.
+- Chữ màu chủ đạo: `color: var(--primary-text)` / `var(--secondary-text)`; chữ trên nền màu chủ đạo: `color: var(--on-primary)`. Khối token của mỗi theme pastel đặt ba token này (nâu/đỏ đậm cùng tông, ≥ 4.5:1 trên nền tint `--theme-pill-active`).
+- Phần override còn lại (`PASTEL LIGHT THEMES` cuối `style.css` và `components.css`, khối header ngay sau token mỗi theme) chỉ dành cho header và những file CSS chưa chuyển sang token (fill-blank, scramble, match-game, word-rain).
 
-**Khi tạo component mới có nền `--primary-blue` + chữ trắng (hoặc chữ màu `--primary-blue` trên nền trắng), thêm override cho cả 4 theme pastel vào đúng phần trên**, rồi tự kiểm tra bằng cách đổi sang theme `chamomile`.
+**Component mới không cần override pastel** nếu dùng đúng token trên; tự kiểm tra bằng cách đổi sang theme `cream-sand` (sáng nhất) và `chamomile`. Đo tương phản cả 10 theme: chữ thường ≥ 4.5:1, chữ đậm/lớn của nút và nhãn ≥ 3:1.
 
 ### 2.4 Màu ngữ nghĩa (cố định, không theo theme)
 
@@ -72,7 +74,7 @@ Dùng bộ màu này cho trạng thái — giống bộ đang dùng ở notifica
 | Thông tin | `#0284c7` | `#e0f2fe` | `#bae6fd` |
 
 - Từ "đã thuộc" (learned) dùng tông xanh lá: xem `.vocab-card.learned` trong `components.css`.
-- Badge cấp độ: A1 `#e8f5e9`/`#2e7d32`, A2 `#e3f2fd`/`#1565c0` (`.badge-level.a1/.a2`).
+- Badge cấp độ: A1 `#e8f5e9`/`#2e7d32`, A2 `#e3f2fd`/`#1565c0` (`.badge-level.a1/.a2` ở Từ điển/thẻ, `.stage-tag.a1/.a2` ở Lộ trình): giống nhau ở mọi theme.
 - Đáp án đúng/sai trong bài tập trắc nghiệm: theo `.quiz-option-btn.correct/.incorrect`.
 - Badge đếm số (ví dụ số từ sai trên nav): nền `#e74c3c`, chữ trắng, bo `--radius-full`.
 
@@ -194,7 +196,7 @@ Cảm giác chung: nảy mượt kiểu iOS (lò xo) và Hạt khi người họ
 Tạo trang mới bằng cách **copy một trang có sẵn gần nhất** (trang luyện tập → `test.html`; trang danh sách → `dictionary.html`) rồi sửa phần `<main>`. Phần dùng chung (head, header) **không copy tay** — nó nằm trong [`partials/`](../partials) và được chép vào từng trang bằng `npm run shell` ([`scripts/sync-shell.mjs`](../scripts/sync-shell.mjs)). Khung bắt buộc:
 
 1. `<html lang="vi">`, `<title>MyEnglishLib - ...</title>`, `<meta name="description">`.
-2. `<!-- shell:head --><!-- /shell:head -->` ngay sau `<meta viewport>`: font Quicksand, favicon, script đặt `data-theme` trước khi render (chống nháy màu). Nội dung ở `partials/head.html`.
+2. `<!-- shell:head --><!-- /shell:head -->` ngay sau `<meta name="description">`: thẻ `<meta viewport>` (có `viewport-fit=cover`, nên header và bottom nav tự chừa `env(safe-area-inset-*)`; phần tử `fixed`/`sticky` mới ở mép màn hình cũng phải tính tới các inset này), font Quicksand, favicon, script đặt `data-theme` trước khi render (chống nháy màu). Nội dung ở `partials/head.html`.
 3. `css/style.css` → `css/components.css` → CSS riêng của trang (nếu có). **Không thêm `?v=`** — hosting trả `Cache-Control: no-cache` (xem `firebase.json`), trình duyệt luôn kiểm tra bản mới.
 4. `body > .app-shell > <!-- shell:header active="ten-trang" -->…<!-- /shell:header --> > main.main-container`. `active` là tên file HTML không đuôi; script tự thêm `active` + `aria-current="page"` cho link tương ứng.
 5. Trong `main`: `.mochi-section-header > h2` làm tiêu đề trang, sau đó là nội dung.
@@ -207,7 +209,7 @@ Chạy `npm run shell` sau khi thêm marker; `npm run shell:check` (và `npm tes
 - Tab đang active do marker `active="..."` quyết định — không gõ tay `class="active"`.
 - Thêm/sửa một mục nav = sửa [`partials/header.html`](../partials/header.html) rồi `npm run shell`.
 - Dropdown/menu mới (header hay trong trang) đăng ký với [`js/components/dropdowns.js`](../js/components/dropdowns.js) (`registerDropdown({ id, isOpen, close, open, root })`, `openDropdown(id)`): mở một menu tự đóng các menu khác, click ngoài và Escape được xử lý chung. Không tự viết listener "đóng menu khác".
-- Mobile (≤768px): bottom nav (`nav.header-nav-mobile-bottom`) nằm **sẵn trong HTML** của `partials/header.html`, ngay sau `</header>` (không inject bằng JS, vì như vậy mỗi lần đổi trang nó biến mất rồi mới hiện lại); header thu gọn còn logo + auth, mất bo góc. Mục nav mới phải thêm **hai chỗ trong partial**: link ở `.header-nav` và link kèm icon SVG + nhãn ngắn trong bottom nav (nhãn dài như "Bảng Xếp Hạng" thì bottom nav dùng "Xếp Hạng"), rồi `npm run shell`; tab active do marker `active=` tự đặt cho cả hai. Đổi màu chủ đạo và bật/tắt âm thanh nằm ở **menu tài khoản** (`#auth-user-widget`), có cả khi chưa đăng nhập: khách thấy avatar mặc định + "Khách" (`.is-guest`), đầu menu ghi "Chưa đăng nhập · Tiến độ chỉ lưu trên máy này", dòng cuối là **Đăng Nhập** (Google) thay cho Đăng Xuất (`.auth-menu-action`). Thứ tự menu (gọn, không kẻ giữa các mục trên): tên/trạng thái → **Màu Chủ Đạo** (một hàng 10 chấm `.theme-dot`, chấm đang chọn có vòng `--action-blue`; tên màu đang chọn `.auth-theme-current` nằm cạnh tiêu đề) → **Cài Đặt** (4 công tắc: Âm Hiệu Ứng, Giọng Đọc, Chuyển Động Mượt, Thông Báo) → đường kẻ `.auth-menu-divider` → Cài Ứng Dụng → Đăng Nhập/Đăng Xuất. Header không còn nút "Màu Sắc" hay nút Đăng Nhập riêng.
+- Mobile (≤768px): bottom nav (`nav.header-nav-mobile-bottom`) nằm **sẵn trong HTML** của `partials/header.html`, ngay sau `</header>` (không inject bằng JS, vì như vậy mỗi lần đổi trang nó biến mất rồi mới hiện lại); header thu gọn còn logo + auth, mất bo góc. Mục nav mới phải thêm **hai chỗ trong partial**: link ở `.header-nav` và link kèm icon SVG + nhãn ngắn trong bottom nav (nhãn dài như "Bảng Xếp Hạng" thì bottom nav dùng "Xếp Hạng"), rồi `npm run shell`; tab active do marker `active=` tự đặt cho cả hai. Đổi màu chủ đạo và bật/tắt âm thanh nằm ở **menu tài khoản** (`#auth-user-widget`), có cả khi chưa đăng nhập: khách thấy avatar mặc định + "Khách" (`.is-guest`), đầu menu ghi "Chưa đăng nhập · Tiến độ chỉ lưu trên máy này", dòng cuối là **Đăng Nhập** (Google) thay cho Đăng Xuất (`.auth-menu-action`). Thứ tự menu (gọn, không kẻ giữa các mục trên): tên/trạng thái → **Màu Chủ Đạo** (một hàng 10 chấm `.theme-dot`: mỗi chấm là ô bấm rộng 1/10 hàng, cao 44px trên màn cảm ứng, chấm màu 18px vẽ bằng `::before`; chấm đang chọn có vòng `--action-blue`; tên màu đang chọn `.auth-theme-current` nằm cạnh tiêu đề) → **Cài Đặt** (4 công tắc: Âm Hiệu Ứng, Giọng Đọc, Chuyển Động Mượt, Thông Báo) → đường kẻ `.auth-menu-divider` → Cài Ứng Dụng → Đăng Nhập/Đăng Xuất. Header không còn nút "Màu Sắc" hay nút Đăng Nhập riêng.
 
 ### 5.3 Độ rộng & khoảng cách
 
@@ -256,13 +258,13 @@ Dùng lại class có sẵn trước khi viết CSS mới.
 | Chip lựa chọn (setup) | `.chip-selector > .chip-btn` (+`.active`) | components.css |
 | Segmented control | `.status-selector-group > .status-btn` (+`.active`) | components.css |
 | Ô tìm kiếm | `.search-input-wrapper` (+`.search-icon`, `.search-clear-btn`) | components.css |
-| Dropdown | `<select class="custom-select">` + [`custom-select.js`](../js/components/custom-select.js) tự thay bằng dropdown tuỳ biến | components.css |
+| Dropdown | `<select class="custom-select">` + [`custom-select.js`](../js/components/custom-select.js) tự thay bằng dropdown tuỳ biến. Menu rộng theo nội dung (ít nhất bằng nút, tối đa màn hình trừ 16px mỗi bên; tràn mép phải thì tự dịch sang trái), đóng khi cuộn trang hoặc đổi cỡ màn hình | components.css |
 | Quản lý menu mở/đóng | `registerDropdown`, `openDropdown`, `closeDropdown`, `closeAllDropdowns` (classic script dùng `window.MyDropdowns`) | [`dropdowns.js`](../js/components/dropdowns.js) |
 | Nút icon tròn | `.icon-btn` (+`.favorite.active`) | components.css |
 | Card từ vựng | `.vocab-grid > .vocab-card` (+`.learned`) | components.css |
 | Badge | `.badge-level.a1/.a2`, `.badge-pos`, `.hero-badge` | components.css / style.css |
 | Nút đáp án | `.quiz-options-grid > .quiz-option-btn` (+`.correct/.incorrect`) | components.css |
-| Hộp thoại xác nhận/thông báo | `showNotificationModal({ title, message, type, confirmText, secondaryText })` → `Promise<boolean>` | [`notification-modal.js`](../js/components/notification-modal.js) |
+| Hộp thoại xác nhận/thông báo | `showNotificationModal({ title, message, type, confirmText, secondaryText })` → `Promise<boolean>` (true khi bấm nút chính). Một khung `.app-notification-card`; icon trần 44px màu trạng thái §2.4 (không nền tròn); nút chính tô màu theo `type`, nút phụ (`secondaryText`) là `.btn-3d-secondary` đứng trước nút chính; nhãn mặc định "Đã Hiểu" | [`notification-modal.js`](../js/components/notification-modal.js) |
 | Toast | `showToast({ message, type, duration })` | notification-modal.js |
 | Dòng hướng dẫn ngắn | `<p class="help-note">` — chỉ chữ muted, từ khoá in đậm màu chủ đạo, không nền, không viền; dùng giải thích thuật ngữ/quy tắc (SRS, Checkpoint, "đã học", cách tính xếp hạng) ngay chỗ người dùng cần. Số liệu trong câu (80%, 20 câu, 3 lần…) lấy từ `policy.js`, không gõ cứng. Đặt khoảng cách bằng class riêng của trang, không `style=""` | components.css |
 | Thanh tiến độ | `<div class="progress-bar"><div class="progress-bar-fill" style="width: N%"></div></div>`; cao 8px, `.is-md` 10px, `.is-lg` 12px; phần đầy mặc định gradient màu chủ đạo, `.is-success` xanh lá (tổng tiến độ), `.is-mystery` vàng → chủ đạo (chặng bí ẩn). Khoảng cách/flex do class riêng của trang (`.stage-progress`, `.fill-blank-progress`) | components.css |
@@ -301,13 +303,14 @@ Dùng lại class có sẵn trước khi viết CSS mới.
 - **Class chết** (giữ lại từ bản Mochi gốc, đang `display: none !important`): `.mochi-hero-banner`, `.mochi-footer`, `.pill-bar`, `.brand-icon`, `.brand-title-group span`. Site không có hero và footer.
 - **Không dùng `?v=`** trong `<script src>`, `<link href>` hay `import`: cùng một module nạp dưới hai URL sẽ chạy hai lần (từng làm `auth.js` khởi tạo hai lần). Độ mới do header `no-cache` trong `firebase.json` lo.
 - **Biến chưa định nghĩa**: `--text-dark`, `--card-bg` đang được dùng nhưng không khai báo ở đâu. Dùng `--text-primary`, `--white` thay thế. Không có `--radius-card`: khung câu của bài luyện dùng `--radius-round`.
+- **Vùng chạm ≥ 44px trên màn cảm ứng** (`@media (pointer: coarse)`): nút mở menu tài khoản, dòng công tắc `.toggle-row`, chấm màu. Phần tử bấm được mới trong header/menu làm theo.
 - **Header dính đầu trang** (`position: sticky; top: 0; z-index: 900` — dưới modal/toast ≥1000, nên phần tử mới cần nổi trên header phải có z-index cao hơn; không đặt `overflow: hidden` lên tổ tiên của header, nếu không sticky mất tác dụng); trên mobile bottom nav là `fixed`, `.app-shell` có `padding-bottom` để tránh bị che — phần tử `fixed` mới ở đáy màn hình phải tính đến 64px này.
 
 ---
 
 ## 8. Checklist trước khi coi là xong
 
-- [ ] Mọi màu thương hiệu qua token (§2.1); màu trạng thái theo bảng §2.4.
+- [ ] Mọi màu thương hiệu qua token (§2.1); chữ màu chủ đạo dùng `--primary-text`/`--secondary-text`, chữ trên nền chủ đạo dùng `--on-primary`; màu trạng thái theo bảng §2.4.
 - [ ] Đã xem giao diện ở ít nhất 3 theme: `dusty-rose`, `ocean`, `chamomile` (pastel), và thêm override pastel nếu chữ bị chìm.
 - [ ] Font size từ thang §3, bo góc bằng token §4.1.
 - [ ] **Không outline/viền để nhấn mạnh (§4.4):** nhấn bằng màu chủ đạo hoặc in đậm; `<kbd>`, đoạn trích, banner, ghi chú, số liệu không có viền và không có nền.

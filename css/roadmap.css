@@ -41,7 +41,7 @@
 .overall-summary-title {
   font-size: 20px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   margin: 0;
 }
 
@@ -69,7 +69,7 @@
 .overall-summary-percent {
   font-size: 15px;
   font-weight: 700;
-  color: var(--accent-green);
+  color: #2e7d32; /* xanh lá đọc được (5:1), cùng tông badge A1 */
   min-width: 42px;
   text-align: right;
 }
@@ -119,7 +119,7 @@
 .roadmap-stage-node .node-number {
   font-size: 12px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   margin-top: 4px;
 }
 
@@ -172,20 +172,21 @@
   gap: 6px;
 }
 
+/* Cấp độ A1/A2: cùng màu với .badge-level (style guide §2.4), không theo theme */
 .stage-tag.a1 {
-  background: var(--theme-subtle-bg);
-  color: var(--accent-green);
+  background: #e8f5e9;
+  color: #2e7d32;
 }
 
 .stage-tag.a2 {
-  background: var(--bg-light-blue);
-  color: var(--primary-blue);
+  background: #e3f2fd;
+  color: #1565c0;
 }
 
 .stage-badge-name {
   font-size: 13px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   background: var(--theme-chip-bg);
   padding: 4px 12px;
   border-radius: var(--radius-full);
@@ -214,7 +215,7 @@
   justify-content: space-between;
   font-size: 13px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   margin-bottom: 8px;
 }
 
@@ -253,7 +254,7 @@
   width: 18px;
   height: 18px;
   background: var(--primary-blue);
-  color: var(--white);
+  color: var(--on-primary);
   border-radius: 50%;
   font-size: 11px;
   font-weight: 800;
@@ -278,11 +279,11 @@
 
 .stage-tag.mystery {
   background: var(--theme-chip-bg);
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
 }
 
 .stage-badge-name.mystery {
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   background: var(--theme-pill-active);
 }
 
@@ -316,7 +317,7 @@
 .srs-today-title {
   font-size: 18px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   margin: 0 0 4px 0;
   font-family: var(--font-family-base);
 }
@@ -382,7 +383,7 @@
 .checkpoint-badge-pass {
   font-size: 12px;
   font-weight: 700;
-  color: var(--primary-blue);
+  color: var(--primary-text);
   background: var(--theme-pill-active);   /* tag: nền tint, không viền (§4.4) */
   padding: 4px 12px;
   border-radius: var(--radius-full);
@@ -559,7 +560,7 @@
 }
 
 .daily-goal-edit:hover {
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .daily-goal-picker {

@@ -20,7 +20,7 @@
 
 .scramble-progress-count {
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   font-size: 15px;
   white-space: nowrap;
   flex-shrink: 0;
@@ -74,7 +74,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 .scramble-user-avatar {
@@ -91,7 +91,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--primary-blue);
+  color: var(--primary-text);
 }
 
 /* Câu đề: chữ trần trong thẻ đề (một lớp viền, §4.4), không khung bong bóng */

@@ -82,8 +82,8 @@ function getOrCreateModalElement() {
         <h3 class="app-notification-title" id="appNotificationTitle"></h3>
         <p class="app-notification-desc" id="appNotificationDesc"></p>
         <div class="app-notification-actions" id="appNotificationActions">
-          <button type="button" class="btn-cancel-3d" id="btnAppNotificationSecondary" style="display: none;"></button>
-          <button type="button" class="btn-primary-3d" id="btnAppNotificationPrimary">Đã hiểu</button>
+          <button type="button" class="btn-3d-secondary" id="btnAppNotificationSecondary" style="display: none;"></button>
+          <button type="button" class="btn-primary-3d" id="btnAppNotificationPrimary">Đã Hiểu</button>
         </div>
       </div>
     `;
@@ -127,7 +127,7 @@ export function closeNotificationModal(confirmed = false) {
  * @param {string} [options.title] - Modal title
  * @param {string} options.message - Message body
  * @param {'warning'|'error'|'info'|'success'} [options.type='warning'] - Alert tone
- * @param {string} [options.confirmText='Đã hiểu'] - Label for primary button
+ * @param {string} [options.confirmText='Đã Hiểu'] - Label for primary button
  * @param {Function} [options.onConfirm] - Callback on confirm
  * @param {string} [options.secondaryText] - Label for secondary button (if any)
  * @param {Function} [options.onSecondary] - Callback on secondary action
@@ -138,7 +138,7 @@ export function showNotificationModal({
   title = 'Thông báo',
   message = '',
   type = 'warning',
-  confirmText = 'Đã hiểu',
+  confirmText = 'Đã Hiểu',
   onConfirm = null,
   secondaryText = '',
   onSecondary = null

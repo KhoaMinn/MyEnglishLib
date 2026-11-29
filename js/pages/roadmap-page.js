@@ -93,7 +93,7 @@ class RoadmapApp {
       return `
         <div class="roadmap-stage-card ${isCompleted ? 'completed' : ''} ${isNext ? 'is-next' : ''}" id="stage-${stg.stage}">
           <div class="roadmap-stage-node">
-            <div class="node-icon" style="color: ${isCompleted ? 'var(--accent-green)' : 'var(--primary-blue)'};">
+            <div class="node-icon" style="color: ${isCompleted ? 'var(--accent-green)' : 'var(--primary-text)'};">
               ${isCompleted ? checkIconSvg : stg.iconSvg}
             </div>
             <div class="node-number">Chặng ${stg.stage}</div>
@@ -113,7 +113,7 @@ class RoadmapApp {
                   <span class="stage-next-badge">Tiếp Theo</span>
                 ` : ''}
               </div>
-              <div style="font-size: 13px; font-weight: 700; color: ${isCompleted ? 'var(--accent-green)' : 'var(--secondary-blue)'};">
+              <div style="font-size: 13px; font-weight: 700; color: ${isCompleted ? 'var(--accent-green)' : 'var(--secondary-text)'};">
                 ${isCompleted ? 'ĐÃ HOÀN THÀNH' : `${stageLearned}/${stageTotal} từ`}
               </div>
             </div>
@@ -191,7 +191,7 @@ class RoadmapApp {
 
           <div class="stage-progress-text">
             <span>Tiến độ mở khóa:</span>
-            <span style="color: ${isAllUnlocked ? 'var(--accent-green)' : 'var(--secondary-blue)'}; font-weight: 700;">${learnedTotal}/${grandTotal} từ (${mysteryPercent}%)</span>
+            <span style="color: ${isAllUnlocked ? 'var(--accent-green)' : 'var(--secondary-text)'}; font-weight: 700;">${learnedTotal}/${grandTotal} từ (${mysteryPercent}%)</span>
           </div>
           <div class="progress-bar is-md">
             <div class="progress-bar-fill is-mystery" style="width: ${mysteryPercent}%;"></div>

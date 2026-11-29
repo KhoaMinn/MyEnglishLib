@@ -270,7 +270,7 @@ class LeaderboardController {
         <!-- HEADER -->
         <div class="leaderboard-header">
           <div class="leaderboard-title-group">
-            <h3>Những chú ong chăm chỉ</h3>
+            <h3>Những Chú Ong Chăm Chỉ</h3>
             <p>Xếp theo số từ đã học, bằng nhau thì xét thời gian học. Top 20.</p>
           </div>
         </div>
@@ -428,7 +428,7 @@ class LeaderboardController {
         <div class="leaderboard-card-wrapper">
           <div class="leaderboard-header">
             <div class="leaderboard-title-group">
-           <h3>Những chú ong chăm chỉ</h3>
+           <h3>Những Chú Ong Chăm Chỉ</h3>
               <p>Xếp theo số từ đã học, bằng nhau thì xét thời gian học. Top 20.</p>
             </div>
           </div>
@@ -461,7 +461,7 @@ class LeaderboardController {
         <!-- HEADER -->
         <div class="leaderboard-header">
           <div class="leaderboard-title-group">
-            <h3>Những chú ong chăm chỉ</h3>
+            <h3>Những Chú Ong Chăm Chỉ</h3>
             <p>Xếp theo số từ đã học, bằng nhau thì xét thời gian học. Top 20.</p>
           </div>
         </div>
@@ -542,7 +542,7 @@ class LeaderboardController {
           <div class="podium-stat-extra">
             <span class="extra-item">${formatStudyTime(user.studyTimeSeconds)}</span>
             <span class="extra-dot">•</span>
-            <span class="extra-item">${user.completedTests} bài test</span>
+            <span class="extra-item">${user.completedTests} bài kiểm tra</span>
           </div>
         </div>
 
@@ -636,7 +636,7 @@ class LeaderboardController {
             <strong class="stat-val">${formatStudyTime(myData.studyTimeSeconds)}</strong>
           </div>
           <div class="stat-bubble">
-            <span class="stat-label">Bài test</span>
+            <span class="stat-label">Bài kiểm tra</span>
             <strong class="stat-val">${myData.completedTests} bài</strong>
           </div>
         </div>
@@ -649,7 +649,7 @@ class LeaderboardController {
   }
 
   getSubStatsText(user) {
-    return `${formatStudyTime(user.studyTimeSeconds)} &nbsp;•&nbsp; ${user.completedTests} bài test`;
+    return `${formatStudyTime(user.studyTimeSeconds)} &nbsp;•&nbsp; ${user.completedTests} bài kiểm tra`;
   }
 
   updateUserCardLive() {
