@@ -447,7 +447,8 @@ async function dictionaryFilters(b) {
   const n = Number((await badge()).match(/\d+/)[0]);
   assert(n > 0 && n < 880, `"cat" matched ${n} words`);
   assert(await cards() === Math.min(n, 24), `${n} matches but ${await cards()} cards rendered`);
-  const miss = await b.ev(`return [...document.querySelectorAll('#vocabGrid .vocab-card')].filter(c => !c.textContent.toLowerCase().includes('cat')).length`);
+  // tìm không phân biệt dấu: "cat" khớp cả "cắt"
+  const miss = await b.ev(`return [...document.querySelectorAll('#vocabGrid .vocab-card')].filter(c => !c.textContent.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').includes('cat')).length`);
   assert(miss === 0, `${miss} rendered cards do not contain "cat"`);
   await b.click('#searchClearBtn');
   await b.waitUntil(`document.querySelector('#resultCountBadge').textContent.trim() === ${JSON.stringify(all)}`, 'clear to restore 880');

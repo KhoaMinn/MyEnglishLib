@@ -11,6 +11,7 @@ import { TOTAL_STAGES } from '../core/progress/policy.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { getVocabularyWords, clearVocabularyCache } from '../utils/data-loader.js';
 import { debounce } from '../utils/debounce.js';
+import { searchWords } from '../core/word-search.js';
 import { heartBurst } from '../components/particles.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
 
@@ -106,24 +107,14 @@ class DictionaryPageApp {
   }
 
   applyFilters() {
-    const query = this.searchQuery.toLowerCase().trim();
-
     // 1. Status filter (Tất cả, Đã học, Chưa học)
     const byStatus = storage.filterWordsByStatus(this.allWords, this.currentStatus);
 
     // 2. Stage filter (chọn chặng) — 'all' hoặc giá trị không hợp lệ → giữ nguyên danh sách
     const byStage = wordsInStage(byStatus, this.currentStage);
 
-    this.filteredWords = byStage.filter(w => {
-      // 3. Search query
-      if (query) {
-        const matchEn = w.word.toLowerCase().includes(query);
-        const matchVi = w.meaning_vi.toLowerCase().includes(query);
-        const matchTopic = (w.topic || '').toLowerCase().includes(query);
-        if (!matchEn && !matchVi && !matchTopic) return false;
-      }
-      return true;
-    });
+    // 3. Tìm kiếm: không phân biệt dấu, xếp theo độ khớp (js/core/word-search.js)
+    this.filteredWords = searchWords(byStage, this.searchQuery);
 
     this.currentPage = 1;
     this.render();
