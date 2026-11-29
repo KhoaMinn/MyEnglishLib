@@ -1159,10 +1159,10 @@ body.page-flashcard .app-shell {
 }
 
 /* Flashcard Completion Milestone Screen */
+/* Một khung duy nhất: chỉ bóng mềm, không viền (như .rs-card, §4.4) */
 .flashcard-completion-card {
   background: var(--white);
-  border-radius: 24px;
-  border: 2px solid var(--theme-card-border);
+  border-radius: var(--radius-round);
   box-shadow: var(--shadow-card);
   padding: clamp(24px, 5dvh, 44px) 32px;
   text-align: center;
@@ -1171,23 +1171,17 @@ body.page-flashcard .app-shell {
   animation: modalFadeIn 0.3s ease;
 }
 
+/* Icon trần 44px màu chủ đạo, không nền tròn (§1) */
 .completion-icon-wrapper svg {
-  width: 55%;
-  height: 55%;
+  width: 44px;
+  height: 44px;
 }
 
 .completion-icon-wrapper {
-  width: clamp(52px, 11dvh, 80px);
-  height: clamp(52px, 11dvh, 80px);
-  margin: 0 auto clamp(10px, 2dvh, 20px);
-  border-radius: 50%;
-  background: var(--theme-subtle-bg);
-  border: 3px solid var(--theme-card-border);
   display: flex;
-  align-items: center;
   justify-content: center;
+  margin: 0 auto clamp(10px, 2dvh, 16px);
   color: var(--primary-blue);
-  box-shadow: 0 8px 20px rgba(var(--primary-rgb), 0.15);
 }
 
 .completion-title {
