@@ -180,7 +180,11 @@ export class QuizController {
     sfx.answer(isCorrect, this.session.streak());
     audioPlayer.speakAuto(isCorrect ? 'Excellent!' : 'Nice try!');
     this.applyAnsweredState(q, optionId, false);
-    if (isCorrect) answerBurst(this.container.querySelector(`.quiz-option-btn[data-id="${optionId}"]`), this.session.streak());
+    if (isCorrect) {
+      const btn = this.container.querySelector(`.quiz-option-btn[data-id="${optionId}"]`);
+      btn?.classList.add('is-just-correct');   // nén/giãn một lần, không chạy lại khi khôi phục
+      answerBurst(btn, this.session.streak());
+    }
     this.notifyStateChange();
   }
 
@@ -225,19 +229,15 @@ export class QuizController {
 
     if (feedbackBox) {
       if (isCorrect) {
-        feedbackBox.innerHTML = isRestoring ? `
-          <span style="color: var(--accent-green); font-weight: 700; font-family: var(--font-family-base);">
-            Chính xác! Đáp án hoàn toàn đúng
-          </span>
-        ` : `
-          <span style="color: #27ae60; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#27ae60" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        feedbackBox.innerHTML = `
+          <span class="quiz-feedback-text is-correct">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
             Chính xác! Đáp án hoàn toàn đúng
           </span>
         `;
       } else {
         feedbackBox.innerHTML = `
-          <span style="color: var(--secondary-blue); font-weight: 600; font-family: var(--font-family-base);">Chưa chính xác. Đáp án đúng là: <strong>${correctAnswerText(q)}</strong></span>
+          <span class="quiz-feedback-text is-wrong">Chưa chính xác. Đáp án đúng là: <strong>${correctAnswerText(q)}</strong></span>
         `;
       }
     }
@@ -259,14 +259,19 @@ export class QuizController {
     const isEnToVi = q.type === 'en_to_vi';
     const answeredId = cur.answer ? cur.answer.payload?.selectedId ?? null : null;
 
+    const progressPercent = Math.round(((cur.index + 1) / cur.total) * 100);
+
     this.container.innerHTML = `
-      <div class="quiz-container">
-        <!-- Header -->
-        <div class="quiz-header">
-          <span class="quiz-progress-text">Câu hỏi ${cur.index + 1} / ${cur.total}</span>
+      <!-- Hàng đầu: câu số, điểm, thanh tiến độ mảnh (nút "Đổi Thiết Lập Bài" của trang nằm bên phải hàng này) -->
+      <div class="practice-head">
+        <div class="practice-head-row">
+          <span class="quiz-progress-text">Câu ${cur.index + 1} / ${cur.total}</span>
           <span class="quiz-score-badge">Điểm: ${this.session.score()} đúng</span>
         </div>
+        <div class="practice-progress"><div class="practice-progress-fill" style="width: ${progressPercent}%"></div></div>
+      </div>
 
+      <div class="quiz-container">
         <!-- Question Prompt -->
         <div class="quiz-question-box">
           <div class="quiz-prompt-label">
@@ -275,12 +280,12 @@ export class QuizController {
           <div class="quiz-target-word">
             ${isEnToVi ? escapeHtml(q.target.word) : `"${escapeHtml(q.target.meaning_vi)}"`}
             ${isEnToVi ? `
-              <button class="icon-btn" id="btnQuizAudio" style="display: inline-flex; vertical-align: middle; margin-left: 8px;" title="Nghe phát âm">
+              <button class="icon-btn quiz-audio-btn" id="btnQuizAudio" title="Nghe phát âm">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
               </button>
             ` : ''}
           </div>
-          <div style="font-size: 14px; color: var(--text-muted);">
+          <div class="quiz-target-meta">
             ${escapeHtml(q.target.part_of_speech?.vi || '')} • Chủ đề: ${escapeHtml(q.target.topic || '')}
           </div>
         </div>
@@ -289,18 +294,17 @@ export class QuizController {
         <div class="quiz-options-grid">
           ${q.options.map((opt, idx) => `
             <button class="quiz-option-btn" data-id="${opt.id}">
-              ${String.fromCharCode(65 + idx)}. ${isEnToVi ? escapeHtml(opt.meaning_vi) : `${escapeHtml(opt.word)} <span style="font-size: 12px; color: var(--text-muted);">(${escapeHtml(opt.part_of_speech?.vi || '')})</span>`}
+              ${String.fromCharCode(65 + idx)}. ${isEnToVi ? escapeHtml(opt.meaning_vi) : `${escapeHtml(opt.word)} <span class="quiz-option-pos">(${escapeHtml(opt.part_of_speech?.vi || '')})</span>`}
             </button>
           `).join('')}
         </div>
 
-        <!-- Feedback & Next Button -->
-        <div class="quiz-feedback-box" id="quizFeedback"></div>
-
-        <div style="text-align: center;">
-          <button class="btn-3d-primary" id="btnQuizNext" style="display: none; padding: 12px 48px;">
+        <!-- Feedback (trái) và nút Next (phải) chung một hàng: hàng luôn giữ chỗ, nút không bị đẩy xuống -->
+        <div class="practice-action-row">
+          <div class="quiz-feedback-box" id="quizFeedback"></div>
+          <button class="btn-3d-primary quiz-next-btn" id="btnQuizNext" style="display: none;">
             ${cur.isLast ? 'Xem kết quả' : 'Câu tiếp theo'}
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left: 6px; vertical-align: -2px;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </button>
         </div>
       </div>

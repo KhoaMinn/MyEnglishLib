@@ -132,15 +132,19 @@ export function getCurrentTheme() {
 }
 
 function updateActiveThemeSwatches(activeThemeId) {
-  document.querySelectorAll('.theme-option-chip').forEach(chip => {
-    const isCurrent = chip.getAttribute('data-theme-id') === activeThemeId;
-    chip.classList.toggle('active', isCurrent);
-    chip.setAttribute('aria-checked', isCurrent ? 'true' : 'false');
+  document.querySelectorAll('.theme-dot').forEach(dot => {
+    const isCurrent = dot.getAttribute('data-theme-id') === activeThemeId;
+    dot.classList.toggle('active', isCurrent);
+    dot.setAttribute('aria-checked', isCurrent ? 'true' : 'false');
   });
+  const name = THEMES.find(t => t.id === activeThemeId)?.name || '';
+  document.querySelectorAll('.auth-theme-current').forEach(el => { el.textContent = name; });
 }
 
-// Build the theme selector HTML component
+// Mục Màu Chủ Đạo: một hàng chấm màu, tên màu đang chọn nằm cạnh tiêu đề.
+// --dot là dữ liệu (màu của từng theme), không phải style trình bày.
 function createThemeSelectorHTML(currentTheme) {
+  const currentName = THEMES.find(t => t.id === currentTheme)?.name || '';
   return `
     <div class="auth-theme-section">
       <div class="auth-theme-header">
@@ -149,21 +153,20 @@ function createThemeSelectorHTML(currentTheme) {
           <path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"></path>
         </svg>
         <span>Màu Chủ Đạo</span>
+        <span class="auth-theme-current">${currentName}</span>
       </div>
-      <div class="theme-options-grid" role="radiogroup" aria-label="Chọn màu chủ đạo của website">
+      <div class="theme-dot-row" role="radiogroup" aria-label="Chọn màu chủ đạo của website">
         ${THEMES.map(t => {
     const isActive = t.id === currentTheme;
     return `
             <button type="button"
-                    class="theme-option-chip ${isActive ? 'active' : ''}"
+                    class="theme-dot ${isActive ? 'active' : ''}"
                     data-theme-id="${t.id}"
                     role="radio"
                     aria-checked="${isActive ? 'true' : 'false'}"
-                    title="${t.name} (${t.sub})">
-              <span class="theme-color-preview" style="background-color: ${t.dotBg};"></span>
-              <span class="theme-option-name">${t.name}</span>
-            </button>
-          `;
+                    aria-label="${t.name}"
+                    title="${t.name}"
+                    style="--dot: ${t.dotBg};"></button>`;
   }).join('')}
       </div>
     </div>
@@ -181,7 +184,7 @@ function setupThemeUI() {
   const authDropdowns = document.querySelectorAll('.auth-dropdown-menu');
   authDropdowns.forEach(dropdown => {
     const existing = dropdown.querySelector('.auth-theme-section');
-    if (existing && existing.querySelector('.theme-options-grid')) return;
+    if (existing && existing.querySelector('.theme-dot-row')) return;
 
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = createThemeSelectorHTML(currentTheme);

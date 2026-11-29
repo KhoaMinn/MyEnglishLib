@@ -41,6 +41,13 @@
       if (localStorage.getItem('myenglishlib_user_cache')) document.documentElement.classList.add('has-cached-user');
     } catch (e) {}
   </script>
+  <script>
+    // "Chuyển Động Mượt" tắt (menu tài khoản) → tắt hoạt ảnh trước khi vẽ.
+    // Key/class = MOTION_PREF_KEY / MOTION_OFF_CLASS in js/core/motion/motion-pref.js.
+    try {
+      if (localStorage.getItem('myenglishlib_motion') === 'off') document.documentElement.classList.add('motion-off');
+    } catch (e) {}
+  </script>
   <!-- /shell:head -->
 
   <!-- Stylesheets -->
@@ -48,7 +55,7 @@
   <link rel="stylesheet" href="css/components.css">
 </head>
 
-<body>
+<body class="page-flashcard">
 
   <div class="app-shell">
 
@@ -116,22 +123,22 @@
     <!-- /shell:header -->
 
     <!-- MAIN CONTENT CONTAINER -->
-    <main class="main-container">
+    <main class="main-container flashcard-page">
 
-      <!-- SECTION TITLE -->
-      <div class="mochi-section-header">
-        <h2>Luyện Thẻ Ghi Nhớ</h2>
-      </div>
+      <!-- TOOLBAR: tiêu đề + chọn chặng cùng một hàng -->
+      <div class="flashcard-toolbar">
+        <div class="mochi-section-header">
+          <h2>Luyện Thẻ Ghi Nhớ</h2>
+        </div>
 
-      <!-- FILTER & CONTROL PANEL -->
-      <div class="controls-panel flashcard-controls-panel">
-        <div class="filter-tags-row">
-          <!-- Dropdown chọn chặng -->
-          <div class="dropdown-group">
-            <select class="custom-select" id="selectFlashcardStage" aria-label="Lọc theo chặng lộ trình">
-            </select>
+        <div class="controls-panel flashcard-controls-panel">
+          <div class="filter-tags-row">
+            <!-- Dropdown chọn chặng -->
+            <div class="dropdown-group">
+              <select class="custom-select" id="selectFlashcardStage" aria-label="Lọc theo chặng lộ trình">
+              </select>
+            </div>
           </div>
-
         </div>
       </div>
 
@@ -142,7 +149,7 @@
 
       <!-- KEYBOARD SHORTCUTS GUIDE -->
       <div class="flashcard-shortcuts-guide">
-        <strong>Phím tắt:</strong> <kbd>Space</kbd> lật thẻ • <kbd>◀</kbd> <kbd>▶</kbd> chuyển thẻ • <kbd>1 / 2</kbd> chọn Chưa Nhớ / Đã Nhớ (sau khi lật thẻ) • <kbd>P</kbd> phát âm
+        <strong>Phím tắt:</strong> <kbd>Space</kbd> lật thẻ • <kbd>◀</kbd> <kbd>▶</kbd> chuyển thẻ • <kbd>1</kbd> <kbd>2</kbd> Chưa Nhớ / Đã Nhớ • <kbd>P</kbd> phát âm
       </div>
 
     </main>

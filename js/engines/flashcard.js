@@ -141,9 +141,9 @@ export class FlashcardController {
         const word = this.getCurrentWord();
         if (word) audioPlayer.speak(word.word);
       } else if (e.code === 'Digit1' || e.code === 'Numpad1') {
-        if (this.isFlipped) this.rateCard(this.getCurrentWord(), false);
+        this.rateCard(this.getCurrentWord(), false);
       } else if (e.code === 'Digit2' || e.code === 'Numpad2') {
-        if (this.isFlipped) this.rateCard(this.getCurrentWord(), true);
+        this.rateCard(this.getCurrentWord(), true);
       }
     };
 
@@ -167,13 +167,13 @@ export class FlashcardController {
 
         <div class="completion-actions-container">
           <a href="test.html?stage=${this.currentStage}" class="btn-3d-primary completion-btn-main">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 8px; vertical-align: -2px;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
             Làm Bài Kiểm Tra
           </a>
 
-          <div style="margin-top: 24px;">
+          <div>
             <button type="button" class="btn-text-restart" id="btnRestartFlashcard">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 6px; vertical-align: -2px;"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
               Học lại thẻ chặng này từ đầu
             </button>
           </div>
@@ -260,18 +260,7 @@ export class FlashcardController {
                 <span><strong>Dịch:</strong> ${escapeHtml(word.example_vi)}</span>
               </div>
 
-              <!-- Nút đánh giá ghi nhớ SRS Leitner -->
-              <p class="flashcard-srs-caption">Bạn nhớ từ này không? Chọn để hẹn lịch ôn lại.</p>
-              <div class="flashcard-srs-actions">
-                <button type="button" class="btn-srs-rate btn-srs-forgot" id="btnSrsForgot" title="Chưa nhớ: từ sẽ quay lại ôn sau 1 ngày (phím 1)">
-                  Chưa Nhớ (1)
-                </button>
-                <button type="button" class="btn-srs-rate btn-srs-remembered" id="btnSrsRemembered" title="Đã nhớ: ôn lại theo lịch, khoảng cách giãn dần khi bạn nhớ đúng hạn (phím 2)">
-                  Đã Nhớ (2)
-                </button>
-              </div>
-
-              <div class="flashcard-flip-prompt" style="margin-top: 10px;">
+              <div class="flashcard-flip-prompt">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
                 Nhấp để quay lại mặt trước
               </div>
@@ -280,22 +269,31 @@ export class FlashcardController {
           </div>
         </div>
 
-        <!-- Controls: Chỉ giữ Quay lại & Tiếp theo (hoặc Hoàn thành & Vào Kiểm Tra ở thẻ cuối) -->
+        <!-- Một hàng dưới thẻ: Quay lại · Chưa Nhớ · Đã Nhớ · Tiếp theo (Kiểm Tra ở thẻ cuối). Nút chấm SRS Leitner chỉ bấm được khi thẻ đã lật -->
         <div class="flashcard-controls">
-          <button class="btn-3d-secondary btn-card-nav" id="btnPrevCard" ${this.currentIndex === 0 ? 'disabled' : ''} style="opacity: ${this.currentIndex === 0 ? 0.4 : 1}; cursor: ${this.currentIndex === 0 ? 'not-allowed' : 'pointer'};">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 6px; vertical-align: -2px;"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <button class="btn-3d-secondary btn-card-nav" id="btnPrevCard" ${this.currentIndex === 0 ? 'disabled' : ''}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
             Quay lại
           </button>
+
+          <div class="flashcard-srs-actions">
+            <button type="button" class="btn-srs-rate btn-srs-forgot" id="btnSrsForgot" title="Chưa nhớ: từ sẽ quay lại ôn sau 1 ngày (phím 1)">
+              Chưa Nhớ (1)
+            </button>
+            <button type="button" class="btn-srs-rate btn-srs-remembered" id="btnSrsRemembered" title="Đã nhớ: ôn lại theo lịch, khoảng cách giãn dần khi bạn nhớ đúng hạn (phím 2)">
+              Đã Nhớ (2)
+            </button>
+          </div>
 
           ${isLastCard ? `
             <button class="btn-3d-green btn-card-nav btn-finish-stage" id="btnNextCard">
               Kiểm Tra
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left: 6px; vertical-align: -2px;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
           ` : `
-            <button class="btn-3d-primary btn-card-nav" id="btnNextCard">
+            <button class="btn-3d-secondary btn-card-nav" id="btnNextCard">
               Tiếp theo
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left: 6px; vertical-align: -2px;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
           `}
         </div>

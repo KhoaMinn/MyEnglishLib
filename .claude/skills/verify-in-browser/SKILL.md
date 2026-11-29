@@ -33,7 +33,7 @@ try {
 
 - Anything needing a login or Firestore (sync, leaderboard data, real logout button), cloud merge.
 - Word-rain and duel games (real-time; only the Sổ từ sai quiz format is driven).
-- Motion: the headless browser may follow the OS "reduce motion" setting, which turns off springs, Hạt, view transitions and count-up. Run `E2E_MOTION=1 npm run e2e` (bash) / `$env:E2E_MOTION=1; npm run e2e` (PowerShell) to force motion on; do both runs after touching animation code. Particles fade fast: screenshot ~100 ms after the click.
+- Motion: on by default (the in-app "Chuyển Động Mượt" toggle, not the OS setting). Seed `resetStorage({ myenglishlib_motion: 'off' })` to check the motion-off path. Question changes use View Transitions, so the new question renders a frame later: wait for it. Particles fade fast: screenshot ~100 ms after the click.
 - Audio playback (`audioPlayer.speak` is never asserted), confetti visuals, themes (only the default theme is rendered), the SRS "Ôn Hôm Nay" flashcard stage, fill-blank result screen, checkpoint FAIL result at 390 px, Sổ từ sai counts `20/30/Tất cả`.
 - Visual quality: screenshots are saved, but only scenarios l, e check layout by number. Open the PNG yourself.
 

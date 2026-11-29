@@ -37,7 +37,7 @@ One page (`test.html` + `js/pages/test-page.js`) runs every mode. A mode is a qu
 ## 4. Wire up
 
 - `js/core/practice/setup.js`: add to `PRACTICE_TYPES`; add cases in `modeLabel` and `scopeBadgeText` (the fallthrough text is Fill-Blank's); add a filter in `selectWords` if the mode needs special words (scramble needs `example_en`/`example_vi`).
-- `test.html`: a chip `data-type="<mode>"` in `#setupTestTypeGroup`, a `<div id="<mode>Container" style="display: none;">` beside the others, a `<link>` for new CSS (outside the `shell:` regions).
+- `test.html`: a `.setup-type` button `data-type="<mode>"` in `#setupTestTypeGroup` (copy a sibling; add the screen shot to `SHOTS` in `scripts/e2e/practice-shots.mjs` and run it to create `images/practice/<mode>.png`), a `<div id="<mode>Container" style="display: none;">` beside the others, a `<link>` for new CSS (outside the `shell:` regions).
 - `js/pages/test-page.js`: `submodesConfig`; `boxIds` and `engines` in `mountEngine`; the container id lists in `startTest` and `showSetupView`; the `unit` text in `renderStageOptions`.
 - No `?v=` on scripts or CSS. Add an entry to an ADR or GLOSSARY if the repo has one (none exist yet).
 

@@ -247,18 +247,13 @@ export class FillBlankEngine {
     this.container.innerHTML = `
       <div class="fill-blank-wrapper">
 
-        <!-- Header Progress -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-          <span style="font-weight: 700; color: var(--secondary-blue); font-size: 15px;">
-            Câu ${cur.index + 1} / ${cur.total}
-          </span>
-          <span style="font-weight: 700; color: var(--text-muted); font-size: 14px;">
-            Điểm: ${this.session.score()} đúng
-          </span>
-        </div>
-
-        <div class="flashcard-progress-bar" style="margin-bottom: 24px;">
-          <div class="flashcard-progress-fill" style="width: ${progressPercent}%"></div>
+        <!-- Hàng đầu: câu số, điểm, thanh tiến độ mảnh (nút "Đổi Thiết Lập Bài" của trang nằm bên phải hàng này) -->
+        <div class="practice-head">
+          <div class="practice-head-row">
+            <span class="fill-blank-progress-count">Câu ${cur.index + 1} / ${cur.total}</span>
+            <span class="fill-blank-score-badge">Điểm: ${this.session.score()} đúng</span>
+          </div>
+          <div class="practice-progress"><div class="practice-progress-fill" style="width: ${progressPercent}%"></div></div>
         </div>
 
         <!-- Question Card -->
@@ -273,7 +268,7 @@ export class FillBlankEngine {
             </span>
           </div>
 
-          <!-- Sentence Box with Blank -->
+          <!-- Sentence with Blank -->
           <div class="fill-blank-sentence-box">
             <div class="fill-blank-sentence">
               ${sentenceHtml}
@@ -294,14 +289,12 @@ export class FillBlankEngine {
             `).join('')}
           </div>
 
-          <!-- Feedback Banner -->
-          <div class="fill-blank-feedback" id="fillBlankFeedback"></div>
-
-          <!-- Next Action Row -->
-          <div style="text-align: center; margin-top: 10px;">
+          <!-- Feedback (trái) và nút Next (phải) chung một hàng: hàng luôn giữ chỗ, nút không bị đẩy xuống -->
+          <div class="practice-action-row">
+            <div class="fill-blank-feedback" id="fillBlankFeedback"></div>
             <button class="btn-fill-next" id="btnNextQuestion" style="display: none;">
               ${cur.isLast ? 'Xem kết quả' : 'Câu tiếp theo'}
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left: 6px;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
           </div>
 
@@ -347,7 +340,13 @@ export class FillBlankEngine {
     sfx.answer(correct, this.session.streak());
 
     this.renderFeedbackUI(q, this.session.current().answer);
-    if (correct) answerBurst(this.container.querySelector('.fill-blank-option-btn.correct'), this.session.streak());
+    // hoạt ảnh một lần lúc vừa trả lời (khôi phục bài thì không có các class này)
+    this.container.querySelector('#blankSlot')?.classList.add('is-just-filled');
+    if (correct) {
+      const btn = this.container.querySelector('.fill-blank-option-btn.correct');
+      btn?.classList.add('is-just-correct');
+      answerBurst(btn, this.session.streak());
+    }
     this.notifyStateChange();
   }
 

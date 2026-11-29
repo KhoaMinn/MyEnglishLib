@@ -1,7 +1,7 @@
 // ==========================================================================
 // MYENGLISHLIB - HOẠT ẢNH: QUY TẮC THUẦN (pure)
 // Quyết định "bắn bao nhiêu Hạt, bay xa bao nhiêu" theo chuỗi đúng liên tiếp,
-// số mảnh pháo giấy, máy yếu, và sinh đường cong lò xo cho CSS linear().
+// số mảnh pháo giấy, và sinh đường cong lò xo cho CSS linear().
 // Không đụng window/DOM: phần vẽ nằm ở js/components/particles.js và confetti.js.
 // ==========================================================================
 
@@ -9,12 +9,9 @@
 export const STREAK_WARM = 3;
 export const STREAK_HOT = 5;
 
-/** Giới hạn để không giật trên điện thoại cũ. */
+/** Số hạt tối đa mỗi lần bắn, số mảnh pháo giấy mỗi lần ăn mừng lớn. */
 export const MAX_BURST_PARTICLES = 24;
 export const CELEBRATION_PIECES = 150;
-
-/** Máy có từ chừng này nhân CPU trở xuống coi là máy yếu: giảm một nửa số hạt. */
-export const LOW_END_CORES = 4;
 
 /** Màu Hạt theo mức (tên token CSS, không kèm var()). */
 const PALETTES = Object.freeze({
@@ -23,40 +20,22 @@ const PALETTES = Object.freeze({
   3: ['--primary-blue', '--accent-yellow', '--accent-orange', '--accent-green']
 });
 
-/** `navigator.hardwareConcurrency` → máy yếu? Không biết (undefined/0) thì coi là máy thường. */
-export function isLowEndDevice(cores) {
-  return Number.isFinite(cores) && cores > 0 && cores <= LOW_END_CORES;
-}
-
-/** Số hạt sau khi tính máy yếu (ít nhất 1 nếu ban đầu > 0). */
-export function scaleForDevice(count, lowEnd = false) {
-  const n = Math.max(0, Math.round(count));
-  if (!lowEnd || n === 0) return n;
-  return Math.max(1, Math.round(n / 2));
-}
-
 /**
  * Hạt khi trả lời đúng, mạnh dần theo chuỗi đúng liên tiếp `streak` (tính cả câu này):
  *   1–2: chấm tròn xanh/vàng · 3–4: thêm ngôi sao, bay xa hơn · 5+: thêm sóng lan, nhiều hạt nhất.
  * @returns {{ level: 1|2|3, count: number, distance: number, stars: boolean, wave: boolean, colors: string[] }}
  */
-export function answerBurst(streak = 1, { lowEnd = false } = {}) {
+export function answerBurst(streak = 1) {
   const s = Math.max(1, Math.floor(Number(streak) || 1));
   const level = s >= STREAK_HOT ? 3 : s >= STREAK_WARM ? 2 : 1;
-  const base = { 1: 10, 2: 16, 3: MAX_BURST_PARTICLES }[level];
   return {
     level,
-    count: scaleForDevice(base, lowEnd),
+    count: { 1: 10, 2: 16, 3: MAX_BURST_PARTICLES }[level],
     distance: { 1: 60, 2: 85, 3: 115 }[level],
     stars: level >= 2,
     wave: level === 3,
     colors: [...PALETTES[level]]
   };
-}
-
-/** Số mảnh pháo giấy cho một lần ăn mừng lớn. */
-export function celebrationPieces({ lowEnd = false } = {}) {
-  return scaleForDevice(CELEBRATION_PIECES, lowEnd);
 }
 
 /**

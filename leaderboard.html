@@ -40,6 +40,13 @@
       if (localStorage.getItem('myenglishlib_user_cache')) document.documentElement.classList.add('has-cached-user');
     } catch (e) {}
   </script>
+  <script>
+    // "Chuyển Động Mượt" tắt (menu tài khoản) → tắt hoạt ảnh trước khi vẽ.
+    // Key/class = MOTION_PREF_KEY / MOTION_OFF_CLASS in js/core/motion/motion-pref.js.
+    try {
+      if (localStorage.getItem('myenglishlib_motion') === 'off') document.documentElement.classList.add('motion-off');
+    } catch (e) {}
+  </script>
   <!-- /shell:head -->
 
   <!-- Stylesheets -->

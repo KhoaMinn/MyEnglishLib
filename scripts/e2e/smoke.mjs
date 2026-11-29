@@ -228,6 +228,116 @@ async function roadmapAllOpen(b) {
   return '10 stages all linked, no lock UI or toggle, "Tiếp Theo" on stage 1';
 }
 
+/** The header stays at the top of the viewport while scrolling (desktop and 390px). */
+async function stickyHeader(b) {
+  const tested = [];
+  for (const mobile of [false, true]) {
+    await b.mobile(mobile);
+    for (const [name, url, ready] of PAGES) {
+      await b.open(url);
+      await b.waitFor(ready);
+      const r = await b.ev(`
+        const max = document.documentElement.scrollHeight - innerHeight;
+        if (max < 300) return { skip: true };
+        window.scrollTo(0, Math.min(max, 800));
+        await new Promise(r => setTimeout(r, 150));
+        const h = document.querySelector('.mochi-header').getBoundingClientRect();
+        return { top: Math.round(h.top), bottom: Math.round(h.bottom), y: Math.round(scrollY) };`);
+      if (r.skip) continue;
+      assert(r.y > 100, `${name}: could not scroll (y=${r.y})`);
+      assert(r.top === 0 && r.bottom > 30, `${name}${mobile ? ' (390px)' : ''}: header not pinned, top=${r.top} bottom=${r.bottom} after scrolling ${r.y}px`);
+      tested.push(name + (mobile ? '@390' : ''));
+    }
+  }
+  await b.mobile(false);
+  assert(tested.some(t => t.startsWith('index')) && tested.some(t => t.startsWith('dictionary')), `too few scrollable pages tested: ${tested}`);
+  return `header pinned at top after scrolling on ${tested.length} page views`;
+}
+
+// ---- no-scroll layout: every action visible without scrolling --------------------------
+//
+// Spec ("compact, no scrolling to act"): with the page at scrollY=0, every selector listed for a
+// state must sit fully inside the visible area: below the sticky header (automatic) and above the
+// phone bottom nav. Required viewports are a laptop (1366x650) and a phone (390x700); the smaller
+// ones (1280x560, 360x600) are best-effort and only reported.
+const FIT_REQUIRED = [['laptop 1366x650', 1366, 650, false], ['phone 390x700', 390, 700, true]];
+const FIT_BEST_EFFORT = [['laptop 1280x560', 1280, 560, false], ['phone 360x600', 360, 600, true]];
+
+async function fitState(b, label, selectors) {
+  const fails = [], soft = [];
+  for (const [vpName, w, h, mobile] of [...FIT_REQUIRED, ...FIT_BEST_EFFORT]) {
+    await b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
+    await b.ev('window.scrollTo(0,0); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))');
+    const r = await b.ev(`
+      const nav = document.querySelector('.header-nav-mobile-bottom');
+      const navTop = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().top : innerHeight;
+      const limit = Math.min(innerHeight, navTop);
+      const bad = [];
+      for (const sel of ${JSON.stringify(selectors)}) {
+        const els = [...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().height > 0);
+        if (!els.length) { bad.push(sel + ' (missing)'); continue; }
+        for (const e of els) { const r = e.getBoundingClientRect(); if (r.top < 0 || r.bottom > limit + 1) { bad.push(sel + ' bottom=' + Math.round(r.bottom) + '>' + Math.round(limit)); break; } }
+      }
+      return bad;`);
+    const required = FIT_REQUIRED.some(v => v[0] === vpName);
+    if (r.length) (required ? fails : soft).push(`${label} @${vpName}: ${r.join(', ')}`);
+  }
+  return { fails, soft };
+}
+
+async function fitsWithoutScrolling(b) {
+  const fails = [], soft = [];
+  const add = (r) => { fails.push(...r.fails); soft.push(...r.soft); };
+  const shotAt = async (name) => { await b.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 700, deviceScaleFactor: 1, mobile: true }); await b.shot(name + '-phone'); };
+
+  // flashcard: front, then back (rating buttons appear after the flip)
+  await b.resetStorage();
+  await b.open('flashcard.html?stage=1');
+  await b.waitFor('#flashcardElement');
+  await b.sleep(400);
+  add(await fitState(b, 'flashcard front', ['.flashcard-controls-panel', '#flashcardElement', '#btnPrevCard', '#btnNextCard']));
+  await b.ev("document.querySelector('#flashcardElement').click()");
+  await b.waitFor('#btnSrsRemembered');
+  await b.sleep(400);
+  add(await fitState(b, 'flashcard back', ['#flashcardElement', '#btnSrsForgot', '#btnSrsRemembered', '#btnPrevCard', '#btnNextCard']));
+
+  // test setup: the whole form fits on a laptop; on a phone the Start button must stay reachable
+  await b.resetStorage();
+  await b.open('test.html?type=quiz&stage=1');
+  await b.waitUntil("document.querySelector('#setupTestStage option')?.textContent.includes('(')", 'test page ready');
+  await b.sleep(300);
+  const setupSel = ['#btnStartTest'];
+  const setup = await fitState(b, 'test setup', setupSel);
+  add(setup);
+  // laptop: the entire setup card, not just the button
+  await b.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 650, deviceScaleFactor: 1, mobile: false });
+  await b.ev('window.scrollTo(0,0); await new Promise(r => requestAnimationFrame(r))');
+  const cardBottom = await b.ev("return Math.round(document.querySelector('.practice-setup-card').getBoundingClientRect().bottom)");
+  if (cardBottom > 650) fails.push(`test setup card @laptop 1366x650: bottom=${cardBottom}>650`);
+
+  // the three exercise types: question + all answers, then the Next button after answering
+  const RUN = {
+    quiz: { before: ['.exercise-top-bar', '.quiz-container', '.quiz-option-btn'], after: ['#btnQuizNext'] },
+    'fill-blank': { before: ['.exercise-top-bar', '.fill-blank-option-btn'], after: ['#btnNextQuestion'] },
+    scramble: { before: ['.exercise-top-bar', '#scrambleWordBank .word-chip', '#btnCheckAnswer'], after: ['#btnCheckAnswer'] },
+  };
+  for (const type of Object.keys(RUN)) {
+    await b.resetStorage();
+    await b.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 650, deviceScaleFactor: 1, mobile: false });
+    await startTest(b, `type=${type}&stage=1`, { count: 10 });
+    await b.sleep(300);
+    add(await fitState(b, type + ' question', RUN[type].before));
+    await shotAt('fit-' + type + '-q');
+    await answer(b, type, true);
+    await b.sleep(300);
+    add(await fitState(b, type + ' answered', RUN[type].after));
+  }
+  await b.send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 900, deviceScaleFactor: 1, mobile: false });
+  const note = soft.length ? ` | best-effort misses: ${soft.length}` : '';
+  assert(!fails.length, fails.length + ' misses: ' + fails.join(' ; ').slice(0, 1500) + note);
+  return 'every action visible without scrolling on laptop and phone' + note;
+}
+
 async function stageQueryParam(b) {
   await b.resetStorage();
   await b.open('test.html?type=quiz&stage=3');
@@ -284,6 +394,11 @@ async function flashcardRating(b) {
   assert((await rec(w2))?.status === 'learning', 'the card shown next should be viewed (learning)');
   const saved = (await b.storage('myenglishlib_flashcard_state'))?.stages?.['1'];
   assert(saved?.currentIndex === 2, `flashcard state should resume at card 3, got ${JSON.stringify(saved)}`);
+  // Rating needs no flip: both buttons are enabled on the front face and work straight away.
+  assert(await b.ev("return !document.querySelector('.card-flipper.flipped') && !document.querySelector('#btnSrsForgot').disabled && !document.querySelector('#btnSrsRemembered').disabled"), 'rating buttons should be enabled before flipping');
+  await b.click('#btnSrsRemembered');
+  await b.waitUntil(`document.querySelector('.flashcard-big-word')?.textContent.trim() !== ${JSON.stringify(w2.word)}`, 'card after rating without flip');
+  assert((await rec(w2))?.correctCount === 1, `rating without flipping should record correct, got ${JSON.stringify(await rec(w2))}`);
   assert(!b.errors().length, `console errors ${b.errors().join(' / ')}`);
 
   await b.open('mistakes.html'); // only the "Chưa nhớ" word is a mistake
@@ -493,6 +608,8 @@ const SCENARIOS = [
   ['k checkpoint pass result', checkpointPassResult],
   ['l scramble result at 390px', scrambleResultMobile],
   ['m roadmap: all stages open', roadmapAllOpen],
+  ['n header stays on scroll', stickyHeader],
+  ['o no scrolling to act', fitsWithoutScrolling],
 ];
 
 const only = process.argv[2]; // optional: letter, e.g. `node scripts/e2e/smoke.mjs c`

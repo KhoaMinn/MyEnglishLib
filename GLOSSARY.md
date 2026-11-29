@@ -36,7 +36,7 @@ _Avoid_: "bài kiểm tra" cho mọi lượt. Trang `test.html` (nav "Kiểm Tra
 
 **Result screen**: màn kết quả dùng chung cho mọi dạng luyện (`js/components/result-screen.js`); `resultLayout` quyết định chữ, tông màu và nút, `renderResultScreen` chỉ vẽ.
 
-**Mưa Từ (word-rain)**: mini-game gõ từ khi thẻ rơi, chọn như một dạng luyện ở `test.html` và `mistakes.html` nhưng có luật riêng (`js/engines/word-rain-rules.js`), điểm cao nhất riêng và bảng xếp hạng riêng (`games/wordRain/scores/{uid}`).
+**Mưa Từ (word-rain)**: mini-game gõ từ khi thẻ rơi (gõ đủ chữ là thẻ tự phá, không có Enter; ô gõ chỉ giữ phần chữ còn khớp một thẻ, chữ sai bị bỏ), chọn như một dạng luyện ở `test.html` và `mistakes.html` nhưng có luật riêng (`js/engines/word-rain-rules.js`), điểm cao nhất riêng và bảng xếp hạng riêng (`games/wordRain/scores/{uid}`).
 _Avoid_: lẫn điểm Mưa Từ với Leaderboard; hai bảng độc lập.
 
 ## Dữ liệu và tài khoản
@@ -56,7 +56,7 @@ _Avoid_: "Rank" và "Bảng Xếp Hạng" đều chỉ Leaderboard.
 **Âm Hiệu Ứng / Giọng Đọc (sound prefs)**: hai công tắc trong menu tài khoản, lưu trên máy (`js/core/sound-prefs.js`). Âm Hiệu Ứng = tiếng ngắn tổng hợp (`sfx`: đúng/sai, gõ, kết quả, Mưa Từ). Giọng Đọc = chỉ các lần **tự đọc** (`speakAuto`); bấm nút loa thì vẫn đọc.
 _Avoid_: gọi chung là "âm thanh" khi chỉ nói một trong hai; gọi giọng đọc là "phát âm" khi nói về công tắc.
 
-**Hoạt ảnh (motion)**: chuyển động trên giao diện: nút nảy khi nhả, chip nảy khi chọn, chuyển câu, điểm đếm lên, lật thẻ. Theo tuỳ chọn "giảm chuyển động" của hệ điều hành (bật thì tắt), không có công tắc riêng.
+**Hoạt ảnh (motion)**: chuyển động trên giao diện: nút nảy khi nhả, chip nảy khi chọn, chuyển câu, điểm đếm lên, lật thẻ. Bật/tắt bằng công tắc **Chuyển Động Mượt** trong menu tài khoản (mặc định bật, lưu trên máy); tắt thì không có Hạt và pháo giấy.
 _Avoid_: "hiệu ứng" (dễ lẫn với Âm Hiệu Ứng).
 
 **Hạt (particles)**: các chấm, ngôi sao, trái tim bắn ra từ chỗ người học vừa làm đúng hoặc đạt được gì đó (trả lời đúng, "Đã Nhớ", thả tim, phá ô Mưa Từ). Trả lời đúng liên tiếp càng dài thì Hạt càng nhiều. **Ăn mừng lớn** là pháo giấy phủ màn hình ở mốc thành tích (kết quả từ 80%, qua Checkpoint, kỷ lục mới).

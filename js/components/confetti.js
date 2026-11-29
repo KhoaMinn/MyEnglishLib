@@ -1,18 +1,18 @@
 // ==========================================================================
 // MYENGLISHLIB - PHÁO GIẤY (CONFETTI)
 // launchConfetti(container) thả giấy màu rơi phủ lên container trong ~2,5 giây.
-// Màu lấy từ token theme + vàng/xanh lá cố định. Tự bỏ qua khi người dùng bật
-// chế độ giảm chuyển động. CSS: "CONFETTI & CELEBRATION" trong components.css.
+// Màu lấy từ token theme + vàng/xanh lá cố định. Tự bỏ qua khi tắt
+// "Chuyển Động Mượt" (menu tài khoản). CSS: "CONFETTI & CELEBRATION" trong components.css.
 // ==========================================================================
 
-import { celebrationPieces } from '../core/motion/feedback.js';
-import { prefersReducedMotion, isLowEnd } from './particles.js';
+import { CELEBRATION_PIECES } from '../core/motion/feedback.js';
+import { motionOff } from './particles.js';
 
 const COLORS = ['var(--primary-blue)', 'var(--accent-yellow)', 'var(--accent-green)', 'var(--action-blue)', 'var(--accent-orange)'];
 
 export function launchConfetti(container, { count = 70, duration = 2600 } = {}) {
   if (!container || typeof window === 'undefined') return;
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  if (motionOff()) return;
 
   const layer = document.createElement('div');
   layer.className = 'confetti-layer';
@@ -38,7 +38,7 @@ export function launchConfetti(container, { count = 70, duration = 2600 } = {}) 
 // --------------------------------------------------------------------------
 // celebrate(): ăn mừng lớn ở mốc thành tích (style guide §4.3). Pháo giấy vật lý
 // vẽ trên canvas phủ màn hình: bắn từ hai góc dưới, có trọng lực, lực cản, lật 3D.
-// Số mảnh theo celebrationPieces() (máy yếu một nửa). Tự bỏ qua khi "giảm chuyển động".
+// Số mảnh CELEBRATION_PIECES. Tự bỏ qua khi tắt "Chuyển Động Mượt".
 // --------------------------------------------------------------------------
 
 const CANVAS_TOKENS = ['--primary-blue', '--accent-yellow', '--accent-green', '--accent-orange', '--action-blue'];
@@ -48,7 +48,7 @@ const MAX_FRAMES = 420;     // ~7 giây ở 60fps, chặn trên phòng khi tab b
 
 export function celebrate() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  if (prefersReducedMotion()) return;
+  if (motionOff()) return;
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext?.('2d');
   if (!ctx) return;
@@ -68,7 +68,7 @@ export function celebrate() {
   if (!colors.length) colors.push('#ffcb08');
 
   const pieces = [];
-  const n = celebrationPieces({ lowEnd: isLowEnd() });
+  const n = CELEBRATION_PIECES;
   for (let i = 0; i < n; i++) {
     const left = i % 2 === 0;
     const angle = ((left ? -60 : -120) * Math.PI) / 180 + (Math.random() - 0.5) * 0.7;

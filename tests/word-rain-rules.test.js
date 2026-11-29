@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { normalizeAnswer, acceptedAnswers, promptOf, hintOf, fillHint, wordPoints, hintWord, speedById } from '../js/engines/word-rain-rules.js';
+import { normalizeAnswer, longestTypablePrefix, acceptedAnswers, promptOf, hintOf, fillHint, wordPoints, hintWord, speedById } from '../js/engines/word-rain-rules.js';
 
 describe('normalizeAnswer', () => {
   test('bỏ hoa/thường, dấu cách, gạch nối, dấu chấm, nháy, dấu thanh', () => {
@@ -80,6 +80,18 @@ describe('promptOf / hintOf', () => {
   test('lấy vế nghĩa đầu tiên', () => {
     assert.equal(promptOf({ meaning_vi: 'cơn mưa; trời mưa' }), 'cơn mưa');
   });
+  test('nghĩa dài cắt ở dấu phẩy ngoài ngoặc, không cắt giữa ngoặc', () => {
+    assert.equal(promptOf({ meaning_vi: 'gửi (thư, tin nhắn, bưu kiện)' }), 'gửi (thư, tin nhắn, bưu kiện)');
+    assert.equal(promptOf({ meaning_vi: 'đồ dùng (bàn, ghế), đồ đạc trong nhà cửa' }), 'đồ dùng (bàn, ghế)');
+    assert.equal(promptOf({ meaning_vi: 'xuống tầng dưới, ở tầng dưới' }), 'xuống tầng dưới, ở tầng dưới');
+  });
+  test('nghĩa trên thẻ của cả bộ 880 từ luôn đủ cặp ngoặc', () => {
+    const { words } = JSON.parse(readFileSync(new URL('../vocabulary_cambridge_a1_a2.json', import.meta.url), 'utf8'));
+    for (const w of words) {
+      const p = promptOf(w);
+      assert.equal((p.match(/\(/g) || []).length, (p.match(/\)/g) || []).length, `${w.word}: "${p}"`);
+    }
+  });
   test('gợi ý giữ chữ cái đầu và dấu cách', () => {
     assert.equal(hintOf('shark'), 's _ _ _ _');
     assert.equal(hintOf('how often'), 'h _ _   o _ _ _ _');
@@ -95,5 +107,24 @@ describe('promptOf / hintOf', () => {
     assert.deepEqual(fillHint('desert', 'dx'), { done: '', rest: 'd _ _ _ _ _' });
     assert.equal(hintOf('leaf/leaves', 'leav'), 'l _ _ _');
     assert.equal(hintOf('blond(e)'), 'b _ _ _ _');
+  });
+});
+
+describe('longestTypablePrefix: ô gõ chỉ giữ phần còn đúng', () => {
+  test('thẻ eat, gõ ear → ea; gõ đúng thì giữ nguyên', () => {
+    assert.equal(longestTypablePrefix('ear', ['eat']), 'ea');
+    assert.equal(longestTypablePrefix('ea', ['eat']), 'ea');
+    assert.equal(longestTypablePrefix('eat', ['eat']), 'eat');
+  });
+  test('không khớp thẻ nào → rỗng; nhiều thẻ thì khớp thẻ nào cũng được', () => {
+    assert.equal(longestTypablePrefix('x', ['eat']), '');
+    assert.equal(longestTypablePrefix('car', ['cat', 'carpet']), 'car');
+    assert.equal(longestTypablePrefix('cax', ['cat', 'carpet']), 'ca');
+  });
+  test('dấu cách, hoa thường được bỏ qua khi so; dán cả chuỗi thì cắt về phần đúng', () => {
+    assert.equal(longestTypablePrefix('Catch a b', ['catchabus']), 'Catch a b');
+    assert.equal(longestTypablePrefix('ea t', ['eat']), 'ea t');
+    assert.equal(longestTypablePrefix('eatxyz', ['eat']), 'eat');
+    assert.equal(longestTypablePrefix('', ['eat']), '');
   });
 });

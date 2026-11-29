@@ -18,6 +18,8 @@ import { withViewTransition } from '../components/motion.js';
 const KIND = 'scramble';
 const ENGINE_STATE_VERSION = 2;
 const MODES = ['mixed', 'vi_to_en', 'en_to_vi'];
+// Câu dài hơn ngần này từ: khay trả lời xếp dày hơn (class .is-dense) để vẫn vừa màn hình
+const DENSE_TOKEN_COUNT = 12;
 
 // Biểu tượng trung tính thay cho avatar người dùng (engine không đọc auth).
 const NEUTRAL_ICON_SVG = `
@@ -300,17 +302,15 @@ export class ScrambleEngine {
     this.container.innerHTML = `
       <div class="scramble-wrapper">
 
-        <!-- Header Progress Row -->
-        <div class="scramble-progress-row">
-          <span class="scramble-progress-count">
-            Câu ${index + 1} / ${total}
-          </span>
-          <div class="flashcard-progress-bar">
-            <div class="flashcard-progress-fill" style="width: ${progressPercent}%"></div>
+        <!-- Hàng đầu: câu số, điểm, thanh tiến độ mảnh (nút "Đổi Thiết Lập Bài" của trang nằm bên phải hàng này) -->
+        <div class="practice-head">
+          <div class="practice-head-row scramble-progress-row">
+            <span class="scramble-progress-count">
+              Câu ${index + 1} / ${total}
+            </span>
+            <span class="scramble-score-badge">Điểm: ${this.session.score()} đúng</span>
           </div>
-          <span class="scramble-progress-percent">
-            ${progressPercent}%
-          </span>
+          <div class="practice-progress"><div class="practice-progress-fill" style="width: ${progressPercent}%"></div></div>
         </div>
 
         <!-- Prompt Card -->
@@ -319,10 +319,9 @@ export class ScrambleEngine {
             <span class="badge-level ${escapeHtml(String(q.level)).toLowerCase()}">
               ${escapeHtml(q.cambridge_tier)} • ${escapeHtml(q.topic)}
             </span>
-          </div>
-
-          <div class="quiz-prompt-label">
-            ${isViToEn ? 'Ghép các từ thành câu tiếng Anh có nghĩa như câu dưới' : 'Ghép các từ thành câu tiếng Việt có nghĩa như câu dưới'}
+            <span class="quiz-prompt-label">
+              ${isViToEn ? 'Ghép các từ thành câu tiếng Anh có nghĩa như câu dưới' : 'Ghép các từ thành câu tiếng Việt có nghĩa như câu dưới'}
+            </span>
           </div>
 
           <div class="scramble-bubble-container">
@@ -339,7 +338,7 @@ export class ScrambleEngine {
         </div>
 
         <!-- Answer Tray (Ngăn chứa từ đã chọn với các slot sinh sẵn) -->
-        <div class="scramble-answer-tray" id="scrambleAnswerTray">
+        <div class="scramble-answer-tray${this.bankTokens.length > DENSE_TOKEN_COUNT ? ' is-dense' : ''}" id="scrambleAnswerTray">
           ${this.traySlots.map((uid, i) => {
             const token = uid ? this.bankTokens.find(t => t.uid === uid) : null;
             if (token) {
@@ -1015,7 +1014,7 @@ export class ScrambleEngine {
 
       if (feedbackIcon) {
         feedbackIcon.innerHTML = `
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
         `;
@@ -1041,7 +1040,7 @@ export class ScrambleEngine {
 
       if (feedbackIcon) {
         feedbackIcon.innerHTML = `
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>

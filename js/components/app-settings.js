@@ -1,9 +1,11 @@
 // ==========================================================================
-// MYENGLISHLIB - MỤC "ỨNG DỤNG" TRONG MENU TÀI KHOẢN
+// MYENGLISHLIB - THÔNG BÁO + CÀI ỨNG DỤNG TRONG MENU TÀI KHOẢN
 // Hai dòng (cả khi chưa đăng nhập):
-//   Cài Ứng Dụng — hộp cài của trình duyệt (Chrome/Edge/Android) hoặc modal hướng dẫn
-//                  (iOS, Firefox…); ẩn khi đang mở app đã cài.
-//   Thông Báo    — công tắc thông báo hệ thống; chỉ xin quyền khi người dùng bấm.
+//   Thông Báo    — công tắc cuối của mục "Cài Đặt" (nối tiếp sound-settings.js);
+//                  chỉ xin quyền khi người dùng bấm.
+//   Cài Ứng Dụng — sau đường kẻ, cạnh Đăng Xuất/Đăng Nhập: hộp cài của trình duyệt
+//                  (Chrome/Edge/Android) hoặc modal hướng dẫn (iOS, Firefox…);
+//                  ẩn khi đang mở app đã cài.
 // Nạp ở cuối partials/header.html; điền vào chỗ trống <div class="auth-app-section">.
 // Luật thuần: js/core/install-state.js, js/core/notify-prefs.js. Gửi: system-notify.js.
 // ==========================================================================
@@ -42,15 +44,15 @@ const NOTIFY_LABEL = { blocked: 'Thông Báo Bị Chặn' };
 
 function sectionHtml() {
   return `
-      <div class="auth-theme-header">${ICONS.smartphone(14)}<span>Ứng Dụng</span></div>
-      <button type="button" class="toggle-row" data-app-install>
-        <span class="toggle-row-icon">${ICONS.download(16)}</span>
-        <span class="toggle-row-label">Cài Ứng Dụng</span>
-      </button>
       <button type="button" class="toggle-row" role="switch" data-app-notify aria-checked="false">
         <span class="toggle-row-icon">${ICONS.bell(16)}</span>
         <span class="toggle-row-label">Thông Báo</span>
         <span class="toggle-switch" aria-hidden="true"></span>
+      </button>
+      <div class="auth-menu-divider" role="separator"></div>
+      <button type="button" class="toggle-row" data-app-install>
+        <span class="toggle-row-icon">${ICONS.download(16)}</span>
+        <span class="toggle-row-label">Cài Ứng Dụng</span>
       </button>`;
 }
 

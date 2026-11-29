@@ -9,7 +9,7 @@ Web học từ vựng Cambridge A1/A2 (tiếng Việt). HTML/CSS/JS thuần (ES 
 - Lỗi UI hay gặp nhất là **viền lồng viền**: giữ giao diện phẳng, mỗi khối chỉ một tầng khung (quy tắc "một lớp viền", §4.4 của style guide).
 - **Không dùng viền/outline để nhấn mạnh** khối không tương tác (phím tắt, đoạn trích, badge): muốn nổi thì đổi chữ/icon sang màu chủ đạo hoặc in đậm; mặc định không nền: nhóm điều khiển, banner, ghi chú, dòng kết quả, số liệu là chữ trần; nền tint chỉ cho nhãn/tag nhỏ và hàng xen kẽ (§4.4).
 - **Icon trần (không nền tròn/ô nền) và chữ ngắn** (một ý mỗi ghi chú, không lặp thông tin): xem §1 của style guide.
-- **Hoạt ảnh và Hạt** theo §4.3 của style guide (token lò xo, Hạt chỉ cho thành tích, tôn trọng giảm chuyển động). Sửa phần chuyển động thì chạy cả `npm run e2e` và `E2E_MOTION=1 npm run e2e`.
+- **Hoạt ảnh và Hạt** theo §4.3 của style guide (token lò xo, Hạt chỉ cho thành tích, tắt được bằng công tắc "Chuyển Động Mượt": CSS dùng `html.motion-off`, JS dùng `motionOff()`).
 - **Đổi bố cục một màn hoặc component có sẵn → vẽ mockup (artifact HTML riêng tư) cho chủ repo duyệt trước khi sửa code.** Sửa nhỏ theo yêu cầu rõ ràng thì làm thẳng.
 - Style guide mô tả code đang chạy và thắng [`docs/mochi-style-goc.md`](docs/mochi-style-goc.md) khi hai bên khác nhau (đó là bản phân tích gốc Mochi IELTS, chỉ một theme xanh).
 - Phát hiện quy ước mới hoặc thay đổi token/component dùng chung → cập nhật luôn `docs/ui-style-guide.md` trong cùng thay đổi.

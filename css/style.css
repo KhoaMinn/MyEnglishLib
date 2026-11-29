@@ -180,16 +180,13 @@
   border-color: #3b2a00;
 }
 [data-theme="chamomile"] .btn-3d-primary,
+[data-theme="chamomile"] .btn-srs-remembered,
 [data-theme="chamomile"] .chip-btn.active {
   color: #3b2a00;
 }
 [data-theme="chamomile"] .hero-badge {
   background: #faeed2;
   color: #785600;
-}
-[data-theme="chamomile"] .theme-option-chip.active {
-  border-color: #f4d063;
-  color: #8c6700;
 }
 [data-theme="chamomile"] .header-nav-mobile-bottom .nav-tab-btn {
   color: rgba(59, 42, 0, 0.7) !important;
@@ -418,16 +415,13 @@
   border-color: #42201c;
 }
 [data-theme="coral-pink"] .btn-3d-primary,
+[data-theme="coral-pink"] .btn-srs-remembered,
 [data-theme="coral-pink"] .chip-btn.active {
   color: #42201c;
 }
 [data-theme="coral-pink"] .hero-badge {
   background: #fce2df;
   color: #a84239;
-}
-[data-theme="coral-pink"] .theme-option-chip.active {
-  border-color: #ffb6af;
-  color: #b84e44;
 }
 [data-theme="coral-pink"] .header-nav-mobile-bottom .nav-tab-btn {
   color: rgba(66, 32, 28, 0.7) !important;
@@ -501,16 +495,13 @@
   border-color: #3d2d1f;
 }
 [data-theme="cream-sand"] .btn-3d-primary,
+[data-theme="cream-sand"] .btn-srs-remembered,
 [data-theme="cream-sand"] .chip-btn.active {
   color: #3d2d1f;
 }
 [data-theme="cream-sand"] .hero-badge {
   background: #f8ede1;
   color: #7d5635;
-}
-[data-theme="cream-sand"] .theme-option-chip.active {
-  border-color: #fae0c7;
-  color: #8a623f;
 }
 [data-theme="cream-sand"] .header-nav-mobile-bottom .nav-tab-btn {
   color: rgba(61, 45, 31, 0.7) !important;
@@ -584,16 +575,13 @@
   border-color: #422209;
 }
 [data-theme="apricot-orange"] .btn-3d-primary,
+[data-theme="apricot-orange"] .btn-srs-remembered,
 [data-theme="apricot-orange"] .chip-btn.active {
   color: #422209;
 }
 [data-theme="apricot-orange"] .hero-badge {
   background: #fde7d4;
   color: #91480f;
-}
-[data-theme="apricot-orange"] .theme-option-chip.active {
-  border-color: #fbc193;
-  color: #9e5116;
 }
 [data-theme="apricot-orange"] .header-nav-mobile-bottom .nav-tab-btn {
   color: rgba(66, 34, 9, 0.7) !important;
@@ -611,6 +599,11 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+/* Giữ chỗ cho thanh cuộn: trang ngắn/dài không làm cả trang nhảy ngang khi đổi câu */
+html {
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -649,7 +642,9 @@ body {
   border-bottom-right-radius: var(--radius-pill);
   padding: 16px clamp(20px, 4vw, 60px);
   color: var(--white);
-  position: static; /* Position không fix */
+  position: sticky; /* Header đi theo khi cuộn trang */
+  top: 0;
+  z-index: 900; /* trên nội dung, dưới modal (≥1000) */
   box-shadow: 0 4px 16px rgba(var(--primary-shadow-rgb), 0.18);
 }
 
@@ -1008,83 +1003,74 @@ html.has-cached-user #auth-user-widget {
    THEME SELECTOR & PALETTE UI
    ========================================================================== */
 
-/* Theme Selector inside Auth Dropdown Menu */
+/* Menu tài khoản, mục Màu Chủ Đạo + Cài Đặt (phương án A, mockup đã duyệt 2026-11-29):
+   tên → Màu Chủ Đạo (hàng chấm) → Cài Đặt (4 công tắc, liền hai section JS) → kẻ → Cài Ứng Dụng → Đăng Xuất.
+   Không kẻ giữa các mục trên; tách bằng tiêu đề nhỏ + khoảng trắng (§4.4). */
 .auth-theme-section {
-  padding: 8px 4px 10px;
-  border-bottom: 1px solid var(--bg-outer-frame);
-  margin-bottom: 6px;
+  padding: 6px 4px 4px;
 }
 
 .auth-theme-header {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--text-muted);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   padding: 0 4px;
 }
 
-.theme-options-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
-}
-
-.theme-option-chip {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 9px;
-  border-radius: 9px;
-  border: 1.5px solid #edf2f7;
-  background: #f8fafc;
-  cursor: pointer;
-  font-family: var(--font-family-base);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-body);
-  transition: all 0.15s ease;
-  user-select: none;
-  text-align: left;
-}
-
-.theme-option-chip:hover {
-  background: #ffffff;
-  border-color: #cbd5e1;
-  transform: translateY(-1px);
-}
-
-.theme-option-chip.active {
-  background: #ffffff;
-  border-color: var(--primary-blue);
+/* Tên màu đang chọn, nằm cạnh tiêu đề Màu Chủ Đạo */
+.auth-theme-current {
+  margin-left: auto;
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--primary-blue);
-  font-weight: 700;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-}
-
-.theme-color-preview {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
-}
-
-.theme-option-name {
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-/* Âm Thanh trong menu tài khoản: hai dòng công tắc (js/components/sound-settings.js) */
+.theme-dot-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 4px 6px;
+}
+
+.theme-dot {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: transform var(--motion-release, 0.38s) var(--spring-fast, ease-out), box-shadow 0.15s;
+}
+
+.theme-dot:hover {
+  transform: scale(1.15);
+}
+
+.theme-dot:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--white), 0 0 0 4px rgba(var(--primary-rgb), 0.35);
+}
+
+/* Đang chọn: vòng trạng thái quanh chấm. --action-blue đủ đậm ở cả theme pastel */
+.theme-dot.active,
+.theme-dot.active:focus-visible {
+  box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--action-blue);
+}
+
+/* Cài Đặt: Âm Hiệu Ứng, Giọng Đọc, Chuyển Động Mượt (js/components/sound-settings.js) */
 .auth-sound-section {
-  padding: 8px 4px 10px;
-  border-bottom: 1px solid var(--bg-outer-frame);
-  margin-bottom: 6px;
+  padding: 6px 4px 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1094,11 +1080,10 @@ html.has-cached-user #auth-user-widget {
   display: none;
 }
 
-/* Ứng Dụng trong menu tài khoản: Cài Ứng Dụng + công tắc Thông Báo (js/components/app-settings.js) */
+/* Nối tiếp Cài Đặt: Thông Báo, rồi kẻ, rồi Cài Ứng Dụng (js/components/app-settings.js) */
 .auth-app-section {
-  padding: 8px 4px 10px;
-  border-bottom: 1px solid var(--bg-outer-frame);
-  margin-bottom: 6px;
+  padding: 0 4px;
+  margin-top: -2px; /* menu có gap 4px; kéo Thông Báo sát Cài Đặt như các dòng khác (gap 2px) */
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1110,6 +1095,11 @@ html.has-cached-user #auth-user-widget {
 
 .auth-app-section .toggle-row[hidden] {
   display: none;
+}
+
+.auth-menu-divider {
+  border-top: 1px solid var(--bg-outer-frame);
+  margin: 6px 4px;
 }
 
 /* ==========================================================================
@@ -1795,13 +1785,12 @@ html.has-cached-user #auth-user-widget {
   color: var(--action-blue);
 }
 
-/* Theme chip active label */
-[data-theme="chamomile"] .theme-option-chip.active,
-[data-theme="coral-pink"] .theme-option-chip.active,
-[data-theme="cream-sand"] .theme-option-chip.active,
-[data-theme="apricot-orange"] .theme-option-chip.active {
+/* Tên màu đang chọn trong menu tài khoản */
+[data-theme="chamomile"] .auth-theme-current,
+[data-theme="coral-pink"] .auth-theme-current,
+[data-theme="cream-sand"] .auth-theme-current,
+[data-theme="apricot-orange"] .auth-theme-current {
   color: var(--action-blue);
-  border-color: var(--primary-blue);
 }
 
 /* Nav tab active (trên header) - đã có riêng nhưng bổ sung fallback */
@@ -1824,7 +1813,7 @@ html.has-cached-user #auth-user-widget {
   --spring-base: cubic-bezier(0.34, 1.56, 0.64, 1);
   --motion-press: 0.08s;     /* nhấn xuống: nhanh, không nảy */
   --motion-release: 0.38s;   /* nhả ra: nảy về */
-  --motion-pop: 0.45s;       /* chip vừa chọn, đáp án đúng */
+  --motion-pop: 0.45s;       /* tim yêu thích, đáp án đúng */
   --motion-enter: 0.55s;     /* thẻ/câu mới, toast, phần tử xuất hiện */
 }
 
@@ -1835,32 +1824,39 @@ html.has-cached-user #auth-user-widget {
   }
 }
 
-/* Nảy một nhịp (chip vừa chọn, tim yêu thích) */
+/* Nảy một nhịp (tim yêu thích) */
 @keyframes motionPop {
   0% { transform: scale(0.9); }
   100% { transform: scale(1); }
 }
 
-/* Nén rồi giãn (đáp án đúng) */
+/* Nén rồi giãn theo chiều dọc (đáp án đúng); không giãn ngang để nút không phình sang hai bên */
 @keyframes motionSquash {
-  0% { transform: scale(1.05, 0.9); }
-  35% { transform: scale(0.97, 1.05); }
+  0% { transform: scale(1, 0.92); }
+  40% { transform: scale(1, 1.03); }
   100% { transform: none; }
 }
 
-/* Hiện lên từ dưới, có nảy (số liệu màn kết quả) */
+/* Hiện lên từ dưới (khối màn kết quả): chỉ dịch dọc, không phóng to */
 @keyframes motionRise {
-  from { opacity: 0; transform: translateY(14px) scale(0.92); }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Hiện mờ dần và nhích lên nhẹ (thanh phản hồi Ghép Câu) */
+@keyframes motionFadeUp {
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
 
 /* Điểm đếm xong thì "đáp" xuống */
 @keyframes motionLand {
-  0% { transform: scale(1.25); }
+  0% { transform: scale(1.12); }
   100% { transform: none; }
 }
 
-/* Chuyển câu trong bài luyện (View Transitions): câu cũ trượt ra trái, câu mới nảy vào từ phải */
+/* Chuyển câu trong bài luyện (View Transitions): câu cũ mờ đi, câu mới hiện lên và nhích lên nhẹ.
+   Không trượt ngang, không lò xo: đổi câu liên tục, chuyển động ngang làm rối mắt. */
 .quiz-container,
 .fill-blank-card,
 .scramble-wrapper {
@@ -1868,19 +1864,19 @@ html.has-cached-user #auth-user-widget {
 }
 
 ::view-transition-old(practice-card) {
-  animation: motionCardOut 0.24s cubic-bezier(0.4, 0, 1, 1) both;
+  animation: motionCardOut 0.12s ease-out both;
 }
 
 ::view-transition-new(practice-card) {
-  animation: motionCardIn var(--motion-enter) var(--spring-base) both;
+  animation: motionCardIn 0.24s cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 @keyframes motionCardOut {
-  to { opacity: 0; transform: translateX(-56px) scale(0.97); }
+  to { opacity: 0; }
 }
 
 @keyframes motionCardIn {
-  from { opacity: 0; transform: translateX(64px) scale(0.97); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
 
@@ -1937,22 +1933,21 @@ html.has-cached-user #auth-user-widget {
   pointer-events: none;
 }
 
-/* Máy bật "giảm chuyển động": tắt nảy, hạt, chuyển cảnh; trạng thái cuối hiện ngay */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    animation-delay: 0s !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0s !important;
-    scroll-behavior: auto !important;
-  }
-
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
+/* Tắt "Chuyển Động Mượt" (menu tài khoản, html.motion-off): tắt nảy, chuyển câu; trạng thái cuối hiện ngay */
+html.motion-off *,
+html.motion-off *::before,
+html.motion-off *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
 }
+
+html.motion-off::view-transition-group(*),
+html.motion-off::view-transition-old(*),
+html.motion-off::view-transition-new(*) {
+  animation: none !important;
+}
+

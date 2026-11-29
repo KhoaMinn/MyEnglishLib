@@ -45,6 +45,14 @@ export const ICONS = {
     </svg>
   `.trim(),
 
+  // Lấp lánh — công tắc "Chuyển Động Mượt"
+  sparkles: (size = 18, strokeWidth = 2.5) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path>
+      <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path>
+    </svg>
+  `.trim(),
+
   // Hai người — màn Chơi Chung 2 Người
   users: (size = 18, strokeWidth = 2.5) => `
     <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
@@ -90,6 +98,29 @@ export const ICONS = {
       <path d="M9 18V5l12-2v13"></path>
       <circle cx="6" cy="18" r="3"></circle>
       <circle cx="18" cy="16" r="3"></circle>
+    </svg>
+  `.trim(),
+
+  // Đồng hồ — thời gian còn lại trên HUD Mưa Từ
+  clock: (size = 16, strokeWidth = 2.5) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M12 7v5l3 2"></path>
+    </svg>
+  `.trim(),
+
+  // Đồng hồ đo — nút tốc độ rơi Mưa Từ
+  gauge: (size = 16, strokeWidth = 2.5) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 14l4-4"></path>
+      <path d="M3.3 19a10 10 0 1 1 17.4 0"></path>
+    </svg>
+  `.trim(),
+
+  // Thanh trượt — tiêu đề mục "Cài Đặt" trong menu tài khoản
+  sliders: (size = 14, strokeWidth = 2.5) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path>
     </svg>
   `.trim(),
 

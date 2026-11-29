@@ -10,6 +10,21 @@ export function normalizeAnswer(str) {
     .replace(/[’'.\-\s]/g, '');
 }
 
+/**
+ * Phần đầu dài nhất của chữ đang gõ `raw` còn khớp đầu một đáp án nào đó (`answers`: đáp án đã chuẩn hoá).
+ * Ô gõ chỉ giữ phần này: thẻ "eat", gõ "ear" → còn "ea". Không khớp gì → ''.
+ */
+export function longestTypablePrefix(raw, answers) {
+  const text = String(raw || '');
+  const list = [...answers];
+  for (let i = text.length; i > 0; i--) {
+    const part = text.slice(0, i);
+    const n = normalizeAnswer(part);
+    if (!n || list.some(a => a.startsWith(n))) return part;
+  }
+  return '';
+}
+
 /** Các cách gõ được chấp nhận: "blond(e)" → blond, blonde; "leaf/leaves" → leaf, leaves */
 export function acceptedAnswers(word) {
   if (!word || word.includes('...')) return [];
@@ -51,9 +66,25 @@ export function wordPoints(word, combo, speedFactor = 1) {
   return Math.round((5 + letters) * Math.min(Math.max(combo, 1), MAX_COMBO_MULTIPLIER) * speedFactor);
 }
 
+/** Vị trí dấu phẩy đầu tiên nằm ngoài ngoặc, -1 nếu không có ("gửi (thư, tin nhắn)" → -1) */
+function topLevelComma(text) {
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    else if (ch === ',' && depth === 0) return i;
+  }
+  return -1;
+}
+
+/** Nghĩa hiện trên thẻ: phần trước ";", nghĩa dài thì cắt ở dấu phẩy đầu tiên ngoài ngoặc (không cắt giữa ngoặc) */
 export function promptOf(item) {
   let p = String(item.meaning_vi || '').split(';')[0].trim();
-  if (p.length > 28 && p.includes(',')) p = p.split(',')[0].trim();
+  if (p.length > 28) {
+    const cut = topLevelComma(p);
+    if (cut > 0) p = p.slice(0, cut).trim();
+  }
   return p;
 }
 

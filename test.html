@@ -41,6 +41,13 @@
       if (localStorage.getItem('myenglishlib_user_cache')) document.documentElement.classList.add('has-cached-user');
     } catch (e) {}
   </script>
+  <script>
+    // "Chuyển Động Mượt" tắt (menu tài khoản) → tắt hoạt ảnh trước khi vẽ.
+    // Key/class = MOTION_PREF_KEY / MOTION_OFF_CLASS in js/core/motion/motion-pref.js.
+    try {
+      if (localStorage.getItem('myenglishlib_motion') === 'off') document.documentElement.classList.add('motion-off');
+    } catch (e) {}
+  </script>
   <!-- /shell:head -->
 
   <!-- Stylesheets -->
@@ -129,7 +136,7 @@
     <!-- /shell:header -->
 
     <!-- MAIN CONTENT CONTAINER -->
-    <main class="main-container">
+    <main class="main-container test-main">
 
       <!-- 1. SETUP VIEW (Pre-exercise configuration) -->
       <section id="testSetupView">
@@ -139,77 +146,69 @@
           <h2>Kiểm Tra & Luyện Tập Từ Vựng</h2>
         </div>
         <div class="practice-setup-card">
-          <div class="setup-grid">
-
-            <!-- 1. Dạng Luyện (Trắc nghiệm, Ghép câu, Điền từ, Mưa Từ) -->
-            <div class="setup-field">
-              <label class="setup-field-label">
-                Dạng Luyện Kiểm Tra
-              </label>
-              <span class="setup-field-desc" id="setupTestTypeDesc">Chọn hình thức kiểm tra bạn muốn thực hiện</span>
-              <div class="chip-selector" id="setupTestTypeGroup">
-                <button type="button" class="chip-btn active" data-type="quiz">Trắc Nghiệm</button>
-                <button type="button" class="chip-btn" data-type="scramble">Ghép Câu</button>
-                <button type="button" class="chip-btn" data-type="fill-blank">Điền Từ</button>
-                <button type="button" class="chip-btn" data-type="word-rain">Mưa Từ</button>
-              </div>
-            </div>
-
-            <!-- 2. Lộ Trình Bài Học -->
-            <div class="setup-field">
-              <label class="setup-field-label">
-                Lộ Trình Bài Học
-              </label>
-              <span class="setup-field-desc" id="setupTestStatusDesc">Chọn trạng thái học và chặng trong lộ trình</span>
-              <div class="chip-selector" id="setupTestStatusGroup">
-                <button type="button" class="chip-btn active" data-status="all">Tất cả</button>
-                <button type="button" class="chip-btn" data-status="due">Cần ôn (SRS)</button>
-                <button type="button" class="chip-btn" data-status="learned">Đã học</button>
-                <button type="button" class="chip-btn" data-status="unlearned">Chưa học</button>
-                <button type="button" class="chip-btn" data-status="mistakes">Từ sai</button>
-              </div>
-              <select class="custom-select" id="setupTestStage" aria-label="Chọn chặng lộ trình">
-                <option value="all">Tất cả 10 chặng (880 từ vựng)</option>
-              </select>
-            </div>
-
-            <!-- 3. Số Lượng Câu Hỏi (ẩn với Mưa Từ) -->
-            <div class="setup-field" id="setupTestCountField">
-              <label class="setup-field-label">
-                Số Lượng Câu Hỏi
-              </label>
-              <span class="setup-field-desc">Thời lượng phù hợp với thời gian học</span>
-              <div class="chip-selector" id="setupTestCountGroup">
-                <button type="button" class="chip-btn active" data-count="10">10 câu</button>
-                <button type="button" class="chip-btn" data-count="20">20 câu</button>
-                <button type="button" class="chip-btn" data-count="30">30 câu</button>
-                <button type="button" class="chip-btn" data-count="all">Tất cả</button>
-              </div>
-            </div>
-
-            <!-- 4. Chi Tiết Kiểu Bài Luyện -->
-            <div class="setup-field" id="setupTestSubmodeField">
-              <label class="setup-field-label" id="setupTestSubmodeLabel">
-                Kiểu Đặt Câu Hỏi
-              </label>
-              <span class="setup-field-desc" id="setupTestSubmodeDesc">Tập trung nhận diện nghĩa hoặc từ vựng</span>
-              <div class="chip-selector" id="setupTestSubmodeGroup">
-                <!-- Sẽ được cập nhật động dựa theo Dạng Luyện -->
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Setup Footer Action -->
-          <div class="setup-footer">
-            <p class="help-note" id="setupTestRankNote" hidden></p>
-            <button class="setup-btn-start" id="btnStartTest">
-              <span id="btnStartTestText">Bắt Đầu Làm Bài Trắc Nghiệm</span>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
+          <!-- Dạng luyện: ảnh màn chơi thật (images/practice/, chụp lại bằng scripts/e2e/practice-shots.mjs) -->
+          <div class="setup-types" id="setupTestTypeGroup" role="radiogroup" aria-label="Dạng luyện">
+            <button type="button" class="setup-type active" data-type="quiz" role="radio" aria-checked="true">
+              <span class="setup-type-shot"><img src="images/practice/quiz.png" alt="" width="390" height="844" loading="lazy"></span>
+              <span class="setup-type-name">Trắc Nghiệm</span>
+            </button>
+            <button type="button" class="setup-type" data-type="scramble" role="radio" aria-checked="false">
+              <span class="setup-type-shot"><img src="images/practice/scramble.png" alt="" width="390" height="844" loading="lazy"></span>
+              <span class="setup-type-name">Ghép Câu</span>
+            </button>
+            <button type="button" class="setup-type" data-type="fill-blank" role="radio" aria-checked="false">
+              <span class="setup-type-shot"><img src="images/practice/fill-blank.png" alt="" width="390" height="844" loading="lazy"></span>
+              <span class="setup-type-name">Điền Từ</span>
+            </button>
+            <button type="button" class="setup-type" data-type="word-rain" role="radio" aria-checked="false">
+              <span class="setup-type-shot"><img src="images/practice/word-rain.png" alt="" width="390" height="844" loading="lazy"></span>
+              <span class="setup-type-name">Mưa Từ</span>
             </button>
           </div>
+
+          <div class="setup-rows">
+            <div class="setup-row">
+              <span class="setup-row-label">Từ Vựng</span>
+              <div class="setup-row-ctl">
+                <div class="setup-seg" id="setupTestStatusGroup" role="radiogroup" aria-label="Trạng thái từ">
+                  <button type="button" class="active" data-status="all" role="radio" aria-checked="true">Tất cả</button>
+                  <button type="button" data-status="due" role="radio" aria-checked="false">Cần ôn</button>
+                  <button type="button" data-status="learned" role="radio" aria-checked="false">Đã học</button>
+                  <button type="button" data-status="unlearned" role="radio" aria-checked="false">Chưa học</button>
+                  <button type="button" data-status="mistakes" role="radio" aria-checked="false">Từ sai</button>
+                </div>
+                <select class="custom-select" id="setupTestStage" aria-label="Chọn chặng lộ trình">
+                  <option value="all">Tất cả 10 chặng</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Ẩn với Mưa Từ (lượt 2 phút) -->
+            <div class="setup-row" id="setupTestCountField">
+              <span class="setup-row-label">Số Câu</span>
+              <div class="setup-row-ctl">
+                <div class="setup-seg" id="setupTestCountGroup" role="radiogroup" aria-label="Số câu">
+                  <button type="button" class="active" data-count="10" role="radio" aria-checked="true">10</button>
+                  <button type="button" data-count="20" role="radio" aria-checked="false">20</button>
+                  <button type="button" data-count="30" role="radio" aria-checked="false">30</button>
+                  <button type="button" data-count="all" role="radio" aria-checked="false">Tất cả</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kiểu hỏi / chế độ chơi: vẽ theo dạng luyện; ẩn khi chỉ có một lựa chọn (Điền Từ) -->
+            <div class="setup-row" id="setupTestSubmodeField">
+              <span class="setup-row-label" id="setupTestSubmodeLabel">Kiểu Hỏi</span>
+              <div class="setup-row-ctl">
+                <div class="setup-seg" id="setupTestSubmodeGroup" role="radiogroup" aria-label="Kiểu hỏi"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="help-note setup-rank-note" id="setupTestRankNote" hidden></p>
+          <button class="setup-btn-start" id="btnStartTest">
+            <span id="btnStartTestText">Bắt Đầu Trắc Nghiệm</span>
+          </button>
         </div>
       </section>
 

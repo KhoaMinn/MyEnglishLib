@@ -98,7 +98,6 @@ export class DuelRainEngine extends WordRainEngine {
     this.timeLeft = DUEL_SECONDS;
     this.running = false;
     this.paused = false;
-    this.invalidTyping = false;
     this.resultShown = false;
 
     // kỷ lục đội (thanh tiến tới kỷ lục của engine gốc)
@@ -174,6 +173,7 @@ export class DuelRainEngine extends WordRainEngine {
     if (this.score !== prev) this.animateScore();
     this.updateRecord();
     this.updateTeamHud();
+    this.updateCombo();
     return this.score - prev;
   }
 
@@ -186,17 +186,15 @@ export class DuelRainEngine extends WordRainEngine {
         ${avatarHtml(this.meInfo.name, this.meInfo.photo)}
         ${avatarHtml(this.mate.name, this.mate.photo)}
       </span>
-      <span class="wr-score"><span class="wr-score-label">Điểm đội:</span> <strong id="wrScore">0</strong></span>`;
-    const hud = this.container.querySelector('.wr-hud');
-    hud.insertAdjacentHTML('afterend', `
-      <div class="wr-record" id="wrRecord">
-        <div class="wr-record-track"><div class="wr-record-fill" id="wrRecordFill"></div></div>
-        <span class="wr-record-label" id="wrRecordLabel"></span>
-      </div>
-      <div class="wr-team-split" id="wrTeamSplit"></div>`);
+      <span class="wr-score"><span class="wr-score-label">Điểm đội</span> <strong id="wrScore">0</strong></span>
+      <span class="wr-combo" id="wrCombo" hidden></span>
+      <span class="wr-record" id="wrRecord"></span>`;
+    // Dòng góp của từng người: ngay dưới HUD, vẫn trong khung chơi
+    this.container.querySelector('.wr-hud')
+      .insertAdjacentHTML('afterend', '<div class="wr-team-split" id="wrTeamSplit"></div>');
   }
 
-  /** Góp của từng người + số thẻ đội để lỡ (dòng nhỏ dưới thanh kỷ lục) */
+  /** Góp của từng người + số thẻ đội để lỡ (dòng nhỏ dưới HUD) */
   updateTeamHud() {
     const box = this.container.querySelector('#wrTeamSplit');
     if (!box || !this.tally) return;
@@ -207,7 +205,7 @@ export class DuelRainEngine extends WordRainEngine {
       <span class="wr-split-miss">Lỡ: ${this.tally.missed.length}</span>`;
   }
 
-  // Kỷ lục đội: thanh chuyển vàng + nảy, mốc combo chỉ có tiếng (không che khung chơi)
+  // Kỷ lục đội: dòng kỷ lục chuyển vàng + nảy, mốc combo chỉ có tiếng (không che khung chơi)
   celebrate() {
     if (this.recordToBeat > 0 && !this.recordBroken && this.score > this.recordToBeat) {
       this.recordBroken = true;
@@ -269,7 +267,7 @@ export class DuelRainEngine extends WordRainEngine {
       // vị trí tính thẳng từ thời gian trận (không cộng dồn) nên không lệch giữa hai máy;
       // chạm vạch thì đứng lại chờ thêm một chút (lượt phá của đồng đội có thể đang trên đường về)
       t.y = Math.min(v * ((elapsedMs - t.spawnMs) / 1000) - t.h, floorY - t.h - TILE_SHADOW);
-      t.el.style.transform = `translate(${t.x}px, ${t.y}px)`;
+      t.el.style.translate = `${t.x}px ${t.y}px`;
       const bottom = t.y + t.h + TILE_SHADOW;
       if (!t.danger && bottom > floorY - 60) {
         t.danger = true;
@@ -307,21 +305,6 @@ export class DuelRainEngine extends WordRainEngine {
     const lanes = this.laneCount();
     this.lanesByCount[lanes] ||= duelLanes(this.room.seed, DUEL_TILE_COUNT, lanes);
     this.createTile(item, () => this.lanesByCount[lanes][k], { k, spawnMs });
-  }
-
-  // Enter sai khi chơi chung: báo sai nhưng KHÔNG tự đặt combo đội về 0 (combo tính từ chuỗi lượt phá)
-  onEnter() {
-    if (!this.running) return;
-    const n = normalizeAnswer(this.input.value);
-    if (!n) return;
-    const matches = this.matchingTiles(n);
-    if (matches.length) {
-      this.answerTile(matches[0]);
-      return;
-    }
-    this.shakeInput();
-    this.playSfx('wrong');
-    this.input.select();
   }
 
   // ---------------------------------------------------------------- khoá thẻ / đang gõ

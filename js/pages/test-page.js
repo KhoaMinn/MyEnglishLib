@@ -20,6 +20,15 @@ import { DuelLobby } from '../engines/duel-lobby.js';
 import { showNotificationModal, showToast } from '../components/notification-modal.js';
 import { TOTAL_STAGES, CHECKPOINT_QUESTION_COUNT, DEFAULT_QUESTION_COUNT } from '../core/progress/policy.js';
 
+/** Đánh dấu nút đang chọn trong một nhóm: class active + aria-checked (nhóm là role=radiogroup) */
+function markActive(buttons, isActive) {
+  buttons.forEach(btn => {
+    const on = isActive(btn);
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+}
+
 const MAX_ACTIVE_TEST_CHARS = 200000; // ~200 KB: trên mức này không lưu bài dở
 
 class TestPageApp {
@@ -36,33 +45,33 @@ class TestPageApp {
     this.submodesConfig = {
       quiz: {
         typeDesc: 'Chọn nghĩa đúng trong 4 đáp án.',
-        label: 'Kiểu Đặt Câu Hỏi',
+        label: 'Kiểu Hỏi',
         desc: 'Anh → Việt, Việt → Anh, hoặc xen kẽ',
-        btnText: 'Bắt Đầu Làm Bài Trắc Nghiệm',
+        btnText: 'Bắt Đầu Trắc Nghiệm',
         unit: 'câu trắc nghiệm',
         modes: [
-          { mode: 'mixed', label: 'Hỗn hợp cả hai' },
-          { mode: 'en_to_vi', label: 'Từ Anh ➔ Nghĩa Việt' },
-          { mode: 'vi_to_en', label: 'Nghĩa Việt ➔ Từ Anh' }
+          { mode: 'mixed', label: 'Xen kẽ' },
+          { mode: 'en_to_vi', label: 'Anh ➔ Việt' },
+          { mode: 'vi_to_en', label: 'Việt ➔ Anh' }
         ]
       },
       scramble: {
         typeDesc: 'Sắp xếp các từ thành câu ví dụ hoàn chỉnh.',
-        label: 'Kiểu Đặt Câu Hỏi',
+        label: 'Kiểu Hỏi',
         desc: 'Anh → Việt, Việt → Anh, hoặc xen kẽ',
         btnText: 'Bắt Đầu Ghép Câu',
         unit: 'câu ghép',
         modes: [
-          { mode: 'mixed', label: 'Xáo trộn ngẫu nhiên' },
-          { mode: 'vi_to_en', label: 'Dịch Việt ➔ Anh' },
-          { mode: 'en_to_vi', label: 'Dịch Anh ➔ Việt' }
+          { mode: 'mixed', label: 'Xen kẽ' },
+          { mode: 'vi_to_en', label: 'Việt ➔ Anh' },
+          { mode: 'en_to_vi', label: 'Anh ➔ Việt' }
         ]
       },
       'fill-blank': {
         typeDesc: 'Chọn từ đúng điền vào chỗ trống.',
-        label: 'Kiểu Đặt Câu Hỏi',
+        label: 'Kiểu Hỏi',
         desc: 'Mỗi câu có 4 đáp án A, B, C, D',
-        btnText: 'Bắt Đầu Luyện Điền Từ',
+        btnText: 'Bắt Đầu Điền Từ',
         unit: 'câu hỏi điền từ',
         modes: [
           { mode: '4choices', label: 'Trắc nghiệm 4 lựa chọn (A, B, C, D)' }
@@ -70,13 +79,13 @@ class TestPageApp {
       },
       'word-rain': {
         typeDesc: 'Gõ từ tiếng Anh trước khi nghĩa chạm đáy. Mỗi lượt 2 phút.',
-        label: 'Chế Độ Chơi',
+        label: 'Chế Độ',
         desc: 'Chơi một mình hoặc cùng người khác',
-        btnText: 'Bắt Đầu Chơi Mưa Từ',
+        btnText: 'Bắt Đầu Mưa Từ',
         unit: 'từ',
         modes: [
-          { mode: 'solo', label: 'Chơi Một Mình' },
-          { mode: 'duel', label: 'Chơi Chung 2 Người' }
+          { mode: 'solo', label: 'Một Mình' },
+          { mode: 'duel', label: 'Chung 2 Người' }
         ]
       }
     };
@@ -224,28 +233,43 @@ class TestPageApp {
       stageSelect.value = 'all';
       this.currentStage = 'all';
     }
+    this.renderStatusCounts();
+  }
+
+  /** Số từ ngay trong nút trạng thái (Cần ôn 24, Từ sai 18…), theo dạng bài + chặng đang chọn */
+  renderStatusCounts() {
+    const loaded = this.allWords.length > 0;
+    document.querySelectorAll('#setupTestStatusGroup [data-status]').forEach(btn => {
+      const status = btn.dataset.status;
+      let small = btn.querySelector('small');
+      if (!loaded || status === 'all') { small?.remove(); return; }
+      const n = selectWords(this.allWords, { type: this.currentType, status, stage: this.currentStage }, {
+        filterByStatus: (list, s) => storage.filterWordsByStatus(list, s)
+      }).length;
+      if (!small) { small = document.createElement('small'); btn.append(small); }
+      small.textContent = n;
+    });
+  }
+
+  /** Đồng bộ nút đang chọn của cả bốn nhóm với state hiện tại */
+  syncSetupButtons() {
+    const q = sel => document.querySelectorAll(sel);
+    markActive(q('#setupTestTypeGroup [data-type]'), b => b.dataset.type === this.currentType);
+    markActive(q('#setupTestStatusGroup [data-status]'), b => b.dataset.status === this.currentStatus);
+    markActive(q('#setupTestCountGroup [data-count]'), b => b.dataset.count === String(this.currentCount));
+    markActive(q('#setupTestSubmodeGroup [data-mode]'), b => b.dataset.mode === this.currentSubmode);
   }
 
   populateSetupControls() {
-    // 1. Trạng thái học (Tất cả, Đã học, Chưa học)
-    document.querySelectorAll('#setupTestStatusGroup .chip-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.status === this.currentStatus);
-    });
-
-    // 2. Lộ trình bài học (Stages)
+    this.syncSetupButtons();
     this.renderStageOptions();
   }
 
   renderSubmodes() {
     const cfg = this.submodesConfig[this.currentType] || this.submodesConfig.quiz;
-    const descEl = document.getElementById('setupTestSubmodeDesc');
     const groupEl = document.getElementById('setupTestSubmodeGroup');
     const labelEl = document.getElementById('setupTestSubmodeLabel');
-    const typeDescEl = document.getElementById('setupTestTypeDesc');
-
-    if (descEl) descEl.textContent = cfg.desc;
     if (labelEl) labelEl.textContent = cfg.label;
-    if (typeDescEl) typeDescEl.textContent = cfg.typeDesc;
     if (!groupEl) return;
 
     const validModes = cfg.modes.map(m => m.mode);
@@ -253,33 +277,33 @@ class TestPageApp {
       this.currentSubmode = validModes[0];
     }
 
-    groupEl.innerHTML = cfg.modes.map(m => `
-      <button type="button" class="chip-btn ${m.mode === this.currentSubmode ? 'active' : ''}" data-mode="${m.mode}">
-        ${escapeHtml(m.label)}
-      </button>
-    `).join('');
+    // Chỉ một lựa chọn (Điền Từ) → ẩn cả hàng
+    const field = document.getElementById('setupTestSubmodeField');
+    if (field) field.hidden = cfg.modes.length < 2;
+    groupEl.setAttribute('aria-label', cfg.label);
 
-    groupEl.querySelectorAll('.chip-btn').forEach(btn => {
+    groupEl.innerHTML = cfg.modes.map(m =>
+      `<button type="button" role="radio" data-mode="${m.mode}">${escapeHtml(m.label)}</button>`).join('');
+    this.syncSetupButtons();
+
+    groupEl.querySelectorAll('[data-mode]').forEach(btn => {
       btn.addEventListener('click', () => {
-        groupEl.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
         this.currentSubmode = btn.dataset.mode;
+        this.syncSetupButtons();
         this.updateLivePreview();
       });
     });
   }
 
   bindEvents() {
-    // 1. Dạng luyện chính (quiz | scramble | fill-blank)
-    const typeBtns = document.querySelectorAll('#setupTestTypeGroup .chip-btn');
-    typeBtns.forEach(btn => {
-      if (btn.dataset.type === this.currentType) btn.classList.add('active');
-      else btn.classList.remove('active');
+    this.syncSetupButtons();
 
+    // 1. Dạng luyện (quiz | scramble | fill-blank | word-rain)
+    document.querySelectorAll('#setupTestTypeGroup [data-type]').forEach(btn => {
+      btn.title = this.submodesConfig[btn.dataset.type]?.typeDesc || '';
       btn.addEventListener('click', () => {
-        typeBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
         this.currentType = btn.dataset.type;
+        this.syncSetupButtons();
         this.isCheckpoint = false; // đổi thiết lập thủ công -> không còn là checkpoint
         this.renderSubmodes();
         this.renderStageOptions();
@@ -288,12 +312,10 @@ class TestPageApp {
     });
 
     // 2. Trạng thái học change
-    const statusBtns = document.querySelectorAll('#setupTestStatusGroup .chip-btn');
-    statusBtns.forEach(btn => {
+    document.querySelectorAll('#setupTestStatusGroup [data-status]').forEach(btn => {
       btn.addEventListener('click', () => {
-        statusBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
         this.currentStatus = btn.dataset.status;
+        this.syncSetupButtons();
         this.isCheckpoint = false;
         this.renderStageOptions();
         this.updateLivePreview();
@@ -305,17 +327,15 @@ class TestPageApp {
     stageSelect?.addEventListener('change', (e) => {
       this.currentStage = e.target.value;
       this.isCheckpoint = false;
+      this.renderStatusCounts();
       this.updateLivePreview();
     });
 
     // 4. Số lượng câu hỏi
-    const countBtns = document.querySelectorAll('#setupTestCountGroup .chip-btn');
-    countBtns.forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.count === String(this.currentCount));
+    document.querySelectorAll('#setupTestCountGroup [data-count]').forEach(btn => {
       btn.addEventListener('click', () => {
-        countBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
         this.currentCount = parseCount(btn.dataset.count);
+        this.syncSetupButtons();
         this.isCheckpoint = false;
         this.updateLivePreview();
       });
@@ -342,21 +362,9 @@ class TestPageApp {
       }
     });
 
-    // 5. Đổi thiết lập bài
+    // Đổi thiết lập: chuyển thẳng về màn thiết lập (showSetupView tự bỏ bài đang làm dở)
     document.getElementById('btnReconfigTest')?.addEventListener('click', () => {
-      if (this.hasActiveUnfinishedTest()) {
-        this.showConfirmModal({
-          title: 'Đổi Thiết Lập Bài?',
-          desc: 'Bài cũ chưa xong. Hủy để thiết lập bài mới?',
-          confirmText: 'Hủy & Tạo Bài Mới',
-          cancelText: 'Tiếp Tục Làm Bài',
-          onConfirm: () => {
-            this.showSetupView();
-          }
-        });
-      } else {
-        this.showSetupView();
-      }
+      this.showSetupView();
     });
   }
 
@@ -470,8 +478,10 @@ class TestPageApp {
     if (countField) countField.hidden = this.currentType === 'word-rain';
 
     // Giải thích trạng thái học đang chọn ("Cần ôn", "Từ sai"… không tự nói nghĩa)
-    const statusDesc = document.getElementById('setupTestStatusDesc');
-    if (statusDesc) statusDesc.textContent = statusHelp(this.currentStatus);
+    // Nghĩa của "Cần ôn", "Từ sai"… hiện khi rê chuột lên nút
+    document.querySelectorAll('#setupTestStatusGroup [data-status]').forEach(btn => {
+      btn.title = statusHelp(btn.dataset.status);
+    });
 
     // Báo trước lượt Mưa Từ một mình có lên bảng xếp hạng không (trước đây chỉ biết ở màn kết quả)
     const rankNote = document.getElementById('setupTestRankNote');
@@ -601,15 +611,7 @@ class TestPageApp {
       // Synchronize setup UI inputs
       const stageSelect = document.getElementById('setupTestStage');
       if (stageSelect) stageSelect.value = this.currentStage;
-      document.querySelectorAll('#setupTestTypeGroup .chip-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.type === this.currentType);
-      });
-      document.querySelectorAll('#setupTestStatusGroup .chip-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.status === this.currentStatus);
-      });
-      document.querySelectorAll('#setupTestCountGroup .chip-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.count === String(this.currentCount));
-      });
+      this.syncSetupButtons();
       this.renderStageOptions();
       this.renderSubmodes();
 

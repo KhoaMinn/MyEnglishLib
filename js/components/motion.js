@@ -1,18 +1,18 @@
 // ==========================================================================
 // MYENGLISHLIB - HOẠT ẢNH: TIỆN ÍCH TRÌNH DUYỆT
 // withViewTransition: chuyển câu/màn liền mạch (View Transitions API), trình
-// duyệt cũ hoặc máy "giảm chuyển động" thì đổi ngay. countUp: số đếm lên rồi
+// duyệt cũ hoặc đã tắt "Chuyển Động Mượt" thì đổi ngay. countUp: số đếm lên rồi
 // "đáp" xuống. CSS (keyframes, token lò xo) ở cuối css/style.css.
 // ==========================================================================
 
-import { prefersReducedMotion } from './particles.js';
+import { motionOff } from './particles.js';
 
 /**
  * Chạy `update` (vẽ lại DOM) bên trong một View Transition nếu được.
  * Lưu ý: khi có transition, `update` chạy ở frame sau, không chạy ngay.
  */
 export function withViewTransition(update) {
-  if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function' || prefersReducedMotion()) {
+  if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function' || motionOff()) {
     update();
     return;
   }
@@ -27,7 +27,7 @@ export function withViewTransition(update) {
 
 /**
  * Đếm `el` từ 0 lên `to` (số nguyên) trong `duration` ms, xong thì thêm class đáp xuống.
- * Không phải số hoặc máy "giảm chuyển động" thì hiện ngay.
+ * Không phải số hoặc đã tắt "Chuyển Động Mượt" thì hiện ngay.
  */
 export function countUp(el, to, { duration = 900, landClass = 'is-landed', onDone } = {}) {
   const target = Number(to);
@@ -36,7 +36,7 @@ export function countUp(el, to, { duration = 900, landClass = 'is-landed', onDon
     if (landClass) el.classList.add(landClass);
     if (typeof onDone === 'function') onDone();
   };
-  if (!el || !Number.isFinite(target) || target <= 0 || prefersReducedMotion() || typeof requestAnimationFrame !== 'function') {
+  if (!el || !Number.isFinite(target) || target <= 0 || motionOff() || typeof requestAnimationFrame !== 'function') {
     if (el) finish();
     return;
   }

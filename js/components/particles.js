@@ -4,22 +4,20 @@
 // đạt được gì đó (style guide §4.3). Mức Hạt theo chuỗi đúng do
 // js/core/motion/feedback.js quyết định; file này chỉ vẽ.
 // Hạt nằm trên lớp .fx-layer cố định (CSS ở cuối css/style.css), chỉ animate
-// transform/opacity. Tự bỏ qua khi máy bật "giảm chuyển động".
+// transform/opacity. Tự bỏ qua khi tắt công tắc "Chuyển Động Mượt" (menu tài khoản).
 // ==========================================================================
 
-import { answerBurst as answerBurstRule, isLowEndDevice, scaleForDevice } from '../core/motion/feedback.js';
+import { answerBurst as answerBurstRule } from '../core/motion/feedback.js';
+import { motionPref } from '../core/motion/motion-pref.js';
 
 const SHAPES = {
   star: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>',
   heart: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.3 4.5 6.2 4.5c2.3 0 3.8 1.3 5.8 3.5 2-2.2 3.5-3.5 5.8-3.5 3.9 0 5.8 4.1 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>'
 };
 
-export function prefersReducedMotion() {
-  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
-
-export function isLowEnd() {
-  return typeof navigator !== 'undefined' && isLowEndDevice(navigator.hardwareConcurrency);
+/** Công tắc "Chuyển Động Mượt" đang tắt? (mặc định bật, xem js/core/motion/motion-pref.js) */
+export function motionOff() {
+  return !motionPref.isOn();
 }
 
 /**
@@ -33,7 +31,7 @@ export function burstAt(x, y, {
   count = 12, distance = 60, colors = ['--accent-green', '--accent-yellow'],
   shape = null, shapeEvery = 1, wave = false, spreadX = 1, rise = 0
 } = {}) {
-  if (typeof document === 'undefined' || prefersReducedMotion() || count <= 0) return;
+  if (typeof document === 'undefined' || motionOff() || count <= 0) return;
   const layer = document.createElement('div');
   layer.className = 'fx-layer';
   layer.setAttribute('aria-hidden', 'true');
@@ -82,13 +80,13 @@ export function burstAt(x, y, {
 export function burstFrom(el, opts = {}) {
   if (!el || typeof el.getBoundingClientRect !== 'function') return;
   const r = el.getBoundingClientRect();
-  const spreadX = opts.spreadX ?? Math.min(1.6, Math.max(1, r.width / Math.max(r.height, 1) / 2.5));
+  const spreadX = opts.spreadX ?? Math.min(1.2, Math.max(1, r.width / Math.max(r.height, 1) / 2.5));
   burstAt(r.left + r.width / 2, r.top + r.height / 2, { ...opts, spreadX });
 }
 
 /** Trả lời đúng: Hạt mạnh dần theo chuỗi đúng liên tiếp (tính cả câu này). */
 export function answerBurst(el, streak = 1) {
-  const rule = answerBurstRule(streak, { lowEnd: isLowEnd() });
+  const rule = answerBurstRule(streak);
   burstFrom(el, {
     count: rule.count,
     distance: rule.distance,
@@ -101,10 +99,10 @@ export function answerBurst(el, streak = 1) {
 
 /** Bấm "Đã Nhớ": ngôi sao vàng/màu chủ đạo. */
 export function starBurst(el) {
-  burstFrom(el, { count: scaleForDevice(10, isLowEnd()), distance: 66, colors: ['--accent-yellow', '--primary-blue'], shape: 'star', spreadX: 1.2 });
+  burstFrom(el, { count: 10, distance: 66, colors: ['--accent-yellow', '--primary-blue'], shape: 'star', spreadX: 1.2 });
 }
 
 /** Thả tim yêu thích: vài trái tim nhỏ bay lên. */
 export function heartBurst(el) {
-  burstFrom(el, { count: scaleForDevice(8, isLowEnd()), distance: 44, colors: ['--primary-blue', '--action-blue'], shape: 'heart', spreadX: 1, rise: 18 });
+  burstFrom(el, { count: 8, distance: 44, colors: ['--primary-blue', '--action-blue'], shape: 'heart', spreadX: 1, rise: 18 });
 }
