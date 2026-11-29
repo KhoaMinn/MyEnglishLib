@@ -136,7 +136,7 @@ class LeaderboardController {
   // Tên + nhãn "(Bạn)" (khách đã tên "Bạn" thì không thêm)
   nameHtml(user) {
     const you = user.isCurrentUser && !user.isGuest ? ' <span class="tag-you">(Bạn)</span>' : '';
-    return `${escapeHtml(user.displayName)}${you}`;
+    return `<span class="name-text">${escapeHtml(user.displayName)}</span>${you}`;
   }
 
   // Document Firestore -> hàng hiển thị. Định danh theo doc id (KHÔNG tin field `uid` trong body).
@@ -483,7 +483,7 @@ class LeaderboardController {
         <div class="podium-user-name" title="${escapeHtml(user.displayName)}">${this.nameHtml(user)}</div>
         <div class="podium-user-tag ${this.formatActivityStatus(user).isOnline ? 'status-online' : 'status-offline'}">
           <span class="status-indicator-dot"></span>
-          <span>${this.formatActivityStatus(user).text}</span>
+          <span class="status-text">${this.formatActivityStatus(user).text}</span>
         </div>
 
         <div class="podium-main-stat">
@@ -540,7 +540,7 @@ class LeaderboardController {
             <span class="row-name">${this.nameHtml(user)}</span>
             <span class="row-badge ${this.formatActivityStatus(user).isOnline ? 'status-online' : 'status-offline'}">
               <span class="status-indicator-dot"></span>
-              ${this.formatActivityStatus(user).text}
+              <span class="status-text">${this.formatActivityStatus(user).text}</span>
             </span>
           </div>
         </div>

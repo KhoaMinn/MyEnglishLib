@@ -123,6 +123,7 @@
 
 .podium-column {
   flex: 1;
+  min-width: 0;
   max-width: 220px;
   display: flex;
   flex-direction: column;
@@ -210,14 +211,26 @@
 }
 
 .podium-user-name {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
   font-size: 16px;
   font-weight: 700;
   color: #0f1114;
   margin-bottom: 2px;
-  max-width: 180px;
+  max-width: min(180px, 100%);
+  white-space: nowrap;
+}
+
+/* Tên dài: cắt bằng "…" trên một dòng, nhãn "(Bạn)" luôn còn */
+.name-text {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.tag-you {
+  flex-shrink: 0;
 }
 
 .podium-gold .podium-user-name {
@@ -225,27 +238,36 @@
   color: var(--primary-text);
 }
 
-.podium-user-tag {
-  font-size: 11.5px;
-  font-weight: 600;
-  display: inline-flex;
+/* Trạng thái hoạt động: chữ trần một dòng (không pill) */
+.podium-user-tag,
+.row-badge {
+  display: flex;
   align-items: center;
-  justify-content: center;
   gap: 6px;
-  padding: 3px 10px;
-  border-radius: 9999px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.podium-user-tag {
+  justify-content: center;
   margin-bottom: 8px;
-  transition: all 0.2s ease;
+}
+
+.status-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .podium-user-tag.status-online {
   color: #15803d;
-  background: #dcfce7;
 }
 
 .podium-user-tag.status-offline {
   color: #64748b;
-  background: #f1f5f9;
 }
 
 .status-indicator-dot {
@@ -402,6 +424,11 @@
   align-items: center;
   gap: 14px;
   flex: 1;
+  min-width: 0;
+}
+
+.row-avatar-box {
+  flex-shrink: 0;
 }
 
 .avatar-circle-sm {
@@ -430,12 +457,16 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .row-name {
+  display: flex;
+  align-items: baseline;
   font-size: 15px;
   font-weight: 700;
   color: #0f1114;
+  white-space: nowrap;
 }
 
 .tag-you {
@@ -443,15 +474,6 @@
   font-size: 12px;
   font-weight: 700;
   margin-left: 4px;
-}
-
-.row-badge {
-  font-size: 11.5px;
-  color: #64748b;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
 }
 
 .row-badge.status-online {
@@ -463,6 +485,8 @@
 }
 
 .row-stat-primary {
+  flex-shrink: 0;
+  white-space: nowrap;
   font-size: 15px;
   color: var(--primary-text);
   text-align: right;
@@ -531,7 +555,11 @@
 
   .podium-user-name {
     font-size: 13px;
-    max-width: 100px;
+    max-width: 100%;
+  }
+
+  .podium-gold .podium-user-name {
+    font-size: 15px;
   }
 
   .podium-main-stat strong {
@@ -553,6 +581,28 @@
 
   .row-sub-stats {
     display: none;
+  }
+
+  .leaderboard-row {
+    padding: 12px 14px;
+  }
+
+  .row-rank {
+    width: 34px;
+    flex-shrink: 0;
+  }
+
+  .row-user {
+    gap: 10px;
+  }
+
+  .row-stat-primary {
+    min-width: 0;
+    margin-left: 8px;
+  }
+
+  .podium-user-tag {
+    font-size: 11px;
   }
 }
 

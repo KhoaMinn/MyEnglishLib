@@ -117,11 +117,11 @@ export function activityStatus(user, now = Date.now()) {
   }
   if (isOnline(user, now)) return { isOnline: true, text: 'Đang hoạt động' };
   const mins = minutesSinceActive(user, now);
-  if (mins === null) return { isOnline: false, text: 'Hoạt động gần đây' };
-  if (mins < 60) return { isOnline: false, text: `Hoạt động ${mins} phút trước` };
+  if (mins === null) return { isOnline: false, text: 'Gần đây' };
+  if (mins < 60) return { isOnline: false, text: `${mins} phút trước` };
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return { isOnline: false, text: `Hoạt động ${hours} giờ trước` };
-  return { isOnline: false, text: `Hoạt động ${Math.floor(hours / 24)} ngày trước` };
+  if (hours < 24) return { isOnline: false, text: `${hours} giờ trước` };
+  return { isOnline: false, text: `${Math.floor(hours / 24)} ngày trước` };
 }
 
 // ---- Throttle ----

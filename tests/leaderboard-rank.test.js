@@ -219,8 +219,8 @@ test('activityStatus: current user has one consistent status', () => {
 
 test('activityStatus: other users by last activity', () => {
   assert.equal(activityStatus({ lastActive: NOW - MIN }, NOW).isOnline, true);
-  assert.equal(activityStatus({ lastActive: NOW - 11 * MIN }, NOW).text, 'Hoạt động 11 phút trước');
-  assert.equal(activityStatus({ lastActive: NOW - 3 * 60 * MIN }, NOW).text, 'Hoạt động 3 giờ trước');
-  assert.equal(activityStatus({ lastActive: NOW - 50 * 60 * MIN }, NOW).text, 'Hoạt động 2 ngày trước');
-  assert.equal(activityStatus({}, NOW).text, 'Hoạt động gần đây');
+  assert.equal(activityStatus({ lastActive: NOW - 11 * MIN }, NOW).text, '11 phút trước');
+  assert.equal(activityStatus({ lastActive: NOW - 3 * 60 * MIN }, NOW).text, '3 giờ trước');
+  assert.equal(activityStatus({ lastActive: NOW - 50 * 60 * MIN }, NOW).text, '2 ngày trước');
+  assert.equal(activityStatus({}, NOW).text, 'Gần đây');
 });
