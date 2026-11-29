@@ -300,7 +300,7 @@ Dùng lại class có sẵn trước khi viết CSS mới.
 - **`.setup-grid svg { display: none !important }`**: icon trong setup field bị ẩn có chủ đích.
 - **Class chết** (giữ lại từ bản Mochi gốc, đang `display: none !important`): `.mochi-hero-banner`, `.mochi-footer`, `.pill-bar`, `.brand-icon`, `.brand-title-group span`. Site không có hero và footer.
 - **Không dùng `?v=`** trong `<script src>`, `<link href>` hay `import`: cùng một module nạp dưới hai URL sẽ chạy hai lần (từng làm `auth.js` khởi tạo hai lần). Độ mới do header `no-cache` trong `firebase.json` lo.
-- **Biến chưa định nghĩa**: `--text-dark`, `--card-bg`, `--radius-card` đang được dùng nhưng không khai báo ở đâu. Dùng `--text-primary`, `--white`, `--radius-pill` thay thế.
+- **Biến chưa định nghĩa**: `--text-dark`, `--card-bg` đang được dùng nhưng không khai báo ở đâu. Dùng `--text-primary`, `--white` thay thế. Không có `--radius-card`: khung câu của bài luyện dùng `--radius-round`.
 - **Header dính đầu trang** (`position: sticky; top: 0; z-index: 900` — dưới modal/toast ≥1000, nên phần tử mới cần nổi trên header phải có z-index cao hơn; không đặt `overflow: hidden` lên tổ tiên của header, nếu không sticky mất tác dụng); trên mobile bottom nav là `fixed`, `.app-shell` có `padding-bottom` để tránh bị che — phần tử `fixed` mới ở đáy màn hình phải tính đến 64px này.
 
 ---
@@ -336,7 +336,7 @@ Số liệu đo ngày 2026-11-28. Đây là hiện trạng cần dọn dần, **
 | 4 | Inline style trong HTML và template JS | Trung bình | 56 thuộc tính `style=""` trong 9 file HTML; ~240 chỗ trong JS (nhiều nhất: `mistakes-page.js` 51, `test-page.js` 27, các engine 20+) |
 | 5 | Thang font-size phân mảnh | Trung bình | 30 giá trị khác nhau, gồm nhiều số lẻ (13.5, 14.5, 12.5, 15.5, 11.5, 9.5, 8.5) |
 | 6 | Bo góc viết cứng | Thấp | 4, 6, 9, 10, 14, 18, 20, 28px cạnh các token |
-| 7 | Biến CSS chưa định nghĩa | Trung bình | `--text-dark` (3 chỗ CSS + JS), `--card-bg`, `--radius-card` (fill-blank, scramble) → rơi về giá trị mặc định của trình duyệt |
+| 7 | Biến CSS chưa định nghĩa | Trung bình | `--text-dark` (3 chỗ CSS + JS), `--card-bg` → rơi về giá trị mặc định của trình duyệt. (`--radius-card` ở fill-blank, scramble đã đổi sang `--radius-round`) |
 | 8 | Breakpoint không thống nhất | Thấp | 12 media query khác nhau (380, 440, 480, 600, 640, 768, 820, 900, 1060…) |
 | 9 | Accessibility | Trung bình | Chỉ dropdown có `:focus-visible`; 7 chỗ `outline: none`; không có `prefers-reduced-motion`; `aria-*` rất ít (0 ở index, leaderboard, mistakes) |
 | 10 | ~~`confirm()` của trình duyệt~~ | Đã xử lý | Modal riêng `#testConfirmModal` của `test.html` (kèm `confirm()` dự phòng) đã thay bằng `showNotificationModal` |
