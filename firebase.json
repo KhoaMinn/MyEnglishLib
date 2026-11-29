@@ -1,6 +1,7 @@
 {
   "firestore": {
-    "rules": "firestore.rules"
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
   },
   "hosting": {
     "public": ".",
@@ -9,8 +10,8 @@
       "*.md",
       ".firebaserc",
       "**/.*",
-      ".git/**",
       "**/.*/**",
+      ".git/**",
       "**/node_modules/**",
       "tests/**",
       "scripts/**",
@@ -19,12 +20,13 @@
       "package.json",
       "package-lock.json",
       "firestore.rules",
+      "firestore.indexes.json",
       "docs/**",
       "*.ps1"
     ],
     "headers": [
       {
-        "source": "**/*.@(html|js|mjs|css|json)",
+        "source": "**/*.@(html|js|mjs|css|json|webmanifest)",
         "headers": [
           {
             "key": "Cache-Control",

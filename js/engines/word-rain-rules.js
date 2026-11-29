@@ -96,3 +96,144 @@ export function hintOf(word, typed = '') {
   const { done, rest } = fillHint(word, typed);
   return done + rest;
 }
+
+// ==========================================================================
+// ĐẤU 2 NGƯỜI — lịch thẻ tất định: hai máy cùng seed + cùng giờ bắt đầu thì thấy
+// cùng một màn mưa (cùng từ, cùng thứ tự, cùng làn) mà không cần đồng bộ vị trí.
+// ==========================================================================
+
+export const DUEL_SECONDS = 120;          // một trận
+export const DUEL_FALL_SECONDS = 12;      // tốc độ cố định "Vừa" để công bằng
+export const DUEL_SPAWN_MS = 3000;        // cứ 3 giây ra một thẻ (≈ 4 thẻ cùng lúc)
+export const DUEL_COUNTDOWN_MS = 4000;    // đếm ngược trước khi mưa bắt đầu
+export const DUEL_TILE_COUNT = Math.ceil((DUEL_SECONDS * 1000) / DUEL_SPAWN_MS);
+
+/** PRNG mulberry32: cùng seed → cùng dãy số trên mọi máy */
+export function seededRandom(seed) {
+  let a = seed >>> 0;
+  return function next() {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Xáo trộn tất định (Fisher–Yates với seededRandom), không đổi mảng gốc */
+export function seededShuffle(items, seed) {
+  const rand = seededRandom(seed);
+  const out = items.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/**
+ * Làn của từng thẻ (0..lanes-1), thẻ sau không cùng làn với thẻ ngay trước.
+ * Mỗi máy tự tính theo số làn của mình (điện thoại 2 làn, máy tính 3 làn).
+ */
+export function duelLanes(seed, count, lanes) {
+  const rand = seededRandom((seed ^ 0x9E3779B9) >>> 0);
+  const out = [];
+  for (let k = 0; k < count; k++) {
+    let lane = Math.floor(rand() * lanes);
+    if (lanes > 1 && k > 0 && lane === out[k - 1]) lane = (lane + 1 + Math.floor(rand() * (lanes - 1))) % lanes;
+    out.push(lane);
+  }
+  return out;
+}
+
+/** Thẻ thứ k của trận: từ nào và xuất hiện lúc nào (ms kể từ lúc mưa bắt đầu) */
+export function duelTile(k, wordIds) {
+  return { k, wordId: wordIds[k % wordIds.length], spawnMs: k * DUEL_SPAWN_MS };
+}
+
+/** Tổng điểm và số thẻ mỗi người từ danh sách lượt giành thẻ [{uid, points}] */
+export function duelTally(claims, uids) {
+  const tally = Object.fromEntries(uids.map(u => [u, { score: 0, words: 0 }]));
+  claims.forEach(c => {
+    if (!tally[c.uid]) return;
+    tally[c.uid].score += Number(c.points) || 0;
+    tally[c.uid].words += 1;
+  });
+  return tally;
+}
+
+/**
+ * Thẻ k được coi là LỠ khi tới mốc này (ms kể từ lúc mưa bắt đầu) mà chưa ai phá:
+ * lúc chạm đáy + một khoảng chờ cho lượt phá đang trên đường về server.
+ */
+export const DUEL_MISS_GRACE_MS = 900;
+export function duelTileDeadline(k) {
+  return k * DUEL_SPAWN_MS + DUEL_FALL_SECONDS * 1000 + DUEL_MISS_GRACE_MS;
+}
+
+/** Vào lại lượt đang chơi dở chỉ khi còn ít nhất chừng này thời gian */
+export const DUEL_REJOIN_MIN_LEFT_MS = 8000;
+
+/** Thời gian còn lại của lượt (ms, giờ server), tính cả đếm ngược; ≤ 0 = đã hết giờ */
+export function duelTimeLeftMs(startedAtMs, nowMs) {
+  return startedAtMs + DUEL_COUNTDOWN_MS + DUEL_SECONDS * 1000 - nowMs;
+}
+
+/** Người chơi vừa rời (tải lại trang, lỡ đóng tab) còn vào lại được lượt này không */
+export function canRejoinDuel(startedAtMs, nowMs) {
+  return Number.isFinite(startedAtMs) && startedAtMs > 0
+    && duelTimeLeftMs(startedAtMs, nowMs) >= DUEL_REJOIN_MIN_LEFT_MS;
+}
+
+/**
+ * Điểm đội TẤT ĐỊNH từ chuỗi lượt phá thẻ — hai máy có cùng dữ liệu thì ra cùng kết quả.
+ * Duyệt thẻ theo thứ tự k: thẻ có người phá → combo+1, điểm = wordPoints(từ, combo);
+ * thẻ đã quá hạn (duelTileDeadline) mà không ai phá → lỡ, combo về 0; thẻ còn đang rơi → bỏ qua.
+ * Không dùng `points` máy gửi lên, nên không ai tự khai điểm được.
+ *
+ * @param {{ claims: Map<number,{uid:string}>|Array<{k:number,uid:string}>, uids: string[],
+ *           wordOf: (k:number) => string|null, elapsedMs: number }} input
+ *   elapsedMs: thời gian trận đã trôi qua (dùng ∞ hoặc ≥ hết trận khi chốt kết quả)
+ * @returns {{ score, words, combo, bestCombo, perUser: Object<string,{score,words}>, missed: number[] }}
+ */
+export function teamTally({ claims, uids, wordOf, elapsedMs }) {
+  const byK = claims instanceof Map ? claims : new Map(claims.map(c => [c.k, c]));
+  const perUser = Object.fromEntries(uids.map(u => [u, { score: 0, words: 0 }]));
+  const endMs = DUEL_SECONDS * 1000;
+  let score = 0, words = 0, combo = 0, bestCombo = 0;
+  const missed = [];
+  for (let k = 0; k < DUEL_TILE_COUNT; k++) {
+    const word = wordOf(k);
+    if (!word) continue;
+    const claim = byK.get(k);
+    if (claim && perUser[claim.uid]) {
+      combo++;
+      bestCombo = Math.max(bestCombo, combo);
+      const pts = wordPoints(word, combo, 1);
+      score += pts;
+      words++;
+      perUser[claim.uid].score += pts;
+      perUser[claim.uid].words++;
+      continue;
+    }
+    // chỉ tính lỡ cho thẻ đã quá hạn VÀ chạm đáy trước khi hết giờ (thẻ còn rơi lúc hết giờ không tính)
+    const deadline = duelTileDeadline(k);
+    if (elapsedMs >= deadline && deadline - DUEL_MISS_GRACE_MS <= endMs) {
+      combo = 0;
+      missed.push(k);
+    }
+  }
+  return { score, words, combo, bestCombo, perUser, missed };
+}
+
+/**
+ * Đồng đội có đang giữ thẻ k không. Hai người cùng giữ một thẻ: mốc giờ server bắt đầu giữ
+ * sớm hơn thắng; bằng nhau → chủ phòng thắng. `lockAtMs` của mình là ước tính giờ server
+ * (Date.now() + offset) cho tới khi server xác nhận, nên không bao giờ là "vô cực".
+ */
+export function mateHoldsTile(k, mine, mate, iAmHost) {
+  if (k == null || mate.k !== k) return false;
+  if (mine.k !== k) return true;
+  if (mate.lockAtMs !== mine.lockAtMs) return mate.lockAtMs < mine.lockAtMs;
+  return !iAmHost;
+}

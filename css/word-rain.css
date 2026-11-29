@@ -175,10 +175,6 @@
   box-shadow: none;
 }
 
-.wr-icon-btn.is-off {
-  color: var(--text-muted);
-}
-
 .wr-icon-btn:focus-visible {
   outline: none;
   box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.16);
@@ -496,10 +492,10 @@
   color: var(--text-primary);
   padding: 12px 20px;
   background: var(--white);
-  border: 2px solid var(--theme-card-border);
+  border: none;
   border-radius: var(--radius-pill);
   box-shadow: 0 4px 0 0 var(--theme-interactive-shadow);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: box-shadow 0.15s ease;
 }
 
 .wr-input::placeholder {
@@ -509,8 +505,7 @@
 
 .wr-input:focus {
   outline: none;
-  border-color: var(--primary-blue);
-  box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.16);
+  box-shadow: 0 4px 0 0 var(--primary-blue);
 }
 
 .wr-input:disabled {
@@ -518,7 +513,7 @@
 }
 
 .wr-input.is-wrong {
-  border-color: #dc2626;
+  box-shadow: 0 4px 0 0 #dc2626;
   animation: wrShake 0.35s ease;
 }
 
@@ -526,14 +521,6 @@
   0%, 100% { translate: 0; }
   25% { translate: -8px; }
   75% { translate: 8px; }
-}
-
-.wr-help {
-  text-align: center;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-muted);
-  margin: 12px 0 0;
 }
 
 /* ---------- Màn kết quả ---------- */
@@ -547,6 +534,8 @@
   border-radius: var(--radius-round);
   box-shadow: var(--shadow-card);
   padding: 32px;
+  max-width: 560px;
+  margin: 0 auto;
   animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
@@ -598,34 +587,23 @@
   animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
+/* Số liệu một hàng ngay dưới điểm: số đậm + nhãn nhỏ */
 .wr-result-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-bottom: 24px;
-}
-
-.wr-result-stats div {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 12px 8px;
-  background: var(--theme-subtle-bg);
-  border-radius: var(--radius-pill);
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0 0 24px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
 }
 
 .wr-result-stats strong {
-  font-size: 20px;
+  margin-right: 5px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--text-primary);
-}
-
-.wr-result-stats span {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-muted);
-  text-align: center;
 }
 
 /* Bảng xếp hạng: section phẳng, tách bằng dashed divider */
@@ -641,32 +619,6 @@
   color: var(--secondary-blue);
   text-align: center;
   margin-bottom: 16px;
-}
-
-.wr-champion {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-body);
-  background: #fef3c7;
-  border-radius: var(--radius-pill);
-  padding: 10px 16px;
-  margin-bottom: 12px;
-  text-align: center;
-}
-
-.wr-champion strong {
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.wr-champion-icon {
-  display: inline-flex;
-  color: #d97706;
-  flex-shrink: 0;
 }
 
 .wr-rank-list {
@@ -835,8 +787,7 @@
 
 .wr-missed-head {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
   flex-wrap: wrap;
   font-size: 15px;
@@ -846,27 +797,22 @@
 }
 
 .wr-missed-tag {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: #dc2626;
-  background: #fee2e2;
-  padding: 3px 10px;
-  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
 }
 
+/* Danh sách chữ hai cột: từ bên trái, nghĩa bên phải, không thẻ nền */
 .wr-missed-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 8px;
 }
 
 .wr-missed-item {
   display: flex;
-  flex-direction: column;
-  padding: 8px 12px;
-  background: #fee2e2;
-  border-radius: var(--radius-md);
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
 }
 
 .wr-missed-item strong {
@@ -876,9 +822,10 @@
 }
 
 .wr-missed-item span {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--text-body);
+  color: var(--text-muted);
+  text-align: right;
 }
 
 .wr-result-actions {
@@ -886,6 +833,391 @@
   justify-content: center;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   CHƠI CHUNG 2 NGƯỜI (js/engines/duel-lobby.js + duel-rain.js)
+   Màu: mình = màu chủ đạo theme, đồng đội = biến --wr-mate (cam; xanh ngọc ở theme cam/vàng/be).
+   ========================================================================== */
+
+/* ---------- Phòng chờ: một khung duy nhất, bên trong phẳng ---------- */
+.wr-lobby {
+  width: min(560px, 100%);
+  margin: 0 auto;
+  padding: 24px 0 60px;
+}
+
+.wr-lobby-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px;
+  background: var(--white);
+  border-radius: var(--radius-round);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.wr-lobby-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.wr-lobby-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-blue);
+}
+
+.wr-lobby-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.wr-lobby-desc {
+  margin: 0;
+  max-width: 420px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-body);
+}
+
+.wr-lobby-scope {
+  margin: -4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.wr-lobby-section {
+  width: 100%;
+  padding-top: 20px;
+  border-top: 2px dashed var(--theme-subtle-border);
+  text-align: left;
+}
+
+.wr-lobby-section-title {
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--secondary-blue);
+}
+
+.wr-room-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wr-room-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--theme-subtle-bg);
+  border-radius: var(--radius-pill);
+}
+
+.wr-room-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wr-room-info strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wr-room-info span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.wr-room-join {
+  flex-shrink: 0;
+}
+
+/* ba chấm chờ */
+.wr-waiting-dots {
+  display: inline-flex;
+  gap: 8px;
+  height: 56px;
+  align-items: center;
+}
+
+.wr-waiting-dots span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--primary-blue);
+  animation: wrDot 1.2s ease-in-out infinite;
+}
+
+.wr-waiting-dots span:nth-child(2) { animation-delay: 0.15s; }
+.wr-waiting-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes wrDot {
+  0%, 80%, 100% { opacity: 0.3; scale: 0.8; }
+  40% { opacity: 1; scale: 1.15; }
+}
+
+/* ---------- Trong lượt chơi ---------- */
+/* Màu đồng đội: cam; theme có màu chủ đạo cam/vàng/be thì đổi sang xanh ngọc để vẫn phân biệt */
+.wr-wrapper,
+.wr-result {
+  --wr-mate: #d97706;
+  --wr-mate-strong: #b45309;
+  --wr-mate-bg: #fef3c7;
+  --wr-mate-soft: #fffbeb;
+  --wr-mate-shadow: #fde68a;
+}
+
+[data-theme="apricot-orange"] .wr-wrapper,
+[data-theme="apricot-orange"] .wr-result,
+[data-theme="peach"] .wr-wrapper,
+[data-theme="peach"] .wr-result,
+[data-theme="chamomile"] .wr-wrapper,
+[data-theme="chamomile"] .wr-result,
+[data-theme="cream-sand"] .wr-wrapper,
+[data-theme="cream-sand"] .wr-result {
+  --wr-mate: #0d9488;
+  --wr-mate-strong: #0f766e;
+  --wr-mate-bg: #ccfbf1;
+  --wr-mate-soft: #f0fdfa;
+  --wr-mate-shadow: #99f6e4;
+}
+
+/* hai avatar chồng nhau + điểm đội trên HUD */
+.wr-team-avatars {
+  display: inline-flex;
+  align-items: center;
+}
+
+.wr-team-avatars .wr-avatar + .wr-avatar {
+  margin-left: -10px;
+  box-shadow: 0 0 0 2px var(--white);
+}
+
+/* góp của từng người dưới thanh kỷ lục: mình = màu chủ đạo, đồng đội = cam */
+.wr-team-split {
+  display: flex;
+  gap: 16px;
+  margin: -4px 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.wr-split-me {
+  color: var(--primary-blue);
+}
+
+.wr-split-mate {
+  color: var(--wr-mate);
+}
+
+.wr-split-miss {
+  margin-left: auto;
+}
+
+/* thẻ mình vừa gõ đúng, đang chờ server xác nhận */
+.wr-tile.is-claiming {
+  background: #dcfce7;
+  border-color: #16a34a;
+  box-shadow: 0 3px 0 0 #bbf7d0;
+  animation: wrClaimPulse 0.5s ease-in-out infinite alternate;
+}
+
+.wr-tile.is-claiming .wr-tile-text,
+.wr-tile.is-claiming .wr-tile-hint {
+  color: #16a34a;
+}
+
+@keyframes wrClaimPulse {
+  from { scale: 1; }
+  to { scale: 1.06; }
+}
+
+/* thẻ đồng đội đang giữ (đang gõ): viền cam nét đứt, chữ họ gõ hiện cam trên gợi ý, mình không gõ vào được */
+.wr-tile.is-mate-typing {
+  background: var(--wr-mate-soft);
+  border-style: dashed;
+  border-color: var(--wr-mate);
+  box-shadow: 0 3px 0 0 var(--wr-mate-shadow);
+}
+
+.wr-tile.is-mate-typing .wr-hint-done {
+  color: var(--wr-mate-strong);
+}
+
+.wr-mate-tag {
+  display: none;
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--white);
+  background: var(--wr-mate);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.wr-tile.is-mate-typing .wr-mate-tag {
+  display: block;
+}
+
+/* "Uyên đang gõ thẻ này" khi đồng đội giữ mất thẻ mình đang gõ dở */
+.wr-lock-tag {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--wr-mate-strong);
+  background: var(--wr-mate-bg);
+  border-radius: var(--radius-full);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 4;
+  animation: wrFadeHold 1.2s linear forwards;
+}
+
+/* thẻ đồng đội phá: cam, nảy rồi mờ như thẻ của mình */
+.wr-tile.is-taken {
+  animation: wrHit 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  background: var(--wr-mate-bg);
+  border-color: var(--wr-mate);
+  box-shadow: 0 3px 0 0 var(--wr-mate-shadow);
+  z-index: 2;
+}
+
+.wr-tile.is-taken .wr-tile-text,
+.wr-tile.is-taken .wr-tile-hint,
+.wr-tile.is-taken .wr-hint-done {
+  color: var(--wr-mate-strong);
+}
+
+.wr-score-pop.is-mate .wr-score-pop-points {
+  font-size: 24px;
+  color: var(--wr-mate);
+  text-shadow: 0 3px 0 var(--wr-mate-shadow);
+}
+
+.wr-score-pop.is-mate .wr-score-pop-combo {
+  display: none;
+}
+
+/* ---------- Kết quả trận ---------- */
+.wr-duel-board {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.wr-duel-player {
+  position: relative;
+  flex: 1;
+  max-width: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 20px 12px 16px;
+  background: var(--theme-subtle-bg);
+  border-radius: var(--radius-pill);
+}
+
+.wr-avatar.is-lg {
+  width: 52px;
+  height: 52px;
+  font-size: 20px;
+}
+
+.wr-duel-name {
+  max-width: 100%;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wr-duel-name em {
+  font-style: normal;
+  color: var(--text-muted);
+}
+
+.wr-duel-score {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.wr-duel-words {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.wr-duel-vs {
+  align-self: center;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.wr-duel-invite {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--wr-mate-strong);
+  padding: 4px 0;
+}
+
+.wr-duel-invite[hidden] {
+  display: none;
+}
+
+.wr-duel-invite span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Phòng chờ: lượt đang chơi dở → Vào Lại (cùng kiểu với lời mời chơi tiếp) */
+.wr-duel-invite.wr-rejoin {
+  width: 100%;
+  margin-bottom: 0;
+  text-align: left;
 }
 
 /* ---------- Responsive ---------- */
@@ -913,18 +1245,10 @@
     padding: 20px 16px;
   }
 
-  .wr-result-stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .wr-result-actions .btn-3d-primary,
   .wr-result-actions .btn-3d-secondary,
   .wr-login-prompt .btn-3d-primary {
     width: 100%;
-  }
-
-  .wr-help {
-    display: none;
   }
 
   /* HUD gọn một hàng: điểm + combo bên trái, đồng hồ + 2 nút bên phải */
@@ -980,6 +1304,36 @@
   .wr-record-track {
     height: 8px;
   }
+
+  .wr-lobby-card {
+    padding: 24px 16px;
+  }
+
+  .wr-room-row {
+    flex-wrap: wrap;
+  }
+
+  .wr-room-join {
+    width: 100%;
+  }
+
+  .wr-team-avatars .wr-avatar {
+    width: 26px;
+    height: 26px;
+  }
+
+  .wr-team-split {
+    gap: 10px;
+    font-size: 12px;
+  }
+
+  .wr-duel-board {
+    gap: 8px;
+  }
+
+  .wr-duel-score {
+    font-size: 24px;
+  }
 }
 
 /* Màn rất hẹp (≤360px): bỏ chữ "Điểm:", chỉ giữ con số */
@@ -1022,6 +1376,15 @@
     display: none;
   }
 
+  .wr-tile.is-taken {
+    animation: wrFadeHold 0.9s linear forwards;
+  }
+
+  .wr-tile.is-claiming,
+  .wr-waiting-dots span {
+    animation: none;
+  }
+
   .wr-timer.is-tick {
     animation: none;
   }
@@ -1059,6 +1422,8 @@
 }
 
 [data-theme="chamomile"] .wr-icon-btn,
+[data-theme="chamomile"] .wr-lobby-section-title,
+[data-theme="chamomile"] .wr-split-me,
 [data-theme="chamomile"] .wr-speed-btn[data-speed="normal"],
 [data-theme="chamomile"] .wr-countdown,
 [data-theme="chamomile"] .wr-result-score,
@@ -1068,6 +1433,8 @@
 [data-theme="chamomile"] .wr-avatar-fallback,
 [data-theme="chamomile"] .wr-result-badge:not(.is-new),
 [data-theme="coral-pink"] .wr-icon-btn,
+[data-theme="coral-pink"] .wr-lobby-section-title,
+[data-theme="coral-pink"] .wr-split-me,
 [data-theme="coral-pink"] .wr-speed-btn[data-speed="normal"],
 [data-theme="coral-pink"] .wr-countdown,
 [data-theme="coral-pink"] .wr-result-score,
@@ -1077,6 +1444,8 @@
 [data-theme="coral-pink"] .wr-avatar-fallback,
 [data-theme="coral-pink"] .wr-result-badge:not(.is-new),
 [data-theme="cream-sand"] .wr-icon-btn,
+[data-theme="cream-sand"] .wr-lobby-section-title,
+[data-theme="cream-sand"] .wr-split-me,
 [data-theme="cream-sand"] .wr-speed-btn[data-speed="normal"],
 [data-theme="cream-sand"] .wr-countdown,
 [data-theme="cream-sand"] .wr-result-score,
@@ -1086,6 +1455,8 @@
 [data-theme="cream-sand"] .wr-avatar-fallback,
 [data-theme="cream-sand"] .wr-result-badge:not(.is-new),
 [data-theme="apricot-orange"] .wr-icon-btn,
+[data-theme="apricot-orange"] .wr-lobby-section-title,
+[data-theme="apricot-orange"] .wr-split-me,
 [data-theme="apricot-orange"] .wr-speed-btn[data-speed="normal"],
 [data-theme="apricot-orange"] .wr-countdown,
 [data-theme="apricot-orange"] .wr-result-score,
