@@ -9,6 +9,8 @@ import { escapeHtml } from '../utils/sanitize.js';
 import { storage } from '../core/storage.js';
 import { starBurst } from '../components/particles.js';
 import { SRS_STAGE_KEY } from '../core/practice/flashcard-resume.js';
+import { flashcardOutcome } from '../core/practice/flashcard-view.js';
+import { flashcardCompletionAction } from '../core/practice/flashcard-completion.js';
 import { ICONS } from '../utils/icons.js';
 
 // Sau mỗi lần chấm/chuyển thẻ, bỏ qua thao tác trong khoảng ngắn này: nút của thẻ kế hiện
@@ -16,11 +18,15 @@ import { ICONS } from '../utils/icons.js';
 const CARD_INPUT_GUARD_MS = 300;
 
 export class FlashcardController {
-  /** @param {{ onPickStage?: () => void }} [opts] onPickStage: nút "Chọn Chặng" ở trạng thái trống */
-  constructor(containerElement, onProgressChange, { onPickStage = null } = {}) {
+  /**
+   * @param {{ onPickStage?: () => void, getDueCount?: () => number }} [opts]
+   *   onPickStage: nút "Chọn Chặng" ở trạng thái trống; getDueCount: số từ còn đến hạn (màn hoàn thành Ôn Hôm Nay)
+   */
+  constructor(containerElement, onProgressChange, { onPickStage = null, getDueCount = null } = {}) {
     this.container = containerElement;
     this.onProgressChange = onProgressChange;
     this.onPickStage = onPickStage;
+    this.getDueCount = getDueCount;
     this.wordsList = [];
     this.currentIndex = 0;
     this.isFlipped = false;
@@ -28,6 +34,7 @@ export class FlashcardController {
     this.currentStage = '1';
     this._keyHandler = null;
     this._ignoreInputUntil = 0;
+    this._viewCounted = false;   // thẻ đang hiện đã ghi 'view' chưa (reset mỗi lần vẽ thẻ)
     this.bindKeyboardShortcuts();
   }
 
@@ -59,6 +66,15 @@ export class FlashcardController {
     }
   }
 
+  /** Thay danh sách mà không đổi thẻ đang xem: giữ vị trí, mặt đang lật và lượt 'view' đã ghi. */
+  replaceWords(words) {
+    this.wordsList = words || [];
+    if (this.currentIndex >= this.wordsList.length) this.currentIndex = Math.max(0, this.wordsList.length - 1);
+    const viewCounted = this._viewCounted;
+    this.render();
+    this._viewCounted = viewCounted;
+  }
+
   notifyProgress() {
     if (typeof this.onProgressChange === 'function') {
       this.onProgressChange({
@@ -82,8 +98,12 @@ export class FlashcardController {
   }
 
   flipCard() {
+    if (this.isCompleted || !this.getCurrentWord()) return;   // màn hoàn thành / trống không có thẻ để lật
     this.isFlipped = !this.isFlipped;
     sfx.key();
+    // Thẻ chỉ tính khi người học thấy mặt sau (lần lật đầu của thẻ này); lướt qua thẻ úp không ghi gì
+    const outcome = flashcardOutcome('flip', { showingBack: this.isFlipped, viewCounted: this._viewCounted });
+    if (this.recordCard(this.getCurrentWord(), outcome)) this._viewCounted = true;
     const flipper = this.container.querySelector('.card-flipper');
     if (flipper) {
       if (this.isFlipped) {
@@ -98,12 +118,24 @@ export class FlashcardController {
   rateCard(word, remembered) {
     // Màn hoàn thành không có thẻ: phím 1/2 không được chấm lại từ cuối
     if (!word || this.isCompleted || !this.acceptCardInput()) return;
-    storage.recordWordInteraction(word.id, remembered ? 'correct' : 'wrong', { source: 'flashcard' });
+    this.recordCard(word, flashcardOutcome(remembered ? 'remembered' : 'forgot'), { source: 'flashcard' });
     if (remembered) {
       sfx.hit();
       starBurst(this.container.querySelector('#btnSrsRemembered'));   // trước khi vẽ thẻ kế (nút còn trên màn)
     }
     this.goNext();
+  }
+
+  /** Ghi outcome (của flashcardOutcome) vào tiến độ của từ; null thì bỏ qua. true khi đã ghi. */
+  recordCard(word, outcome, details) {
+    if (!word || !outcome) return false;
+    try {
+      storage.recordWordInteraction(word.id, outcome, details);
+      return true;
+    } catch (e) {
+      console.warn('[Flashcard] Lỗi recordWordInteraction:', e);
+      return false;
+    }
   }
 
   /** false khi thao tác đến quá sát lần chấm/chuyển thẻ trước (chạm đúp); true thì mở khoá lượt kế. */
@@ -176,11 +208,15 @@ export class FlashcardController {
   showStageCompletion() {
     // Ôn Hôm Nay không phải một chặng: chữ theo ngữ cảnh ôn, nút kiểm tra mở bài ôn từ đến hạn như banner ở Tiến Trình
     const isReview = this.currentStage === SRS_STAGE_KEY;
+    // Ôn Hôm Nay: chấm xong thì từ hết đến hạn → hết từ thì nút chính về Tiến Trình (flashcard-completion.js)
+    const stillDue = isReview ? Number(this.getDueCount?.()) || 0 : 0;
+    const action = flashcardCompletionAction(this.currentStage, stillDue);
     const desc = isReview
-      ? `Bạn đã ôn hết <strong>${this.wordsList.length}</strong> từ đến hạn hôm nay.`
+      ? (stillDue > 0
+        ? `Còn <strong>${stillDue}</strong> từ đến hạn chưa chấm. Làm <strong>Bài Kiểm Tra</strong> để ôn nốt nhé!`
+        : `Bạn đã ôn hết <strong>${this.wordsList.length}</strong> từ đến hạn hôm nay.`)
       : `Bạn đã học hết <strong>${this.wordsList.length}</strong> từ của <strong>Chặng ${escapeHtml(this.currentStage)}</strong>.<br>
           Làm <strong>Bài Kiểm Tra</strong> để củng cố nhé!`;
-    const testHref = isReview ? 'test.html?mode=srs&autostart=1' : `test.html?stage=${encodeURIComponent(this.currentStage)}`;
     const restartLabel = isReview ? 'Ôn Lại Từ Đầu' : 'Học Lại Chặng Này Từ Đầu';
     this.container.innerHTML = `
       <div class="flashcard-completion-card">
@@ -196,9 +232,9 @@ export class FlashcardController {
         </p>
 
         <div class="completion-actions-container">
-          <a href="${testHref}" class="btn-3d-primary completion-btn-main">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-            Làm Bài Kiểm Tra
+          <a href="${action.href}" class="btn-3d-primary completion-btn-main" id="btnFlashcardCompletionMain">
+            ${action.kind === 'test' ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>' : ''}
+            ${action.label}
           </a>
 
           <div>
@@ -239,12 +275,8 @@ export class FlashcardController {
       return;
     }
 
-    // Pha 1: Ghi nhận tương tác xem từ (từ mới -> learning)
-    try {
-      storage.recordWordInteraction(word.id, 'view');
-    } catch (e) {
-      console.warn('[Flashcard] Lỗi recordWordInteraction:', e);
-    }
+    // Vẽ thẻ không ghi gì: 'view' chỉ ghi khi lật sang mặt sau (flipCard, flashcard-view.js)
+    this._viewCounted = false;
 
     const progressPercent = Math.round(((this.currentIndex + 1) / this.wordsList.length) * 100);
     const isLastCard = this.currentIndex === this.wordsList.length - 1;
@@ -326,7 +358,7 @@ export class FlashcardController {
 
           ${isLastCard ? `
             <button class="btn-3d-green btn-card-nav btn-finish-stage" id="btnNextCard">
-              Kiểm Tra
+              ${this.currentStage === SRS_STAGE_KEY ? 'Hoàn Thành' : 'Kiểm Tra'}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
           ` : `

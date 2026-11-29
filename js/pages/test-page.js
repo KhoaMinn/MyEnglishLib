@@ -232,7 +232,7 @@ class TestPageApp {
       const count = counts.get(stg.stage) || 0;
       const suffix = (this.currentType === 'scramble' ? `${count} câu` : `${count} từ`) + stageStatusText;
       const countPart = loaded ? ` (${suffix})` : '';
-      optionsHtml.push(`<option value="${stg.stage}">Chặng ${stg.stage}: ${escapeHtml(stg.badge)}${countPart}</option>`);
+      optionsHtml.push(`<option value="${stg.stage}">${escapeHtml(stg.title)}${countPart}</option>`);
     });
 
     stageSelect.innerHTML = optionsHtml.join('');
