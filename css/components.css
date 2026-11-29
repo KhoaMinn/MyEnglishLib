@@ -1390,6 +1390,18 @@ html.has-active-test #testSetupView {
   box-shadow: 0 3px 0 0 #b71c1c !important;
 }
 
+/* Nút loa cạnh từ hỏi: hình 34px, vùng chạm 44px */
+.quiz-target-word .icon-btn {
+  position: relative;
+}
+
+.quiz-target-word .icon-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px; /* tính từ trong viền 1px */
+  border-radius: 50%;
+}
+
 .quiz-feedback-box {
   min-height: 48px;
   margin-bottom: 20px;
@@ -2141,6 +2153,17 @@ html.has-active-test #testSetupView {
   box-shadow: none;
   transition-duration: 0.15s, 0.15s, var(--motion-press), var(--motion-press);
   transition-timing-function: ease, ease, ease-out, ease-out;
+}
+
+/* Vùng chạm cao 44px (iPhone) mà không đổi bố cục: phủ cả lề 4px của thanh chọn */
+.setup-seg button {
+  position: relative;
+}
+
+.setup-seg button::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
 }
 
 .setup-seg button small {
@@ -3423,6 +3446,17 @@ html.motion-off .toggle-switch::after {
   background: none;
   border: 0;
   cursor: pointer;
+}
+
+/* Vùng chạm cao 44px mà dòng vẫn thấp như nút "Đổi Thiết Lập Bài" */
+.auto-advance-switch {
+  position: relative;
+}
+
+.auto-advance-switch::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
 }
 
 .auto-advance-switch[aria-checked="true"] {
