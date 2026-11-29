@@ -162,22 +162,30 @@ const ICON_SVG = {
 /**
  * Vừa làm xong: các khối hiện lần lượt (CSS .rs-enter), điểm đếm lên rồi "đáp" xuống,
  * xong thì tông "high" bắn pháo giấy hai góc + kèn, còn lại là hợp âm kết quả.
+ * Trả về stop(): màn kết quả bị thay (bấm "Ôn lại" ngay) thì không bắn nữa và gỡ pháo giấy đang rơi.
  */
 function celebrateResult(card, high) {
   card.classList.add('rs-enter');
   const num = card.querySelector('.rs-score-num');
+  let stopped = false;
+  let stopConfetti = null;
   Promise.all([import('../shared/sfx.js'), import('./motion.js'), high ? import('./confetti.js') : null])
     .then(([{ sfx }, { countUp }, confetti]) => {
+      if (stopped) return;
       if (!high) sfx.result();
       const finish = () => {
-        if (!high) return;
+        if (!high || stopped) return;
         sfx.fanfare();
-        confetti?.celebrate();
+        stopConfetti = confetti?.celebrate() || null;
       };
       if (num) countUp(num, num.textContent, { landClass: 'is-landed', onDone: finish });
       else finish();
     })
     .catch((err) => console.warn('Result screen celebrate error:', err));
+  return () => {
+    stopped = true;
+    if (typeof stopConfetti === 'function') stopConfetti();
+  };
 }
 
 function subtitleHtml(layout) {
@@ -308,7 +316,7 @@ export function renderResultScreen(container, input = {}, handlers = {}, { celeb
   const card = container.querySelector('.rs-card');
   // Vừa làm xong (không phải khôi phục kết quả cũ): tông "high" (≥ 80% / qua Checkpoint)
   // → kèn + pháo giấy, còn lại → hợp âm kết quả. Âm tự im khi tắt "Âm Hiệu Ứng".
-  if (celebrate && card) celebrateResult(card, layout.tone === 'high');
+  const stopCelebrate = celebrate && card ? celebrateResult(card, layout.tone === 'high') : null;
 
   const onClick = (event) => {
     const target = event.target;
@@ -328,6 +336,7 @@ export function renderResultScreen(container, input = {}, handlers = {}, { celeb
 
   return {
     destroy() {
+      if (stopCelebrate) stopCelebrate();
       if (!card) return;
       card.removeEventListener('click', onClick);
       if (card.parentNode === container) card.remove();
