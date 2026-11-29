@@ -3170,6 +3170,13 @@ html.has-active-test #testSetupView {
   transition: background 0.15s;
 }
 
+/* Màn cảm ứng: mỗi dòng đủ 44px để chạm */
+@media (pointer: coarse) {
+  .toggle-row {
+    min-height: 44px;
+  }
+}
+
 .toggle-row:hover {
   background: var(--theme-hover-bg);
 }
