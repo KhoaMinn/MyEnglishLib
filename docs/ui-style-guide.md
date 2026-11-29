@@ -260,7 +260,7 @@ Dùng lại class có sẵn trước khi viết CSS mới.
 | Ô tìm kiếm | `.search-input-wrapper` (+`.search-icon`, `.search-clear-btn`) | components.css |
 | Dropdown | `<select class="custom-select">` + [`custom-select.js`](../js/components/custom-select.js) tự thay bằng dropdown tuỳ biến. Menu rộng theo nội dung (ít nhất bằng nút, tối đa màn hình trừ 16px mỗi bên; tràn mép phải thì tự dịch sang trái), đóng khi cuộn trang hoặc đổi cỡ màn hình | components.css |
 | Quản lý menu mở/đóng | `registerDropdown`, `openDropdown`, `closeDropdown`, `closeAllDropdowns` (classic script dùng `window.MyDropdowns`) | [`dropdowns.js`](../js/components/dropdowns.js) |
-| Nút icon tròn | `.icon-btn` (+`.favorite.active`) | components.css |
+| Nút icon (loa, yêu thích) | `.icon-btn` (+`.favorite.active` đỏ `#dc2626`, `.btn-speak`/`.favorite` của từ đã thuộc xanh lá `#16a34a`): icon trần chỉ màu `--primary-text` (§1), không nền, không viền; ô 34px, vùng chạm 44px trên màn cảm ứng (`::after`); hover mờ nhẹ, bấm thu nhỏ, `:focus-visible` vòng mờ màu chủ đạo. Dùng ở Trắc Nghiệm, Từ điển, Sổ từ sai, Thẻ Nhớ | components.css |
 | Card từ vựng | `.vocab-grid > .vocab-card` (+`.learned`) | components.css |
 | Badge | `.badge-level.a1/.a2`, `.badge-pos`, `.hero-badge` | components.css / style.css |
 | Nút đáp án | `.quiz-options-grid > .quiz-option-btn` (+`.correct/.incorrect`) | components.css |

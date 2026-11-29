@@ -713,58 +713,56 @@ body:has(#flashcardContainer) .controls-panel {
   gap: 6px;
 }
 
+/* Nút icon (loa, yêu thích): icon trần, chỉ màu (§1), không nền tròn, không viền */
 .icon-btn {
+  position: relative;
   width: 34px;
   height: 34px;
+  padding: 0;
   border-radius: 50%;
   border: none;
-  background: var(--theme-subtle-bg);
+  background: none;
   color: var(--primary-text);
-  border: 1px solid var(--theme-subtle-border);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: opacity 0.15s ease, color 0.15s ease, transform var(--motion-release) var(--spring-fast);
 }
 
-/* Vùng bấm 44px trên màn cảm ứng, nút vẫn hiện 34px */
+/* Vùng bấm 44px trên màn cảm ứng, icon vẫn hiện trong ô 34px */
 @media (pointer: coarse) {
-  .icon-btn { position: relative; }
   .icon-btn::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
   .card-actions { gap: 10px; }
 }
 
 .icon-btn:hover {
-  background: var(--primary-blue);
-  color: var(--on-primary);
+  opacity: 0.75;
+}
+
+.icon-btn:active {
+  transform: scale(0.88);
+  transition-duration: var(--motion-press);
+}
+
+.icon-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.3);
 }
 
 .icon-btn.favorite.active {
-  color: #e74c3c;
-  background: #ffebee;
+  color: #dc2626;
 }
 
-/* Khi từ đã thuộc: đổi nút loa (btn-speak) theo tone màu xanh */
+/* Khi từ đã thuộc: nút loa theo tông xanh lá (§2.4) */
 .vocab-card.learned .icon-btn.btn-speak {
-  background: #dcfce7;
   color: #16a34a;
-  border-color: #86efac;
 }
 
-.vocab-card.learned .icon-btn.btn-speak:hover {
-  background: #16a34a;
-  color: #ffffff;
-  border-color: #16a34a;
-  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
-}
-
-/* Khi từ đã thuộc: khóa nút favorite thành huy hiệu tích xanh không cho click */
+/* Khi từ đã thuộc: khóa nút favorite thành dấu tích xanh không cho click */
 .vocab-card.learned .icon-btn.favorite,
 .icon-btn.favorite.learned {
-  background: #dcfce7 !important;
   color: #16a34a !important;
-  border-color: #86efac !important;
   cursor: default !important;
   pointer-events: none !important;
   opacity: 1 !important;
@@ -1418,15 +1416,11 @@ html.has-active-test #testSetupView {
   box-shadow: 0 3px 0 0 #b71c1c !important;
 }
 
-/* Nút loa cạnh từ hỏi: hình 34px, vùng chạm 44px */
-.quiz-target-word .icon-btn {
-  position: relative;
-}
-
+/* Nút loa cạnh từ hỏi: icon 34px, vùng chạm 44px (cả khi không phải màn cảm ứng) */
 .quiz-target-word .icon-btn::after {
   content: "";
   position: absolute;
-  inset: -6px; /* tính từ trong viền 1px */
+  inset: -5px;
   border-radius: 50%;
 }
 
