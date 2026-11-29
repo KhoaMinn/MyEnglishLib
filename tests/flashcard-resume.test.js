@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  SRS_STAGE_KEY, flashcardStartPosition, keepsFlashcardProgress
+  SRS_STAGE_KEY, flashcardStartPosition, keepsFlashcardProgress, refreshDueList
 } from '../js/core/practice/flashcard-resume.js';
 
 describe('flashcardStartPosition: chặng', () => {
@@ -44,5 +44,38 @@ describe('keepsFlashcardProgress', () => {
     assert.equal(keepsFlashcardProgress('1'), true);
     assert.equal(keepsFlashcardProgress(10), true);
     assert.equal(keepsFlashcardProgress(SRS_STAGE_KEY), false);
+  });
+});
+
+describe('refreshDueList: Ôn Hôm Nay sau sync', () => {
+  test('chưa chạm thẻ nào → lấy hẳn danh sách mới, vẽ lại từ đầu', () => {
+    assert.deepEqual(refreshDueList([1, 2], [3, 1, 2], { index: 0, flipped: false }), { ids: [3, 1, 2], changed: true, restart: true });
+  });
+
+  test('danh sách không đổi → không làm gì', () => {
+    assert.equal(refreshDueList([1, 2], [1, 2], { index: 0 }).changed, false);
+    assert.equal(refreshDueList([1, 2, 3], [3], { index: 1, flipped: true }).changed, false); // 2 đã chấm vẫn giữ, 3 vẫn ở sau
+  });
+
+  test('thẻ đầu đang lật → giữ thẻ đó, chỉ thay phần sau', () => {
+    assert.deepEqual(refreshDueList([1, 2], [1, 5, 2], { index: 0, flipped: true }), { ids: [1, 5, 2], changed: true, restart: false });
+    assert.deepEqual(refreshDueList([1, 2], [5], { index: 0, flipped: true }), { ids: [1, 5], changed: true, restart: false });
+  });
+
+  test('đang ở giữa → giữ các thẻ đã qua và thẻ hiện tại', () => {
+    // thẻ 1, 2 đã chấm (không còn đến hạn), đang ở 3; cloud thêm 9, bỏ 4
+    assert.deepEqual(refreshDueList([1, 2, 3, 4], [3, 9], { index: 2 }), { ids: [1, 2, 3, 9], changed: true, restart: false });
+  });
+
+  test('vị trí đã qua mà không có gì mới → không đổi', () => {
+    assert.equal(refreshDueList([1, 2, 3], [2, 3], { index: 1 }).changed, false);
+  });
+
+  test('màn hoàn thành → giữ danh sách', () => {
+    assert.deepEqual(refreshDueList([1, 2], [7], { index: 1, completed: true }), { ids: [1, 2], changed: false, restart: false });
+  });
+
+  test('danh sách đang rỗng (trạng thái trống) → nhận danh sách mới', () => {
+    assert.deepEqual(refreshDueList([], [4, 5]), { ids: [4, 5], changed: true, restart: true });
   });
 });

@@ -66,6 +66,15 @@ export class FlashcardController {
     }
   }
 
+  /** Thay danh sách mà không đổi thẻ đang xem: giữ vị trí, mặt đang lật và lượt 'view' đã ghi. */
+  replaceWords(words) {
+    this.wordsList = words || [];
+    if (this.currentIndex >= this.wordsList.length) this.currentIndex = Math.max(0, this.wordsList.length - 1);
+    const viewCounted = this._viewCounted;
+    this.render();
+    this._viewCounted = viewCounted;
+  }
+
   notifyProgress() {
     if (typeof this.onProgressChange === 'function') {
       this.onProgressChange({

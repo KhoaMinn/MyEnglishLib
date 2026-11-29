@@ -11,7 +11,7 @@ import { getVocabularyWords } from '../utils/data-loader.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
 import { showNotificationModal } from '../components/notification-modal.js';
-import { flashcardStartPosition, keepsFlashcardProgress } from '../core/practice/flashcard-resume.js';
+import { SRS_STAGE_KEY, flashcardStartPosition, keepsFlashcardProgress, refreshDueList } from '../core/practice/flashcard-resume.js';
 
 // Thẻ nhớ không có chế độ 'all': thiếu hoặc sai chặng → Chặng 1.
 const DEFAULT_FLASHCARD_STAGE = 1;
@@ -116,8 +116,7 @@ class FlashcardPageApp {
     const select = document.getElementById('selectFlashcardStage');
     if (!select) return;
 
-    const dueCount = storage.getDueReviewCount();
-    const srsOption = `<option value="srs">Ôn Hôm Nay (${dueCount} từ đến hạn)</option>`;
+    const srsOption = `<option value="srs">${this.srsOptionLabel()}</option>`;
 
     const counts = stageWordCounts(this.allWords);
     const stagesOptions = getStages().map(stg => `
@@ -138,6 +137,43 @@ class FlashcardPageApp {
       this.syncUrlToStage();
       this.filterWordsAndReload();
     });
+  }
+
+  srsOptionLabel() {
+    return `Ôn Hôm Nay (${storage.getDueReviewCount()} từ đến hạn)`;
+  }
+
+  updateCountBadge() {
+    const badge = document.getElementById('flashcardStageBadge');
+    if (badge) badge.textContent = `${this.currentWords.length} từ vựng`;
+  }
+
+  /**
+   * Đăng nhập / sync xong: cloud có thể thêm hoặc bớt từ đến hạn. Chỉ áp dụng cho Ôn Hôm Nay, và không
+   * úp lại thẻ đang lật: refreshDueList giữ thẻ đang xem, chỉ thay phần phía sau (flashcard-resume.js).
+   */
+  refreshDueReview() {
+    const select = document.getElementById('selectFlashcardStage');
+    const srsOpt = select?.querySelector('option[value="srs"]');
+    if (srsOpt) {
+      srsOpt.textContent = this.srsOptionLabel();
+      select.dispatchEvent(new Event('updateCustomSelect'));
+    }
+
+    const c = this.flashcardController;
+    if (this.currentStage !== SRS_STAGE_KEY || !c || !this.allWords?.length) return;
+    if (c.isCompleted) { c.showStageCompletion(); return; }   // nút chính đọc lại số từ còn đến hạn
+
+    const fresh = storage.filterWordsByStatus([...this.allWords], 'due');
+    const r = refreshDueList(this.currentWords.map(w => w.id), fresh.map(w => w.id),
+      { index: c.currentIndex, flipped: c.isFlipped, completed: c.isCompleted });
+    if (!r.changed) return;
+
+    const byId = new Map(this.allWords.map(w => [w.id, w]));
+    this.currentWords = r.ids.map(id => byId.get(id)).filter(Boolean);
+    this.updateCountBadge();
+    if (r.restart) c.setWords(this.currentWords, SRS_STAGE_KEY, 0, false);
+    else c.replaceWords(this.currentWords);
   }
 
   /** Ghi chặng đang chọn vào URL (không thêm lịch sử) để F5 / chia sẻ link mở đúng chặng đó. */
@@ -162,11 +198,7 @@ class FlashcardPageApp {
 
     this.currentWords = list;
 
-    // Update count badge
-    const badge = document.getElementById('flashcardStageBadge');
-    if (badge) {
-      badge.textContent = `${this.currentWords.length} từ vựng`;
-    }
+    this.updateCountBadge();
 
     if (this.flashcardController) {
       const savedStageData = this.flashcardState.stages?.[this.currentStage];
@@ -199,10 +231,11 @@ class FlashcardPageApp {
 function bootFlashcardPage() {
   const app = new FlashcardPageApp();
 
-  // Auth + cloud sync xong: chỉ cập nhật số liệu header. Không vẽ lại thẻ: danh sách và vị trí
-  // không đổi, còn vẽ lại thì thẻ người học vừa lật bị úp lại.
+  // Auth + cloud sync xong: cập nhật số liệu header; Ôn Hôm Nay lọc lại từ đến hạn mà không úp thẻ
+  // đang lật (chặng có danh sách cố định nên không vẽ lại).
   eventBus.on(EVENTS.AUTH_STATE_CHANGED, () => {
     updateHeaderStats();
+    app.refreshDueReview();
   });
 
   // Chấm "Chưa Nhớ" thêm từ vào Sổ từ sai: cập nhật ngay số trên nav "Từ Sai"
