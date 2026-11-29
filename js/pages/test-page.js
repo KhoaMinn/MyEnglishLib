@@ -7,7 +7,7 @@ import { storage, updateHeaderStats } from '../core/storage.js';
 import { getStages, stageWordCounts } from '../core/practice/stages.js';
 import {
   parseSetup, parseCount, selectWords, resolveCount, scopeBadgeText, statusSuffix,
-  statusHelp, isRankedWordRain, isDifferentTestRequest
+  statusHelp, isRankedWordRain, isDifferentTestRequest, setupToSearch
 } from '../core/practice/setup.js';
 import { getVocabularyWords } from '../utils/data-loader.js';
 import { escapeHtml } from '../utils/sanitize.js';
@@ -732,6 +732,7 @@ class TestPageApp {
     const wordRainBox = document.getElementById('wordRainContainer');
 
     this.destroyEngine();
+    this.syncUrlToSetup();
     if (setupView) setupView.style.display = 'none';
     if (exerciseView) {
       exerciseView.style.display = 'block';
@@ -826,6 +827,17 @@ class TestPageApp {
 
     this.saveActiveTest();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /**
+   * URL = bài đang chạy, không còn `autostart`: F5 ở màn kết quả không tự mở bài mới,
+   * F5 giữa bài khớp đúng bài đã lưu, F5 giữa mini-game giữ dạng + chế độ đã chọn.
+   */
+  syncUrlToSetup() {
+    try {
+      const search = setupToSearch(this.getSetup());
+      window.history.replaceState({}, '', window.location.pathname + (search ? `?${search}` : ''));
+    } catch (e) {}
   }
 
   destroyEngine() {

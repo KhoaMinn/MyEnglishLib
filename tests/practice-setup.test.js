@@ -413,3 +413,23 @@ describe('isDifferentTestRequest', () => {
     assert.equal(isDifferentTestRequest('?mode=checkpoint', checkpoint()), true);
   });
 });
+
+describe('setupToSearch → isDifferentTestRequest (URL written when a test starts)', () => {
+  test('F5 with the URL of the running test matches the saved test', () => {
+    const setups = [
+      { ...DEFAULT_SETUP },
+      { type: 'scramble', status: 'learned', stage: 2, count: 'all', mode: 'vi_to_en', isCheckpoint: false },
+      { type: 'fill-blank', status: 'due', stage: 'all', count: 20, mode: '4choices', isCheckpoint: false },
+      { type: 'quiz', status: 'all', stage: 3, count: CHECKPOINT_QUESTION_COUNT, mode: 'mixed', isCheckpoint: true }
+    ];
+    for (const s of setups) {
+      const saved = {
+        type: s.type, status: s.status, stage: s.stage, count: s.count, submode: s.mode,
+        engineState: { session: { meta: s.isCheckpoint ? { isCheckpoint: true, stageId: s.stage } : {} } }
+      };
+      const search = setupToSearch(s);
+      assert.ok(!search.includes('autostart'), search);
+      assert.equal(isDifferentTestRequest(search, saved), false, search);
+    }
+  });
+});
