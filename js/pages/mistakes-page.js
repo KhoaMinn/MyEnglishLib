@@ -20,6 +20,8 @@ import { storageRecorder } from '../core/session/storage-recorder.js';
 import { renderResultScreen } from '../components/result-screen.js';
 import { mountAutoAdvanceSwitch, autoAdvanceAfterCorrect } from '../components/auto-advance.js';
 import { createTapGuard } from '../core/practice/tap-guard.js';
+import { answerBurst } from '../components/particles.js';
+import { withViewTransition } from '../components/motion.js';
 import { WordRainEngine } from '../engines/word-rain.js';
 import { acceptedAnswers } from '../engines/word-rain-rules.js';
 import {
@@ -298,15 +300,25 @@ class MistakePracticeRunner {
     }
 
     this.applyAnsweredState(q, selectedId);
-    if (isCorrect) autoAdvanceAfterCorrect(this.container.querySelector('#btnNextQuestion'), 'mistakes');
+    if (isCorrect) {
+      // Cùng phản hồi như Trắc Nghiệm (quiz.js): nén/giãn một lần + Hạt theo chuỗi đúng; không chạy khi khôi phục
+      const btn = this.container.querySelector(`.quiz-option-btn[data-id="${selectedId}"]`);
+      btn?.classList.add('is-just-correct');
+      answerBurst(btn, this.session.streak());
+      autoAdvanceAfterCorrect(this.container.querySelector('#btnNextQuestion'), 'mistakes');
+    }
     this.emitState();
   }
 
   handleNext() {
+    // Câu mới vẽ ở frame sau (View Transition): cú bấm "Tiếp" thứ hai không được nhảy qua câu chưa trả lời
+    if (!this.session || this.session.isFinished() || !this.session.current().answer) return;
     const { done } = this.session.next();
     if (!done) {
-      this.emitState();
-      this.renderQuestion();
+      withViewTransition(() => {
+        this.emitState();
+        this.renderQuestion();
+      });
       return;
     }
     this.showSummary(this.session.finish());
