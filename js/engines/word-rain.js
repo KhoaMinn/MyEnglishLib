@@ -157,7 +157,7 @@ export class WordRainEngine {
             <div class="wr-hud-right">
               <span class="wr-timer" id="wrTimer">${ICONS.clock(16)}<span id="wrTimerText"></span></span>
               <button type="button" class="wr-speed-btn" id="wrSpeedBtn" title="Đổi tốc độ rơi"></button>
-              <button type="button" class="wr-icon-btn" id="wrPauseBtn" title="Tạm dừng" aria-label="Tạm dừng">${ICONS.pause(16)}</button>
+              <button type="button" class="wr-icon-btn" id="wrPauseBtn" title="Tạm dừng" aria-label="Tạm dừng" disabled>${ICONS.pause(16)}</button>
             </div>
           </div>
           <div class="wr-timebar" id="wrTimeBar" aria-hidden="true"><i></i></div>
@@ -222,6 +222,17 @@ export class WordRainEngine {
       Object.assign(t, fit);
       t.el.style.translate = `${t.x}px ${t.y}px`;
     }
+  }
+
+  /** Nút tạm dừng: chỉ bấm được khi mưa đang chạy (không trong đếm ngược); đang dừng thì hiện ▶ */
+  setPauseBtn({ enabled, paused = false }) {
+    const btn = this.container.querySelector('#wrPauseBtn');
+    if (!btn) return;
+    btn.disabled = !enabled;
+    const label = paused ? 'Chơi tiếp' : 'Tạm dừng';
+    btn.innerHTML = paused ? ICONS.play(16) : ICONS.pause(16);
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
   }
 
   // Chậm → Vừa → Nhanh → Chậm…; đổi giữa trận thì mọi ô cùng đổi tốc độ nên vẫn cách đều
@@ -354,6 +365,7 @@ export class WordRainEngine {
 
   begin() {
     this.running = true;
+    this.setPauseBtn({ enabled: true });
     this.input.disabled = false;
     this.input.focus();
     this.lastTs = performance.now();
@@ -366,6 +378,7 @@ export class WordRainEngine {
     this.stopLoop();
     this.input.disabled = true;
     this.area.classList.add('is-paused');
+    this.setPauseBtn({ enabled: true, paused: true });
     this.showOverlay(`
       <div class="wr-overlay-title">Tạm dừng</div>
       <button type="button" class="btn-3d-primary" id="wrResumeBtn">Chơi Tiếp</button>
@@ -377,6 +390,7 @@ export class WordRainEngine {
     if (!this.running) return;
     this.paused = false;
     this.area.classList.remove('is-paused');
+    this.setPauseBtn({ enabled: true });
     this.hideOverlay();
     this.input.disabled = false;
     this.input.focus();
@@ -705,6 +719,7 @@ export class WordRainEngine {
     this.running = false;
     this.stopLoop();
     this.input.disabled = true;
+    this.setPauseBtn({ enabled: false });
     this.tiles.forEach(t => t.el.classList.add('is-frozen'));
     this.showOverlay(`<div class="wr-overlay-title">${escapeHtml(title)}</div>`);
     this.playSfx(this.practice ? 'fanfare' : 'end');

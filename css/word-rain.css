@@ -207,11 +207,17 @@
   transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
 }
 
-.wr-icon-btn:hover {
+.wr-icon-btn:hover:not(:disabled) {
   border-color: var(--primary-blue);
 }
 
-.wr-icon-btn:active {
+/* Nút tạm dừng trong lúc đếm ngược / đã hết lượt */
+.wr-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.wr-icon-btn:active:not(:disabled) {
   transform: translateY(3px);
   box-shadow: none;
 }
