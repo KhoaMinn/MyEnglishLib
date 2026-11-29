@@ -1101,7 +1101,9 @@ export class ScrambleEngine {
   }
 
   nextQuestion() {
-    if (!this.session || !this.isAnswered) return;
+    // Theo session, không theo this.isAnswered: cờ đó chỉ đặt lại trong View Transition (frame sau),
+    // nên chạm đúp / tự chuyển câu sẽ bỏ qua một câu hoặc vẽ câu cuối đè lên màn kết quả.
+    if (!this.session || this.session.isFinished() || !this.session.current().answer) return;
     const { done } = this.session.next();
     if (done) {
       const result = this.session.finish();
