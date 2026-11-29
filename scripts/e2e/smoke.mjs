@@ -401,6 +401,8 @@ async function mistakesPractice(b) {
   await b.waitFor('.rs-card[data-rs-kind="mistakes"]');
   await b.shot('i-mistakes-result');
   assert(new Set(done).size === 6, `each of the 6 words should be asked once, got ${done}`);
+  // điểm đếm lên (hoạt ảnh) rồi mới dừng ở số cuối
+  await b.waitUntil(`document.querySelector('.rs-score-num.is-landed')`, 'score count-up finished', 4000).catch(() => {});
   const score = await b.text('.rs-score');
   assert(score === '6 / 6 đúng', `score "${score}"`);
   assert((await b.text('.rs-sub, .rs-perfect')) === 'Đã khắc phục 2 từ', `subtitle "${await b.text('.rs-sub, .rs-perfect')}" (words 11 and 12 reached 3/3)`);

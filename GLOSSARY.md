@@ -56,6 +56,12 @@ _Avoid_: "Rank" và "Bảng Xếp Hạng" đều chỉ Leaderboard.
 **Âm Hiệu Ứng / Giọng Đọc (sound prefs)**: hai công tắc trong menu tài khoản, lưu trên máy (`js/core/sound-prefs.js`). Âm Hiệu Ứng = tiếng ngắn tổng hợp (`sfx`: đúng/sai, gõ, kết quả, Mưa Từ). Giọng Đọc = chỉ các lần **tự đọc** (`speakAuto`); bấm nút loa thì vẫn đọc.
 _Avoid_: gọi chung là "âm thanh" khi chỉ nói một trong hai; gọi giọng đọc là "phát âm" khi nói về công tắc.
 
+**Hoạt ảnh (motion)**: chuyển động trên giao diện: nút nảy khi nhả, chip nảy khi chọn, chuyển câu, điểm đếm lên, lật thẻ. Theo tuỳ chọn "giảm chuyển động" của hệ điều hành (bật thì tắt), không có công tắc riêng.
+_Avoid_: "hiệu ứng" (dễ lẫn với Âm Hiệu Ứng).
+
+**Hạt (particles)**: các chấm, ngôi sao, trái tim bắn ra từ chỗ người học vừa làm đúng hoặc đạt được gì đó (trả lời đúng, "Đã Nhớ", thả tim, phá ô Mưa Từ). Trả lời đúng liên tiếp càng dài thì Hạt càng nhiều. **Ăn mừng lớn** là pháo giấy phủ màn hình ở mốc thành tích (kết quả từ 80%, qua Checkpoint, kỷ lục mới).
+_Avoid_: gọi Hạt là "pháo giấy" (pháo giấy chỉ dành cho ăn mừng lớn).
+
 **Cài ứng dụng (install)**: thêm web vào màn hình chính hoặc desktop để mở như một app riêng (không có thanh địa chỉ). Cài đặt không có nghĩa là chạy offline: app vẫn cần mạng.
 _Avoid_: "tải app" (không có file tải về); "cài đặt" khi nói về các công tắc trong menu (đó là tuỳ chọn).
 

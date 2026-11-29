@@ -22,7 +22,7 @@ import { auth } from '../core/firebase.js';
 import { storage } from '../core/storage.js';
 import { escapeHtml, sanitizeUrl } from '../utils/sanitize.js';
 import { ICONS } from '../utils/icons.js';
-import { launchConfetti } from '../components/confetti.js';
+import { celebrate as launchCelebration } from '../components/confetti.js';
 
 const TILE_SHADOW = 3;
 const RESULT_DELAY_MS = 2500;      // chờ lượt phá thẻ cuối cùng đồng bộ xong rồi mới chốt điểm
@@ -516,7 +516,7 @@ export class DuelRainEngine extends WordRainEngine {
     this.resultShown = true;
     this.renderResultView();
     if (this.isNewBest) {
-      launchConfetti(this.container.querySelector('.wr-result-card'));
+      launchCelebration();   // kỷ lục đội mới: pháo giấy hai góc
       this.playSfx('fanfare');
     } else {
       this.playSfx('result');

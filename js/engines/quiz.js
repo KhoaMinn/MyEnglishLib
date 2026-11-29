@@ -12,6 +12,8 @@ import { createPracticeSession, restorePracticeSession } from '../core/session/p
 import { buildChoiceQuestions } from '../core/session/choice-questions.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
 import { renderResultScreen } from '../components/result-screen.js';
+import { answerBurst } from '../components/particles.js';
+import { withViewTransition } from '../components/motion.js';
 
 const KIND = 'quiz';
 const STATE_VERSION = 2;
@@ -178,6 +180,7 @@ export class QuizController {
     sfx.answer(isCorrect, this.session.streak());
     audioPlayer.speakAuto(isCorrect ? 'Excellent!' : 'Nice try!');
     this.applyAnsweredState(q, optionId, false);
+    if (isCorrect) answerBurst(this.container.querySelector(`.quiz-option-btn[data-id="${optionId}"]`), this.session.streak());
     this.notifyStateChange();
   }
 
@@ -187,8 +190,10 @@ export class QuizController {
 
     const { done } = this.session.next();
     if (!done) {
-      this.renderQuestion(false);
-      this.notifyStateChange();
+      withViewTransition(() => {
+        this.renderQuestion(false);
+        this.notifyStateChange();
+      });
       return;
     }
 

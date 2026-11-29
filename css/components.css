@@ -871,7 +871,7 @@ body:has(#flashcardContainer) .controls-panel {
   width: 100%;
   height: 100%;
   position: relative;
-  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.7s var(--spring-base);
   transform-style: preserve-3d;
 }
 
@@ -1223,7 +1223,7 @@ html.has-active-test #testSetupView {
   cursor: pointer;
   text-align: center;
   box-shadow: 0 3px 0 0 var(--theme-interactive-shadow);
-  transition: all 0.15s ease;
+  transition: transform var(--motion-release) var(--spring-fast), box-shadow var(--motion-release) var(--spring-fast), background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .quiz-option-btn:hover:not(:disabled) {
@@ -1232,11 +1232,14 @@ html.has-active-test #testSetupView {
 }
 
 .quiz-option-btn:active:not(:disabled) {
-  transform: translateY(3px);
+  transform: translateY(3px) scale(0.985, 0.96);
   box-shadow: none;
+  transition-duration: var(--motion-press);
+  transition-timing-function: ease-out;
 }
 
 .quiz-option-btn.correct {
+  animation: motionSquash 0.55s var(--spring-base);
   background: #e8f5e9 !important;
   border-color: #2ecc71 !important;
   color: #27ae60 !important;
@@ -1906,7 +1909,7 @@ html.has-active-test #testSetupView {
   border-radius: var(--radius-pill);
   color: #2c3e50;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform var(--motion-release) var(--spring-fast), box-shadow var(--motion-release) var(--spring-fast), background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   flex: 1 1 auto;
   text-align: center;
   min-width: 70px;
@@ -1919,6 +1922,7 @@ html.has-active-test #testSetupView {
 }
 
 .chip-btn.active {
+  animation: motionPop var(--motion-pop) var(--spring-base);
   background: var(--primary-blue);
   color: var(--white);
   border-color: var(--primary-blue);
@@ -2258,7 +2262,7 @@ html.has-active-test #testSetupView {
   background: var(--white);
   border: 2px solid var(--theme-card-border);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
-  animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: toastSlideIn var(--motion-enter) var(--spring-base);
   transition: all 0.2s ease;
 }
 
@@ -2605,7 +2609,7 @@ html.has-active-test #testSetupView {
   border: 1.5px solid var(--theme-card-border);
   background: var(--white);
   color: var(--text-body);
-  transition: all 0.15s ease;
+  transition: transform var(--motion-release) var(--spring-fast), box-shadow var(--motion-release) var(--spring-fast), background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
   user-select: none;
 }
 
@@ -2631,8 +2635,10 @@ html.has-active-test #testSetupView {
 }
 
 .btn-srs-remembered:active {
-  transform: translateY(2px);
+  transform: translateY(2px) scale(0.98, 0.95);
   box-shadow: none;
+  transition-duration: var(--motion-press);
+  transition-timing-function: ease-out;
 }
 
 /* Checkpoint Button (Theme Dynamic, No Fixed Color) */
@@ -2651,7 +2657,7 @@ html.has-active-test #testSetupView {
   background-color: var(--action-blue) !important;
   color: var(--white) !important;
   box-shadow: 0 4px 0 0 var(--secondary-blue) !important;
-  transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease !important;
+  transition: transform var(--motion-release) var(--spring-fast), box-shadow var(--motion-release) var(--spring-fast), opacity 0.2s ease !important;
   user-select: none !important;
 }
 
@@ -2660,6 +2666,8 @@ html.has-active-test #testSetupView {
 }
 
 .btn-3d-checkpoint:active {
+  transition-duration: var(--motion-press) !important;
+  transition-timing-function: ease-out !important;
   transform: translateY(4px);
   box-shadow: none !important;
 }
@@ -2940,4 +2948,28 @@ html.has-active-test #testSetupView {
   .toggle-switch::after {
     transition: none;
   }
+}
+
+/* Màn kết quả vừa làm xong (.rs-enter do result-screen.js thêm): các khối hiện lần lượt có nảy,
+   điểm đếm lên rồi "đáp" xuống (.is-landed). Khôi phục kết quả cũ thì không có class này. */
+.rs-enter > * {
+  animation: motionRise var(--motion-enter) var(--spring-base) both;
+}
+.rs-enter > :nth-child(2) { animation-delay: 0.05s; }
+.rs-enter > :nth-child(3) { animation-delay: 0.1s; }
+.rs-enter > :nth-child(4) { animation-delay: 0.15s; }
+.rs-enter > :nth-child(5) { animation-delay: 0.2s; }
+.rs-enter > :nth-child(6) { animation-delay: 0.25s; }
+.rs-enter > :nth-child(n + 7) { animation-delay: 0.3s; }
+.rs-score-num {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+.rs-score-num.is-landed {
+  animation: motionLand 0.6s var(--spring-base);
+}
+
+/* Thả tim yêu thích: tim nảy từ nhỏ (dictionary-page.js thêm .is-popping, kèm Hạt trái tim) */
+.icon-btn.favorite.is-popping svg {
+  animation: motionPop var(--motion-pop) var(--spring-base);
 }

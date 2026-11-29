@@ -11,6 +11,8 @@ import { buildFillBlankQuestions, isBlankable } from '../core/session/fill-blank
 import { storageRecorder } from '../core/session/storage-recorder.js';
 import { renderResultScreen } from '../components/result-screen.js';
 import { sfx } from '../shared/sfx.js';
+import { answerBurst } from '../components/particles.js';
+import { withViewTransition } from '../components/motion.js';
 
 const KIND = 'fill-blank';
 const ENGINE_STATE_VERSION = 2;
@@ -345,6 +347,7 @@ export class FillBlankEngine {
     sfx.answer(correct, this.session.streak());
 
     this.renderFeedbackUI(q, this.session.current().answer);
+    if (correct) answerBurst(this.container.querySelector('.fill-blank-option-btn.correct'), this.session.streak());
     this.notifyStateChange();
   }
 
@@ -352,8 +355,10 @@ export class FillBlankEngine {
     if (!this.session || !this.session.current().answer) return;
     const { done } = this.session.next();
     if (!done) {
-      this.renderQuestion();
-      this.notifyStateChange();
+      withViewTransition(() => {
+        this.renderQuestion();
+        this.notifyStateChange();
+      });
       return;
     }
 

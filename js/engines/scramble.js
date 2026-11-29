@@ -12,6 +12,8 @@ import { createPracticeSession, restorePracticeSession } from '../core/session/p
 import { storageRecorder } from '../core/session/storage-recorder.js';
 import { tokenizeSentence, scrambleTokens } from '../core/session/scramble-questions.js';
 import { renderResultScreen } from '../components/result-screen.js';
+import { answerBurst } from '../components/particles.js';
+import { withViewTransition } from '../components/motion.js';
 
 const KIND = 'scramble';
 const ENGINE_STATE_VERSION = 2;
@@ -1090,6 +1092,7 @@ export class ScrambleEngine {
     }
 
     this.renderFeedbackBar();
+    if (this.isCorrect) answerBurst(this.container.querySelector('#scrambleAnswerTray'), this.session.streak());
     this.notifyStateChange();
   }
 
@@ -1105,8 +1108,11 @@ export class ScrambleEngine {
       }
       return;
     }
-    this._loadCurrent();
-    this.notifyStateChange();
+    // _loadCurrent đặt lại khay/ngân hàng từ rồi mới lưu: cả hai chạy trong cùng một lần chuyển câu
+    withViewTransition(() => {
+      this._loadCurrent();
+      this.notifyStateChange();
+    });
   }
 
   /** Màn kết quả dùng component chung (js/components/result-screen.js). */

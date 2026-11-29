@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { sfx, comboNotes, STREAK_MILESTONE, KEY_NOTES } from '../js/shared/sfx.js';
+import { sfx, comboNotes, STREAK_MILESTONE, KEY_NOTES, HAPTIC } from '../js/shared/sfx.js';
 
 /** Ghi lại các nốt sfx sẽ phát (không cần Web Audio) */
 function capture(fn) {
@@ -59,5 +59,26 @@ describe('tiếng "ting" theo combo', () => {
     const [normal] = capture(() => sfx.tick(false));
     const [urgent] = capture(() => sfx.tick(true));
     assert.ok(urgent > normal);
+  });
+});
+
+describe('rung (buzz)', () => {
+  test('trả lời đúng rung một nhịp, sai rung hai nhịp; không có navigator.vibrate thì im lặng', () => {
+    const calls = [];
+    const nav = globalThis.navigator;
+    const had = nav && Object.prototype.hasOwnProperty.call(nav, 'vibrate');
+    const orig = nav?.vibrate;
+    const origTone = sfx.tone; sfx.tone = () => {};
+    try {
+      assert.doesNotThrow(() => sfx.answer(true, 1));
+      if (!nav) return;
+      Object.defineProperty(nav, 'vibrate', { value: (p) => { calls.push(p); return true; }, configurable: true, writable: true });
+      sfx.answer(true, 1);
+      sfx.answer(false, 1);
+      assert.deepEqual(calls, [HAPTIC.correct, HAPTIC.wrong]);
+    } finally {
+      sfx.tone = origTone;
+      if (nav) { if (had) nav.vibrate = orig; else delete nav.vibrate; }
+    }
   });
 });

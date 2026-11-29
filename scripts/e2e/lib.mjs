@@ -120,6 +120,11 @@ export async function launch({ width = 1200, height = 900 } = {}) {
     const id = ++nextId; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params }));
   });
   await Promise.all([send('Runtime.enable'), send('Log.enable'), send('Page.enable')]);
+  // Trình duyệt có thể theo cài đặt "giảm chuyển động" của máy (hoạt ảnh, Hạt, chuyển câu bị tắt).
+  // E2E_MOTION=1 ép bật chuyển động để chạy cả nhánh hoạt ảnh.
+  if (process.env.E2E_MOTION === '1') {
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  }
 
   const b = {
     send, sleep,

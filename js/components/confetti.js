@@ -5,6 +5,9 @@
 // chế độ giảm chuyển động. CSS: "CONFETTI & CELEBRATION" trong components.css.
 // ==========================================================================
 
+import { celebrationPieces } from '../core/motion/feedback.js';
+import { prefersReducedMotion, isLowEnd } from './particles.js';
+
 const COLORS = ['var(--primary-blue)', 'var(--accent-yellow)', 'var(--accent-green)', 'var(--action-blue)', 'var(--accent-orange)'];
 
 export function launchConfetti(container, { count = 70, duration = 2600 } = {}) {
@@ -30,4 +33,83 @@ export function launchConfetti(container, { count = 70, duration = 2600 } = {}) 
   if (getComputedStyle(container).position === 'static') container.classList.add('confetti-host');
   container.appendChild(layer);
   setTimeout(() => layer.remove(), duration + 600);
+}
+
+// --------------------------------------------------------------------------
+// celebrate(): ăn mừng lớn ở mốc thành tích (style guide §4.3). Pháo giấy vật lý
+// vẽ trên canvas phủ màn hình: bắn từ hai góc dưới, có trọng lực, lực cản, lật 3D.
+// Số mảnh theo celebrationPieces() (máy yếu một nửa). Tự bỏ qua khi "giảm chuyển động".
+// --------------------------------------------------------------------------
+
+const CANVAS_TOKENS = ['--primary-blue', '--accent-yellow', '--accent-green', '--accent-orange', '--action-blue'];
+const GRAVITY = 0.32;
+const DRAG = 0.985;
+const MAX_FRAMES = 420;     // ~7 giây ở 60fps, chặn trên phòng khi tab bị treo
+
+export function celebrate() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (prefersReducedMotion()) return;
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext?.('2d');
+  if (!ctx) return;
+  canvas.className = 'fx-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(canvas);
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  const css = getComputedStyle(document.documentElement);
+  const colors = CANVAS_TOKENS.map(t => css.getPropertyValue(t).trim()).filter(Boolean);
+  if (!colors.length) colors.push('#ffcb08');
+
+  const pieces = [];
+  const n = celebrationPieces({ lowEnd: isLowEnd() });
+  for (let i = 0; i < n; i++) {
+    const left = i % 2 === 0;
+    const angle = ((left ? -60 : -120) * Math.PI) / 180 + (Math.random() - 0.5) * 0.7;
+    const speed = 9 + Math.random() * 9;
+    pieces.push({
+      x: left ? -10 : W + 10, y: H * 0.85,
+      vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 4,
+      w: 6 + Math.random() * 6, h: 10 + Math.random() * 8,
+      rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.3,
+      wob: Math.random() * Math.PI * 2, vw: 0.08 + Math.random() * 0.12,
+      color: colors[i % colors.length], round: i % 5 === 0, delay: Math.random() * 18
+    });
+  }
+
+  let frame = 0;
+  const draw = () => {
+    ctx.clearRect(0, 0, W, H);
+    frame++;
+    let alive = 0;
+    for (const p of pieces) {
+      if (frame < p.delay) { alive++; continue; }
+      p.vx *= DRAG;
+      p.vy = p.vy * DRAG + GRAVITY;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      p.wob += p.vw;
+      if (p.y > H + 30) continue;
+      alive++;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.scale(1, Math.cos(p.wob));           // lật 3D
+      ctx.globalAlpha = Math.min(1, (H + 30 - p.y) / 120);
+      ctx.fillStyle = p.color;
+      if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2); ctx.fill(); }
+      else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    if (alive && frame < MAX_FRAMES) requestAnimationFrame(draw);
+    else canvas.remove();
+  };
+  requestAnimationFrame(draw);
 }

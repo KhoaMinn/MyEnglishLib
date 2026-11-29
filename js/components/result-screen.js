@@ -150,15 +150,23 @@ const ICON_SVG = {
   check: () => ICONS.checkCircle(44, 2.2)
 };
 
+/**
+ * Vừa làm xong: các khối hiện lần lượt (CSS .rs-enter), điểm đếm lên rồi "đáp" xuống,
+ * xong thì tông "high" bắn pháo giấy hai góc + kèn, còn lại là hợp âm kết quả.
+ */
 function celebrateResult(card, high) {
-  Promise.all([import('../shared/sfx.js'), high ? import('./confetti.js') : null])
-    .then(([{ sfx }, confetti]) => {
-      if (high) {
+  card.classList.add('rs-enter');
+  const num = card.querySelector('.rs-score-num');
+  Promise.all([import('../shared/sfx.js'), import('./motion.js'), high ? import('./confetti.js') : null])
+    .then(([{ sfx }, { countUp }, confetti]) => {
+      if (!high) sfx.result();
+      const finish = () => {
+        if (!high) return;
         sfx.fanfare();
-        confetti?.launchConfetti(card);
-      } else {
-        sfx.result();
-      }
+        confetti?.celebrate();
+      };
+      if (num) countUp(num, num.textContent, { landClass: 'is-landed', onDone: finish });
+      else finish();
     })
     .catch((err) => console.warn('Result screen celebrate error:', err));
 }
@@ -239,7 +247,7 @@ export function renderResultScreen(container, input = {}, handlers = {}, { celeb
     <div class="rs-card" data-rs-kind="${escapeHtml(input.kind || '')}">
       <div class="rs-icon ${layout.tone}" aria-hidden="true">${(ICON_SVG[layout.icon] || ICON_SVG.check)()}</div>
       <h2 class="rs-title">${escapeHtml(layout.title)}</h2>
-      <p class="rs-score">${escapeHtml(layout.scoreText.value)}<small>${escapeHtml(layout.scoreText.suffix)}</small></p>
+      <p class="rs-score"><span class="rs-score-num">${escapeHtml(layout.scoreText.value)}</span><small>${escapeHtml(layout.scoreText.suffix)}</small></p>
       ${statusHtml}
       ${subHtml}
       ${listHtml}

@@ -1131,7 +1131,7 @@ html.has-cached-user #auth-user-widget {
   cursor: pointer;
   text-decoration: none;
   box-shadow: var(--shadow-3d-blue);
-  transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease;
+  transition: transform var(--motion-release) var(--spring-fast), box-shadow var(--motion-release) var(--spring-fast), opacity 0.2s ease;
   user-select: none;
 }
 
@@ -1140,8 +1140,10 @@ html.has-cached-user #auth-user-widget {
 }
 
 .btn-3d-primary:active {
-  transform: translateY(4px);
+  transform: translateY(4px) scale(0.98, 0.96);
   box-shadow: none;
+  transition-duration: var(--motion-press);
+  transition-timing-function: ease-out;
 }
 
 .btn-3d-secondary {
@@ -1160,7 +1162,7 @@ html.has-cached-user #auth-user-widget {
   cursor: pointer;
   text-decoration: none;
   box-shadow: var(--shadow-3d-white);
-  transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease, border-color 0.2s ease;
+  transition: transform var(--motion-release) var(--spring-fast), box-shadow var(--motion-release) var(--spring-fast), opacity 0.2s ease, border-color 0.2s ease;
   user-select: none;
 }
 
@@ -1170,8 +1172,10 @@ html.has-cached-user #auth-user-widget {
 }
 
 .btn-3d-secondary:active {
-  transform: translateY(4px);
+  transform: translateY(4px) scale(0.98, 0.96);
   box-shadow: none;
+  transition-duration: var(--motion-press);
+  transition-timing-function: ease-out;
 }
 
 .btn-3d-yellow {
@@ -1189,7 +1193,7 @@ html.has-cached-user #auth-user-widget {
   border: none;
   cursor: pointer;
   box-shadow: var(--shadow-3d-yellow);
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  transition: transform var(--motion-release) var(--spring-fast), box-shadow var(--motion-release) var(--spring-fast);
 }
 
 .btn-3d-yellow:hover {
@@ -1197,8 +1201,10 @@ html.has-cached-user #auth-user-widget {
 }
 
 .btn-3d-yellow:active {
-  transform: translateY(4px);
+  transform: translateY(4px) scale(0.98, 0.96);
   box-shadow: none;
+  transition-duration: var(--motion-press);
+  transition-timing-function: ease-out;
 }
 
 .btn-3d-green {
@@ -1216,12 +1222,14 @@ html.has-cached-user #auth-user-widget {
   border: none;
   cursor: pointer;
   box-shadow: var(--shadow-3d-green);
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  transition: transform var(--motion-release) var(--spring-fast), box-shadow var(--motion-release) var(--spring-fast);
 }
 
 .btn-3d-green:active {
-  transform: translateY(4px);
+  transform: translateY(4px) scale(0.98, 0.96);
   box-shadow: none;
+  transition-duration: var(--motion-press);
+  transition-timing-function: ease-out;
 }
 
 /* ==========================================================================
@@ -1802,4 +1810,149 @@ html.has-cached-user #auth-user-widget {
 [data-theme="cream-sand"] .nav-tab-btn.active,
 [data-theme="apricot-orange"] .nav-tab-btn.active {
   color: var(--action-blue) !important;
+}
+
+/* ==========================================================================
+   HOẠT ẢNH (motion) — style guide §4.3
+   Lò xo kiểu iOS: --spring-fast cho bấm/nhả nút, chip; --spring-base cho thẻ, toast,
+   phần tử xuất hiện. Giá trị linear() sinh bằng springLinear() trong
+   js/core/motion/feedback.js (fast: stiffness 260, damping 16; base: 190, 13).
+   Trình duyệt chưa hỗ trợ linear() dùng cubic-bezier có vọt nhẹ.
+   ========================================================================== */
+:root {
+  --spring-fast: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --spring-base: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-press: 0.08s;     /* nhấn xuống: nhanh, không nảy */
+  --motion-release: 0.38s;   /* nhả ra: nảy về */
+  --motion-pop: 0.45s;       /* chip vừa chọn, đáp án đúng */
+  --motion-enter: 0.55s;     /* thẻ/câu mới, toast, phần tử xuất hiện */
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring-fast: linear(0, 0.027, 0.098, 0.201, 0.324, 0.455, 0.586, 0.711, 0.824, 0.922, 1.003, 1.067, 1.114, 1.145, 1.161, 1.166, 1.161, 1.149, 1.132, 1.111, 1.09, 1.068, 1.047, 1.028, 1.012, 0.999, 0.988, 0.981, 0.976, 0.973, 0.972, 0.973, 0.975, 0.978, 0.982, 0.985, 0.989, 0.992, 0.995, 0.998, 1);
+    --spring-base: linear(0, 0.026, 0.096, 0.198, 0.319, 0.451, 0.583, 0.71, 0.827, 0.928, 1.013, 1.08, 1.13, 1.163, 1.181, 1.186, 1.181, 1.168, 1.149, 1.126, 1.102, 1.077, 1.054, 1.032, 1.013, 0.997, 0.985, 0.976, 0.97, 0.966, 0.965, 0.966, 0.969, 0.972, 0.977, 0.981, 0.986, 0.99, 0.994, 0.998, 1);
+  }
+}
+
+/* Nảy một nhịp (chip vừa chọn, tim yêu thích) */
+@keyframes motionPop {
+  0% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+/* Nén rồi giãn (đáp án đúng) */
+@keyframes motionSquash {
+  0% { transform: scale(1.05, 0.9); }
+  35% { transform: scale(0.97, 1.05); }
+  100% { transform: none; }
+}
+
+/* Hiện lên từ dưới, có nảy (số liệu màn kết quả) */
+@keyframes motionRise {
+  from { opacity: 0; transform: translateY(14px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Điểm đếm xong thì "đáp" xuống */
+@keyframes motionLand {
+  0% { transform: scale(1.25); }
+  100% { transform: none; }
+}
+
+/* Chuyển câu trong bài luyện (View Transitions): câu cũ trượt ra trái, câu mới nảy vào từ phải */
+.quiz-container,
+.fill-blank-card,
+.scramble-wrapper {
+  view-transition-name: practice-card;
+}
+
+::view-transition-old(practice-card) {
+  animation: motionCardOut 0.24s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(practice-card) {
+  animation: motionCardIn var(--motion-enter) var(--spring-base) both;
+}
+
+@keyframes motionCardOut {
+  to { opacity: 0; transform: translateX(-56px) scale(0.97); }
+}
+
+@keyframes motionCardIn {
+  from { opacity: 0; transform: translateX(64px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Hạt (js/components/particles.js) và pháo giấy canvas (confetti.js celebrate()) */
+.fx-layer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9000;
+  pointer-events: none;
+}
+
+.fx-layer i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  will-change: transform, opacity;
+}
+
+.fx-layer .fx-dot {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  border-radius: 50%;
+}
+
+.fx-layer .fx-shape {
+  width: 15px;
+  height: 15px;
+  margin: -7.5px;
+}
+
+.fx-layer .fx-shape svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fx-layer .fx-wave {
+  width: 40px;
+  height: 40px;
+  margin: -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 45%, rgba(var(--primary-rgb), 0.35) 46%, transparent 70%);
+}
+
+.fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9001;
+  pointer-events: none;
+}
+
+/* Máy bật "giảm chuyển động": tắt nảy, hạt, chuyển cảnh; trạng thái cuối hiện ngay */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

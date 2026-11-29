@@ -7,6 +7,7 @@ import { audioPlayer } from '../shared/audio.js';
 import { sfx } from '../shared/sfx.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { storage } from '../core/storage.js';
+import { starBurst } from '../components/particles.js';
 
 export class FlashcardController {
   constructor(containerElement, onProgressChange) {
@@ -88,7 +89,10 @@ export class FlashcardController {
   rateCard(word, remembered) {
     if (!word) return;
     storage.recordWordInteraction(word.id, remembered ? 'correct' : 'wrong', { source: 'flashcard' });
-    if (remembered) sfx.hit();
+    if (remembered) {
+      sfx.hit();
+      starBurst(this.container.querySelector('#btnSrsRemembered'));   // trước khi vẽ thẻ kế (nút còn trên màn)
+    }
     this.nextCard();
   }
 

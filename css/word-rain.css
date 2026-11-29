@@ -313,33 +313,6 @@
   font-size: 15px;
 }
 
-/* pháo hoa */
-.wr-burst {
-  position: absolute;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-  z-index: 3;
-}
-
-.wr-burst span {
-  position: absolute;
-  left: -5px;
-  top: -5px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #16a34a;
-  animation: wrBurst 0.7s ease-out forwards;
-}
-
-.wr-burst span:nth-child(3n + 1) { background: var(--accent-yellow); }
-.wr-burst span:nth-child(3n + 2) { background: var(--primary-blue); }
-
-@keyframes wrBurst {
-  0% { translate: 0 0; scale: 1; opacity: 1; }
-  100% { translate: var(--dx) var(--dy); scale: 0.3; opacity: 0; }
-}
 
 /* điểm cộng nảy lên */
 .wr-score-pop {
@@ -1372,9 +1345,6 @@
     animation: none;
   }
 
-  .wr-burst {
-    display: none;
-  }
 
   .wr-tile.is-taken {
     animation: wrFadeHold 0.9s linear forwards;

@@ -12,6 +12,7 @@ import { escapeHtml } from '../utils/sanitize.js';
 import { getVocabularyWords, clearVocabularyCache } from '../utils/data-loader.js';
 import { debounce } from '../utils/debounce.js';
 import { renderErrorBoundary } from '../components/error-boundary.js';
+import { heartBurst } from '../components/particles.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
 
 class DictionaryPageApp {
@@ -212,6 +213,12 @@ class DictionaryPageApp {
         btn.title = active ? 'Bỏ lưu yêu thích' : 'Lưu từ yêu thích';
         const svg = btn.querySelector('svg');
         if (svg) svg.setAttribute('fill', active ? 'currentColor' : 'none');
+        if (active) {
+          btn.classList.remove('is-popping');
+          void btn.offsetWidth;                 // chạy lại hoạt ảnh nảy mỗi lần thả tim
+          btn.classList.add('is-popping');
+          heartBurst(btn);
+        }
       });
     });
   }

@@ -168,12 +168,21 @@ Tách nhóm bên trong khung bằng, theo thứ tự ưu tiên:
 
 Mẫu chuẩn: màn kết quả Mưa Từ (`.wr-result-card` trong `css/word-rain.css`) — một khung duy nhất chỉ có bóng mềm; card hẹp (≤560px), số liệu là một hàng chữ ngay dưới điểm (số đậm + nhãn nhỏ, không ô nền); từ bị lỡ là danh sách chữ hai cột (từ trái, nghĩa phải), không thẻ nền; ôn từ sai/ôn lại từ lỡ không hiện khối xếp hạng hay câu "không tính xếp hạng"; không có dòng "người dẫn đầu" hay câu tóm tắt hạng thừa (hàng "của bạn" trong bảng đã đủ); hai section "Bảng Xếp Hạng" và "Từ bị lỡ" tách nhau bằng dashed divider; hàng "của bạn" trong bảng xếp hạng nổi bật bằng nền `--theme-pill-active`, không bằng viền.
 
-### 4.3 Chuyển động
+### 4.3 Chuyển động (Hoạt ảnh và Hạt)
 
-- Bấm nút: 0.1s · hover/đổi màu: 0.15–0.2s · thanh tiến độ: 0.3–0.4s.
-- Overlay/dropdown/toast xuất hiện: `cubic-bezier(0.16, 1, 0.3, 1)`; modal card bật vào: keyframe `popIn` (`cubic-bezier(0.175, 0.885, 0.32, 1.275)`).
-- Liệt kê thuộc tính cụ thể trong `transition` (`transform`, `box-shadow`, `opacity`, `border-color`, `background-color`).
-- Keyframe có sẵn, dùng lại thay vì tạo mới: `popIn`, `toastSlideIn/Out`, `slotPop`, `pulseDot`, `lbShimmer` (skeleton), `bobMascot`, `floatMascot`, `authSkeletonPulse`.
+Cảm giác chung: nảy mượt kiểu iOS (lò xo) và Hạt khi người học làm đúng. Chỉ dùng CSS, Web Animations API, View Transitions API và canvas có sẵn của trình duyệt, không thêm thư viện. Token và keyframe ở cuối `css/style.css` (mục "HOẠT ẢNH").
+
+- **Đường cong lò xo:** `--spring-fast` (bấm/nhả nút, chip) và `--spring-base` (lật thẻ, toast, phần tử xuất hiện), viết bằng `linear()` sinh từ `springLinear()` trong `js/core/motion/feedback.js`; trình duyệt cũ lùi về `cubic-bezier(0.34, 1.56, 0.64, 1)`.
+- **Thời lượng:** nhấn `--motion-press` (0.08s, ease-out, không nảy) · nhả `--motion-release` (0.38s, nảy về) · chip/đáp án đúng `--motion-pop` (0.45s) · xuất hiện `--motion-enter` (0.55s) · Hạt 0.6–0.85s · pháo giấy tối đa khoảng 7 giây. Hover/đổi màu vẫn 0.15–0.2s. Không hoạt ảnh nào chặn thao tác tiếp.
+- **Nút 3D:** nhấn thì lún (`translateY`) và bẹt nhẹ (`scale(0.98, 0.96)`) với `transition-duration: var(--motion-press)`; trạng thái thường đặt `transition: transform var(--motion-release) var(--spring-fast), box-shadow …` nên lúc nhả nút bật lên quá rồi về. Nút mới làm theo đúng mẫu này.
+- **Keyframe dùng chung:** `motionPop` (chip vừa chọn, tim), `motionSquash` (đáp án đúng: nén rồi giãn), `motionRise` (khối màn kết quả hiện lần lượt, `.rs-enter`), `motionLand` (điểm đếm xong). Cũ vẫn dùng: `popIn`, `toastSlideIn/Out`, `slotPop`, `pulseDot`, `lbShimmer`, `bobMascot`, `floatMascot`, `authSkeletonPulse`.
+- **Chuyển câu:** engine gọi `withViewTransition(update)` (`js/components/motion.js`); khung câu có `view-transition-name: practice-card` (câu cũ trượt ra trái, câu mới nảy vào từ phải). Mọi thay đổi state ăn theo câu mới (kể cả `notifyStateChange`) đặt trong cùng `update`, vì `update` chạy ở frame sau.
+- **Hạt** (`js/components/particles.js`): chỉ khi người học làm đúng hoặc đạt được gì đó: trả lời đúng (`answerBurst(el, streak)`, mạnh dần theo chuỗi đúng: 1–2 chấm tròn, 3–4 thêm sao, 5+ thêm sóng lan, tối đa 24 hạt), bấm "Đã Nhớ" (`starBurst`), thả tim (`heartBurst`), phá ô Mưa Từ (`burstAt`). Nút điều hướng, chip lọc, "Tiếp theo" không có Hạt.
+- **Ăn mừng lớn:** `celebrate()` (`js/components/confetti.js`): pháo giấy canvas bắn từ hai góc dưới, chỉ ở mốc thành tích (kết quả từ 80% hoặc qua Checkpoint, kỷ lục mới Mưa Từ/chơi chung). `launchConfetti(container)` (giấy rơi trong khung) còn cho các chỗ nhỏ hơn.
+- **Máy yếu** (≤ 4 nhân CPU): số Hạt và mảnh pháo giấy giảm một nửa (`isLowEndDevice`, `scaleForDevice`).
+- **Rung:** `sfx.buzz()` rung ngắn trên Android (đúng 1 nhịp, sai 2, ăn mừng 3), đi chung công tắc "Âm Hiệu Ứng"; trang chưa được chạm lần nào thì không rung.
+- **Giảm chuyển động (bắt buộc):** máy bật `prefers-reduced-motion` thì khối chung cuối `style.css` tắt mọi animation/transition và View Transition; `particles.js`, `confetti.js`, `countUp` tự bỏ qua. Trạng thái cuối luôn hiện đúng khi không có hoạt ảnh. Không thêm công tắc riêng.
+- Chỉ animate `transform`/`opacity` cho thứ chuyển động liên tục; liệt kê thuộc tính cụ thể trong `transition` (không `all`).
 
 ---
 
@@ -257,6 +266,8 @@ Dùng lại class có sẵn trước khi viết CSS mới.
 | Mục Ứng Dụng (cài app + thông báo) | Mục "Ứng Dụng" trong menu tài khoản (`.auth-app-section`): dòng hành động **Cài Ứng Dụng** là `.toggle-row` không có `role=switch` và không `.toggle-switch` (ẩn khi đang mở app đã cài; iOS/Firefox mở modal hướng dẫn), và công tắc **Thông Báo** `.toggle-row[role=switch]` (nhãn đổi thành "Thông Báo Bị Chặn" khi trình duyệt chặn). Chỉ xin quyền khi người dùng bấm; không banner mời cài. Gửi thông báo hệ thống bằng `notifySystem({ title, body, url?, tag? })` (tự bỏ qua khi tab đang hiện hoặc chưa bật) | [`app-settings.js`](../js/components/app-settings.js), [`system-notify.js`](../js/components/system-notify.js), style.css |
 | Công tắc gạt (dùng chung) | `<button class="toggle-row" role="switch" aria-checked>` chứa `.toggle-row-icon`, `.toggle-row-label`, `.toggle-switch`; phẳng, cả dòng là vùng bấm, trạng thái đọc từ `aria-checked` | components.css |
 | Icon | `ICONS.<tên>(size, strokeWidth)` — thêm icon mới vào registry này | [`icons.js`](../js/utils/icons.js) |
+| Hạt | `answerBurst(el, streak)`, `starBurst(el)`, `heartBurst(el)`, `burstAt(x, y, opts)`; mức theo chuỗi đúng ở `answerBurst` của core | [`particles.js`](../js/components/particles.js), [`feedback.js`](../js/core/motion/feedback.js) |
+| Hoạt ảnh | `withViewTransition(update)` (chuyển câu), `countUp(el, to)` (điểm đếm lên); ăn mừng lớn `celebrate()` ở confetti.js | [`motion.js`](../js/components/motion.js), [`confetti.js`](../js/components/confetti.js) |
 | Màn kết quả bài luyện tập | `renderResultScreen(container, input, handlers, { celebrate })` → `{ destroy() }`; vừa làm xong thì tông `high` (≥ 80% / qua Checkpoint) phát `fanfare` + pháo giấy, còn lại `result`; khôi phục kết quả cũ truyền `celebrate: false`; logic thuần `resultLayout(input)`. Class `.rs-card`, `.rs-icon.low/.mid/.high` (dấu tích trần, màu theo mức điểm, không nền tròn), `.rs-status.pass/.fail`, `.rs-list > .rs-row`, `.rs-perfect`, `.rs-actions` (1 `.btn-3d-primary`, `.rs-secondary` ≤2 `.btn-3d-secondary`, `.rs-link`) | [`result-screen.js`](../js/components/result-screen.js), components.css |
 
 - `type` của modal/toast: `warning` · `error` · `info` · `success`.
@@ -284,6 +295,7 @@ Dùng lại class có sẵn trước khi viết CSS mới.
 - [ ] **Không outline/viền để nhấn mạnh (§4.4):** nhấn bằng màu chủ đạo hoặc in đậm; `<kbd>`, đoạn trích, banner, ghi chú, số liệu không có viền và không có nền.
 - [ ] **Một lớp viền (§4.4):** không khối không-tương-tác nào có hơn một tầng khung (viền hoặc bóng card) tính từ nó lên `body`.
 - [ ] **Icon trần, chữ ngắn (§1):** không nền quanh icon; mỗi ghi chú một ý, không lặp thông tin giữa các khối.
+- [ ] **Hoạt ảnh (§4.3):** dùng token lò xo/thời lượng, Hạt chỉ cho thành tích, đã chạy cả `npm run e2e` và `E2E_MOTION=1 npm run e2e`; máy bật giảm chuyển động vẫn thấy đúng trạng thái cuối.
 - [ ] Nút tương tác có bóng 3D + `:active` lún xuống đúng độ sâu.
 - [ ] Đã xem ở 375px và ≥1280px; không cuộn ngang; bottom nav không che nội dung.
 - [ ] Dùng lại class ở §6 trước khi viết CSS mới; CSS mới đặt vào file đúng phạm vi (dùng chung → `components.css`, riêng một trang → file CSS của trang).

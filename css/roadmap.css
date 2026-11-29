@@ -393,7 +393,7 @@
   background-color: var(--action-blue) !important;
   color: var(--white) !important;
   box-shadow: 0 4px 0 0 var(--secondary-blue) !important;
-  transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease !important;
+  transition: transform var(--motion-release) var(--spring-fast), box-shadow var(--motion-release) var(--spring-fast), opacity 0.2s ease !important;
   user-select: none !important;
 }
 
@@ -402,7 +402,9 @@
 }
 
 .btn-3d-checkpoint:active {
-  transform: translateY(4px);
+  transform: translateY(4px) scale(0.98, 0.96);
+  transition-duration: var(--motion-press) !important;
+  transition-timing-function: ease-out !important;
   box-shadow: none !important;
 }
 

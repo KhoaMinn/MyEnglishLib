@@ -15,7 +15,8 @@ import { ICONS } from '../utils/icons.js';
 import { normalizeAnswer, acceptedAnswers, promptOf, fillHint, hintWord, wordPoints, MAX_COMBO_MULTIPLIER, SPEEDS, speedById } from './word-rain-rules.js';
 import { submitGameScore, fetchTopScores, fetchRankInfo, getLocalBest, fetchMyBest } from '../core/game-scores.js';
 import { sfx } from '../shared/sfx.js';
-import { launchConfetti } from '../components/confetti.js';
+import { launchConfetti, celebrate as launchCelebration } from '../components/confetti.js';
+import { burstAt } from '../components/particles.js';
 
 export const WORD_RAIN_GAME_ID = 'wordRain';
 
@@ -447,23 +448,11 @@ export class WordRainEngine {
     this.later(() => t.el.remove(), ms);
   }
 
-  // Pháo hoa nhỏ quanh ô vừa phá
+  // Hạt quanh ô vừa phá (x, y tính trong khung chơi). Màn hẹp thì bỏ để không che ô khác.
   burst(x, y) {
-    const b = document.createElement('div');
-    b.className = 'wr-burst';
-    b.style.left = `${x}px`;
-    b.style.top = `${y}px`;
-    const n = 12;
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      const r = 46 + Math.random() * 26;
-      const dot = document.createElement('span');
-      dot.style.setProperty('--dx', `${Math.cos(a) * r}px`);
-      dot.style.setProperty('--dy', `${Math.sin(a) * r}px`);
-      b.appendChild(dot);
-    }
-    this.area.appendChild(b);
-    this.later(() => b.remove(), 800);
+    if (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 768px)').matches) return;
+    const r = this.area.getBoundingClientRect();
+    burstAt(r.left + x, r.top + y, { count: 12, distance: 60, colors: ['--accent-yellow', '--primary-blue', '--accent-green'] });
   }
 
   // "+16" nảy lên, kèm dòng combo khi đang gõ liên tiếp
@@ -792,7 +781,7 @@ export class WordRainEngine {
     }
     if (isNewBest && !this._celebratedResult) {
       this._celebratedResult = true;
-      launchConfetti(this.container.querySelector('.wr-result-card'));
+      launchCelebration();   // kỷ lục mới: pháo giấy hai góc
       this.playSfx('fanfare');
     }
 

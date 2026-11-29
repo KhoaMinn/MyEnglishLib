@@ -28,6 +28,9 @@ export function comboNotes(combo = 1) {
   return [ladderFreq(i), ladderFreq(i + 1)];
 }
 
+/** Mẫu rung (ms): đúng một nhịp ngắn, sai hai nhịp, ăn mừng ba nhịp */
+export const HAPTIC = Object.freeze({ correct: 12, wrong: [30, 40, 30], celebrate: [20, 60, 20] });
+
 /** Nốt chuông gõ phím: C6 D6 E6 G6 A6 (ngũ cung) — gõ liền nghe như một đoạn nhạc, không chói */
 export const KEY_NOTES = Object.freeze([1046.5, 1174.7, 1318.5, 1568, 1760]);
 
@@ -137,16 +140,30 @@ class SoundEffects {
     [523, 659, 784].forEach((f, i) => this.tone(f, { at: i * 0.1, dur: 0.16, type: 'triangle', gain: 0.75 }));
     this.tone(1047, { at: 0.32, dur: 0.45, type: 'triangle', gain: 0.85 });
     this.tone(784, { at: 0.32, dur: 0.45, type: 'sine', gain: 0.4 });
+    this.buzz(HAPTIC.celebrate);
+  }
+
+  /**
+   * Rung ngắn trên điện thoại hỗ trợ (Android; iPhone không có trên web).
+   * Đi chung công tắc "Âm Hiệu Ứng": tắt âm là tắt rung.
+   */
+  buzz(pattern) {
+    if (!soundPrefs.isOn('effects')) return;
+    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+    // Chưa chạm trang lần nào thì trình duyệt chặn rung (và ghi cảnh báo ra console): bỏ qua luôn
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    try { navigator.vibrate(pattern); } catch (e) { /* trình duyệt chặn: bỏ qua */ }
   }
 
   /**
    * Trả lời một câu (Trắc nghiệm, Ghép câu, Điền từ, Sổ từ sai): đúng → "ting" cao dần theo
    * chuỗi đúng liên tiếp `streak` (tính cả câu này), mỗi STREAK_MILESTONE câu thêm tiếng mốc;
-   * sai → "bẹp".
+   * sai → "bẹp". Kèm rung ngắn (đúng: một nhịp, sai: hai nhịp).
    */
   answer(correct, streak = 1) {
-    if (!correct) { this.wrong(); return; }
+    if (!correct) { this.wrong(); this.buzz(HAPTIC.wrong); return; }
     this.hit(streak);
+    this.buzz(HAPTIC.correct);
     if (streak > 0 && streak % STREAK_MILESTONE === 0) this.milestone(streak);
   }
 

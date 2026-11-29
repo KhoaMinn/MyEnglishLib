@@ -177,7 +177,7 @@
   color: #2c3e50;
   cursor: pointer;
   text-align: left;
-  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+  transition: transform var(--motion-release) var(--spring-fast), border-color 0.15s ease, background 0.15s ease;
   user-select: none;
 }
 
@@ -188,7 +188,9 @@
 }
 
 .fill-blank-option-btn:active:not(:disabled) {
-  transform: translateY(2px);
+  transform: translateY(2px) scale(0.985, 0.96);
+  transition-duration: var(--motion-press);
+  transition-timing-function: ease-out;
   border-bottom-width: 2px;
 }
 
@@ -214,6 +216,7 @@
 
 /* Option States on Answer */
 .fill-blank-option-btn.correct {
+  animation: motionSquash 0.55s var(--spring-base);
   background: #eafaf1 !important;
   border-color: #27ae60 !important;
   border-bottom-color: #1e7e34 !important;
