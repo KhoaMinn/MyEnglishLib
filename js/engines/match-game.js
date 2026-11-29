@@ -22,6 +22,10 @@ import { answerBurst } from '../components/particles.js';
 import { celebrate, launchConfetti } from '../components/confetti.js';
 import { escapeHtml } from '../utils/sanitize.js';
 
+/** Thời gian chữ +Ns thay số giây ở ô đồng hồ (ms) */
+const BONUS_SHOW_MS = 1100;
+
+
 const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path></svg>';
 const SNOW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4.9 4.9l14.2 14.2M2 12h20M4.9 19.1 19.1 4.9"></path></svg>';
 const BULB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path></svg>';
@@ -215,7 +219,9 @@ export class MatchGameEngine {
     const low = s <= 10 && !frozen;
     const timeEl = this.container.querySelector('#mgTime');
     if (!timeEl) return;
-    timeEl.textContent = Math.ceil(s);
+    const bonus = performance.now() < (this.bonusUntil || 0);
+    timeEl.textContent = bonus ? this.bonusText : Math.ceil(s);
+    timeEl.classList.toggle('is-bonus', bonus);
     timeEl.classList.toggle('is-low', low);
     timeEl.classList.toggle('is-frozen', frozen);
     const bar = this.container.querySelector('#mgBar');
@@ -297,7 +303,7 @@ export class MatchGameEngine {
     const bonus = comboTimeBonus(this.combo);
     if (bonus) {
       this.timeLeft += bonus * 1000;
-      if (this.left > 0) this.floatText(`+${bonus}s`, 'is-hud');   // cặp cuối bàn: gộp vào số giây dọn bàn
+      if (this.left > 0) this.showBonus(`+${bonus}s`);   // cặp cuối bàn: gộp vào số giây dọn bàn
     }
     const power = powerEarned(this.combo);
     if (power && this.powers[power] < POWER_CAP) {
@@ -346,13 +352,26 @@ export class MatchGameEngine {
 
   boardCleared(comboBonus = 0) {
     this.timeLeft += CLEAR_BONUS_SECONDS * 1000;
-    this.floatText(`+${CLEAR_BONUS_SECONDS + comboBonus}s`, 'is-hud');
+    this.showBonus(`+${CLEAR_BONUS_SECONDS + comboBonus}s`);
     const levelEl = this.container.querySelector('#mgLevel');
     levelEl.className = 'mg-level is-clear';
     levelEl.textContent = `Xong bàn ${this.round}!`;
     sfx.milestone(Math.max(this.combo, 5));
     this.busy = true;
     this.later(() => { this.busy = false; if (this.running) { this.deal(); this.updateHud(); } }, 900);
+  }
+
+  /**
+   * +5s: hiện ngay trong ô đồng hồ (xanh, nảy một lần) thay cho số giây trong ~1 giây, rồi trả lại số.
+   * Không nổi chữ lên trên HUD nên không đè điểm, combo hay nút quyền năng ở bất kỳ cỡ màn hình nào.
+   */
+  showBonus(text) {
+    this.bonusText = text;
+    this.bonusUntil = performance.now() + BONUS_SHOW_MS;
+    const timeEl = this.container.querySelector('#mgTime');
+    if (timeEl) { timeEl.classList.remove('is-bonus'); void timeEl.offsetWidth; }
+    this.updateTime();
+    this.later(() => this.updateTime(), BONUS_SHOW_MS + 30);
   }
 
   floatText(text, cls = '') {
