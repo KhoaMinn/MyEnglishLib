@@ -229,23 +229,11 @@ export class QuizController {
       btn.disabled = true;
     });
 
+    // Một cách vẽ cho cả lúc vừa trả lời và lúc khôi phục sau F5 (màu qua token, CSS ở components.css)
     if (feedbackBox) {
-      if (isCorrect) {
-        feedbackBox.innerHTML = isRestoring ? `
-          <span style="color: var(--accent-green); font-weight: 700; font-family: var(--font-family-base);">
-            Chính xác! Đáp án hoàn toàn đúng
-          </span>
-        ` : `
-          <span style="color: #27ae60; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#27ae60" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            Chính xác! Đáp án hoàn toàn đúng
-          </span>
-        `;
-      } else {
-        feedbackBox.innerHTML = `
-          <span style="color: var(--secondary-blue); font-weight: 600; font-family: var(--font-family-base);">Chưa chính xác. Đáp án đúng là: <strong>${correctAnswerText(q)}</strong></span>
-        `;
-      }
+      feedbackBox.innerHTML = isCorrect
+        ? `<span class="quiz-feedback-msg is-correct"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>Chính xác! Đáp án hoàn toàn đúng</span>`
+        : `<span class="quiz-feedback-msg is-wrong">Chưa chính xác. Đáp án đúng là: <strong>${correctAnswerText(q)}</strong></span>`;
     }
 
     const nextBtn = this.container.querySelector('#btnQuizNext');

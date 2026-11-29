@@ -1398,6 +1398,22 @@ html.has-active-test #testSetupView {
   font-size: 16px;
 }
 
+.quiz-feedback-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.quiz-feedback-msg.is-correct {
+  color: var(--accent-green-shadow);
+}
+
+.quiz-feedback-msg.is-wrong {
+  display: inline;
+  color: var(--secondary-blue);
+  font-weight: 600;
+}
+
 /* ==========================================================================
    CONFETTI & CELEBRATION
    ========================================================================== */
