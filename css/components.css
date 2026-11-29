@@ -799,6 +799,8 @@ body:has(#flashcardContainer) .controls-panel {
   font-size: 12.5px;
 }
 
+.example-vi strong { color: var(--secondary-blue); }
+
 .card-topic-tag {
   font-size: 11px;
   font-weight: 600;
@@ -806,6 +808,8 @@ body:has(#flashcardContainer) .controls-panel {
   margin-top: 10px;
   display: inline-block;
 }
+
+.card-topic-tag svg { vertical-align: -1px; margin-right: 4px; }
 
 /* ==========================================================================
    3D INTERACTIVE FLASHCARD

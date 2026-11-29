@@ -205,18 +205,14 @@ class MistakePracticeRunner {
     ).join('\n              ');
 
     this.container.innerHTML = `
-      <div class="quiz-container" style="padding: 28px 32px 24px;">
-        <!-- Header phiên ôn -->
-        <div class="quiz-header" style="margin-bottom: 18px; justify-content: center;">
-          <span class="quiz-progress-text" style="font-weight: 700; color: var(--text-dark);">
-            Câu hỏi ${index + 1} / ${total}
-          </span>
+      <div class="quiz-container mistake-quiz">
+        <div class="quiz-header mistake-quiz-header">
+          <span class="quiz-progress-text">Câu hỏi ${index + 1} / ${total}</span>
         </div>
 
-        <!-- Question Prompt Box -->
-        <div class="quiz-question-box" style="margin-bottom: 20px;">
-          <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px;">
-            <div class="quiz-target-word" style="margin-bottom: 0; font-size: 32px;">
+        <div class="quiz-question-box mistake-question-box">
+          <div class="mistake-target-row">
+            <div class="quiz-target-word mistake-target-word">
               ${isEnToVi ? escapeHtml(q.target.word) : escapeHtml(q.target.meaning_vi)}
             </div>
             ${isEnToVi ? `
@@ -229,34 +225,32 @@ class MistakePracticeRunner {
             ` : ''}
           </div>
 
-          <!-- Trạng thái tiến độ sửa từ này -->
-          <div style="display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 5px 14px; background: var(--theme-subtle-bg); border-radius: 20px; font-size: 13px; color: var(--text-muted); font-weight: 600;">
+          <!-- Tiến độ khắc phục từ này: chữ trần (§4.4) -->
+          <div class="mistake-resolve-progress">
             <span>Tiến độ khắc phục:</span>
-            <div class="practice-consecutive-dots" style="display: inline-flex; gap: 6px;">
+            <span class="practice-consecutive-dots">
               ${dotsHtml}
-            </div>
-            <strong id="practiceConsecutiveText" style="color: var(--text-dark);">${consecutive}/${RESOLVE_STREAK} lần đúng</strong>
+            </span>
+            <strong id="practiceConsecutiveText">${consecutive}/${RESOLVE_STREAK} lần đúng</strong>
           </div>
         </div>
 
-        <!-- 4 Options Grid -->
-        <div class="quiz-options-grid" style="margin-bottom: 14px;">
+        <div class="quiz-options-grid mistake-options-grid">
           ${q.options.map((opt, i) => {
             const letter = ['A', 'B', 'C', 'D'][i];
             const text = isEnToVi ? opt.meaning_vi : opt.word;
             return `
-              <button class="quiz-option-btn" data-id="${opt.id}" style="font-size: 16px;">
+              <button class="quiz-option-btn" data-id="${opt.id}">
                 <span class="quiz-option-letter">${letter}.</span> ${escapeHtml(text)}
               </button>
             `;
           }).join('')}
         </div>
 
-        <!-- Feedback & Next Action Box -->
-        <div class="quiz-feedback-box" id="practiceFeedbackBox" style="min-height: 28px; margin-bottom: 10px;"></div>
+        <div class="quiz-feedback-box mistake-feedback-box" id="practiceFeedbackBox"></div>
 
-        <div style="text-align: center;">
-          <button class="btn-3d-primary" id="btnNextQuestion" style="display: none; padding: 11px 30px; font-size: 15px;">
+        <div class="mistake-quiz-actions">
+          <button class="btn-3d-primary mistake-next-btn" id="btnNextQuestion" style="display: none;">
             ${isLast ? 'Xem Kết Quả' : 'Câu Tiếp Theo'}
           </button>
         </div>
@@ -361,18 +355,18 @@ class MistakePracticeRunner {
       if (isCorrect) {
         const label = newConsecutive >= RESOLVE_STREAK ? 'Từ này đã được khắc phục' : 'Chính xác';
         feedbackBox.innerHTML = `
-            <div style="color: #27ae60; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; gap: 6px;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#27ae60" stroke-width="3">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              <span>${label}</span>
-            </div>
-          `;
+          <div class="mistake-feedback is-correct">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>${label}</span>
+          </div>
+        `;
       } else {
         const correctStr = q.type === 'en_to_vi' ? escapeHtml(q.target.meaning_vi) : escapeHtml(q.target.word);
         feedbackBox.innerHTML = `
-          <div style="color: #c0392b; font-weight: 600; font-size: 14.5px; display: inline-flex; align-items: center; gap: 6px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="3">
+          <div class="mistake-feedback is-wrong">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
@@ -856,7 +850,7 @@ class MistakesPageApp {
             ${word.example_en ? `
               <div class="vocab-example-box">
                 <div class="example-en">“${escapeHtml(word.example_en)}”</div>
-                <div class="example-vi"><strong style="color: var(--secondary-blue);">Dịch:</strong> ${escapeHtml(word.example_vi)}</div>
+                <div class="example-vi"><strong>Dịch:</strong> ${escapeHtml(word.example_vi)}</div>
               </div>
             ` : ''}
 
@@ -876,8 +870,8 @@ class MistakesPageApp {
             </div>
 
             ${word.topic ? `
-              <div class="card-topic-tag" style="margin-top: 10px;">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: -1px; margin-right: 4px;">
+              <div class="card-topic-tag">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
                   <line x1="7" y1="7" x2="7.01" y2="7"></line>
                 </svg>

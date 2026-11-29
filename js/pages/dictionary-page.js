@@ -157,10 +157,10 @@ class DictionaryPageApp {
           <div>
             <div class="vocab-example-box">
               <div class="example-en">“${escapeHtml(w.example_en)}”</div>
-              <div class="example-vi"><strong style="color: var(--secondary-blue);">Dịch:</strong> ${escapeHtml(w.example_vi)}</div>
+              <div class="example-vi"><strong>Dịch:</strong> ${escapeHtml(w.example_vi)}</div>
             </div>
             <div class="card-topic-tag">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: -1px; margin-right: 4px;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>${escapeHtml(w.topic)}
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>${escapeHtml(w.topic)}
             </div>
           </div>
         </div>
