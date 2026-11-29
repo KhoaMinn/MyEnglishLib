@@ -205,6 +205,15 @@
   cursor: pointer;
   box-shadow: 0 3px 0 0 var(--theme-interactive-shadow);
   transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
+  position: relative;
+}
+
+/* Vùng bấm ≥ 44px (điện thoại: nút 34px → vùng 46px) mà không làm nút to ra trên HUD */
+.wr-icon-btn::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
 }
 
 .wr-icon-btn:hover:not(:disabled) {
