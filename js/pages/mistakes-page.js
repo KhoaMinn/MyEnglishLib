@@ -18,6 +18,7 @@ import { createPracticeSession, restorePracticeSession } from '../core/session/p
 import { buildChoiceQuestions } from '../core/session/choice-questions.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
 import { renderResultScreen } from '../components/result-screen.js';
+import { isPageReload } from '../utils/page-reload.js';
 import { mountAutoAdvanceSwitch, autoAdvanceAfterCorrect } from '../components/auto-advance.js';
 import { createTapGuard } from '../core/practice/tap-guard.js';
 import { answerBurst } from '../components/particles.js';
@@ -81,15 +82,6 @@ const mistakesRecorder = {
   recordAttempt: () => {},
   incrementCompletedTests: () => {}
 };
-
-/** Trang được mở bằng F5 / tải lại (không phải bấm link hay mở mới). */
-function isPageReload() {
-  try {
-    return performance.getEntriesByType('navigation')[0]?.type === 'reload';
-  } catch (e) {
-    return false;
-  }
-}
 
 const isRenderableQuestion = (q) =>
   !!q && !!q.target && Array.isArray(q.options) && q.options.length >= 2
