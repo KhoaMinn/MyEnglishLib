@@ -293,7 +293,7 @@ export class QuizController {
 
         <div style="text-align: center;">
           <button class="btn-3d-primary" id="btnQuizNext" style="display: none; padding: 12px 48px;">
-            ${cur.isLast ? 'Xem kết quả' : 'Câu tiếp theo'}
+            ${cur.isLast ? 'Xem Kết Quả' : 'Câu Tiếp Theo'}
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left: 6px; vertical-align: -2px;"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </button>
         </div>

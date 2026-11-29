@@ -56,7 +56,7 @@ class TestPageApp {
         btnText: 'Bắt Đầu Trắc Nghiệm',
         unit: 'câu trắc nghiệm',
         modes: [
-          { mode: 'mixed', label: 'Xen kẽ' },
+          { mode: 'mixed', label: 'Xen Kẽ' },
           { mode: 'en_to_vi', label: 'Anh ➔ Việt' },
           { mode: 'vi_to_en', label: 'Việt ➔ Anh' }
         ]
@@ -68,7 +68,7 @@ class TestPageApp {
         btnText: 'Bắt Đầu Ghép Câu',
         unit: 'câu ghép',
         modes: [
-          { mode: 'mixed', label: 'Xen kẽ' },
+          { mode: 'mixed', label: 'Xen Kẽ' },
           { mode: 'vi_to_en', label: 'Việt ➔ Anh' },
           { mode: 'en_to_vi', label: 'Anh ➔ Việt' }
         ]
@@ -80,7 +80,7 @@ class TestPageApp {
         btnText: 'Bắt Đầu Điền Từ',
         unit: 'câu hỏi điền từ',
         modes: [
-          { mode: '4choices', label: 'Trắc nghiệm 4 lựa chọn (A, B, C, D)' }
+          { mode: '4choices', label: 'Trắc Nghiệm 4 Lựa Chọn' }
         ]
       },
       'word-rain': {
@@ -472,11 +472,11 @@ class TestPageApp {
       if (solo) {
         rankNote.textContent = isRankedWordRain(this.getSetup())
           ? 'Lượt này được tính xếp hạng.'
-          : `Không tính xếp hạng. Muốn ghi điểm, chọn "Tất cả" và "Tất cả ${TOTAL_STAGES} chặng".`;
+          : `Không tính xếp hạng. Muốn ghi điểm, chọn "Tất Cả" và "Tất cả ${TOTAL_STAGES} chặng".`;
       } else if (match) {
         rankNote.textContent = isRankedMatch(this.getSetup())
           ? 'Lượt này được tính xếp hạng riêng cho chế độ này.'
-          : `Không tính xếp hạng. Muốn ghi điểm, chọn "Tất cả" và "Tất cả ${TOTAL_STAGES} chặng".`;
+          : `Không tính xếp hạng. Muốn ghi điểm, chọn "Tất Cả" và "Tất cả ${TOTAL_STAGES} chặng".`;
       }
     }
 
@@ -672,14 +672,14 @@ class TestPageApp {
       } else if (this.currentStatus === 'learned') {
         showNotificationModal({
           title: 'Chưa có từ vựng đã học',
-          message: 'Phạm vi này chưa có từ đã học. Hãy chọn "Tất cả".',
+          message: 'Phạm vi này chưa có từ đã học. Hãy chọn "Tất Cả".',
           type: 'warning',
           confirmText: 'Đã hiểu'
         });
       } else if (this.currentStatus === 'unlearned') {
         showNotificationModal({
           title: 'Đã hoàn thành chặng này!',
-          message: 'Bạn đã gặp hết từ trong phạm vi này. Chọn "Đã học" hoặc "Tất cả" để ôn lại.',
+          message: 'Bạn đã gặp hết từ trong phạm vi này. Chọn "Đã Học" hoặc "Tất Cả" để ôn lại.',
           type: 'success',
           confirmText: 'Tuyệt vời'
         });

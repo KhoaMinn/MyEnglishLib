@@ -280,7 +280,7 @@ export class ScrambleEngine {
             Không có câu ví dụ nào để luyện trong phạm vi này.
           </p>
           <button class="btn-3d-secondary" id="btnReconfigScrambleCompletion">
-            Thiết lập bài mới
+            Thiết Lập Bài Mới
           </button>
         </div>
       </div>
@@ -382,7 +382,7 @@ export class ScrambleEngine {
             </div>
 
             <button class="btn-duo-check" id="btnCheckAnswer" ${this._isTrayComplete() ? '' : 'disabled'}>
-              Kiểm tra
+              Kiểm Tra
             </button>
           </div>
         </div>
@@ -1030,7 +1030,7 @@ export class ScrambleEngine {
       }
 
       if (checkBtn) {
-        checkBtn.textContent = 'Tiếp tục';
+        checkBtn.textContent = 'Tiếp Tục';
         checkBtn.className = 'btn-duo-check';
         checkBtn.disabled = false;
       }
@@ -1057,7 +1057,7 @@ export class ScrambleEngine {
       }
 
       if (checkBtn) {
-        checkBtn.textContent = 'Đã hiểu / Tiếp tục';
+        checkBtn.textContent = 'Đã Hiểu, Tiếp Tục';
         checkBtn.className = 'btn-duo-check btn-danger';
         checkBtn.disabled = false;
       }

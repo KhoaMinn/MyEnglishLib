@@ -230,7 +230,7 @@ export class FillBlankEngine {
           <p style="font-size: 15.5px; color: var(--text-muted); margin-bottom: 20px;">
             Không có từ vựng nào có câu ví dụ phù hợp trong phạm vi này.
           </p>
-          <button class="btn-3d-primary" id="btnReconfigCompletion">Thiết lập bài mới</button>
+          <button class="btn-3d-primary" id="btnReconfigCompletion">Thiết Lập Bài Mới</button>
         </div>
       </div>
     `;
@@ -297,7 +297,7 @@ export class FillBlankEngine {
           <!-- Next Action Row -->
           <div style="text-align: center; margin-top: 10px;">
             <button class="btn-fill-next" id="btnNextQuestion" style="display: none;">
-              ${cur.isLast ? 'Xem kết quả' : 'Câu tiếp theo'}
+              ${cur.isLast ? 'Xem Kết Quả' : 'Câu Tiếp Theo'}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left: 6px;"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
           </div>
