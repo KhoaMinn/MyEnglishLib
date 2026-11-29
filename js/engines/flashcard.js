@@ -9,6 +9,10 @@ import { escapeHtml } from '../utils/sanitize.js';
 import { storage } from '../core/storage.js';
 import { starBurst } from '../components/particles.js';
 
+// Sau mỗi lần chấm/chuyển thẻ, bỏ qua thao tác trong khoảng ngắn này: nút của thẻ kế hiện
+// đúng chỗ cũ nên cú chạm đúp sẽ chấm luôn thẻ chưa xem (cùng cách với notification-modal.js).
+const CARD_INPUT_GUARD_MS = 300;
+
 export class FlashcardController {
   constructor(containerElement, onProgressChange) {
     this.container = containerElement;
@@ -19,6 +23,7 @@ export class FlashcardController {
     this.isCompleted = false;
     this.currentStage = '1';
     this._keyHandler = null;
+    this._ignoreInputUntil = 0;
     this.bindKeyboardShortcuts();
   }
 
@@ -87,16 +92,29 @@ export class FlashcardController {
 
   /** Chấm thẻ hiện tại (Chưa thuộc / Đã thuộc) rồi sang thẻ sau; "Đã thuộc" có tiếng "ting" */
   rateCard(word, remembered) {
-    if (!word) return;
+    if (!word || !this.acceptCardInput()) return;
     storage.recordWordInteraction(word.id, remembered ? 'correct' : 'wrong', { source: 'flashcard' });
     if (remembered) {
       sfx.hit();
       starBurst(this.container.querySelector('#btnSrsRemembered'));   // trước khi vẽ thẻ kế (nút còn trên màn)
     }
-    this.nextCard();
+    this.goNext();
+  }
+
+  /** false khi thao tác đến quá sát lần chấm/chuyển thẻ trước (chạm đúp); true thì mở khoá lượt kế. */
+  acceptCardInput() {
+    const now = Date.now();
+    if (now < this._ignoreInputUntil) return false;
+    this._ignoreInputUntil = now + CARD_INPUT_GUARD_MS;
+    return true;
   }
 
   nextCard() {
+    if (!this.acceptCardInput()) return;
+    this.goNext();
+  }
+
+  goNext() {
     if (this.currentIndex < this.wordsList.length - 1) {
       this.currentIndex++;
       this.isFlipped = false;
@@ -111,7 +129,7 @@ export class FlashcardController {
   }
 
   prevCard() {
-    if (this.currentIndex > 0) {
+    if (this.currentIndex > 0 && this.acceptCardInput()) {
       this.currentIndex--;
       this.isFlipped = false;
       this.isCompleted = false;

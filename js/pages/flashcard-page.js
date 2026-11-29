@@ -181,17 +181,10 @@ class FlashcardPageApp {
 function bootFlashcardPage() {
   const app = new FlashcardPageApp();
 
-  // Re-render sau khi auth + cloud sync xong (giữ nguyên vị trí thẻ đang học)
+  // Auth + cloud sync xong: chỉ cập nhật số liệu header. Không vẽ lại thẻ: danh sách và vị trí
+  // không đổi, còn vẽ lại thì thẻ người học vừa lật bị úp lại.
   eventBus.on(EVENTS.AUTH_STATE_CHANGED, () => {
     updateHeaderStats();
-    if (app.flashcardController && app.currentWords.length > 0) {
-      app.flashcardController.setWords(
-        app.currentWords,
-        app.currentStage,
-        app.flashcardController.currentIndex,
-        app.flashcardController.isCompleted
-      );
-    }
   });
 }
 
