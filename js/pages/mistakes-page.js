@@ -82,6 +82,15 @@ const mistakesRecorder = {
   incrementCompletedTests: () => {}
 };
 
+/** Trang được mở bằng F5 / tải lại (không phải bấm link hay mở mới). */
+function isPageReload() {
+  try {
+    return performance.getEntriesByType('navigation')[0]?.type === 'reload';
+  } catch (e) {
+    return false;
+  }
+}
+
 const isRenderableQuestion = (q) =>
   !!q && !!q.target && Array.isArray(q.options) && q.options.length >= 2
   && q.options.some(o => o && o.id === q.correctOptionId);
@@ -478,12 +487,19 @@ class MistakesPageApp {
         this.setExitButtonVisible(true);
       },
       onComplete: () => {
-        // Lượt ôn đã xong: không khôi phục lại nữa, ẩn nút thoát ở đầu trang
-        savedPractice.clear();
+        // Lượt ôn đã xong: giữ kết quả để F5 vẫn thấy màn kết quả (xem tryRestorePracticeSession),
+        // xoá khi người học rời màn kết quả. Ẩn nút thoát ở đầu trang.
+        savedPractice.save(this.practiceRunner.getState());
         this.setExitButtonVisible(false);
       },
-      onEmpty: () => this.showListView(),
-      onBackToList: () => this.showListView()
+      onEmpty: () => {
+        savedPractice.clear();
+        this.showListView();
+      },
+      onBackToList: () => {
+        savedPractice.clear();
+        this.showListView();
+      }
     });
   }
 
@@ -650,6 +666,11 @@ class MistakesPageApp {
 
     const saved = savedPractice.load();
     if (!saved) return false;
+    // Kết quả lượt đã xong chỉ hiện lại khi tải lại trang (F5); quay lại trang sau đó thì về danh sách
+    if (saved.session?.result && !isPageReload()) {
+      savedPractice.clear();
+      return false;
+    }
 
     this.showPracticeView();
     this.setExitButtonVisible(true);
