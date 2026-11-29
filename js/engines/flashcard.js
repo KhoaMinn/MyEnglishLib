@@ -93,7 +93,8 @@ export class FlashcardController {
 
   /** Chấm thẻ hiện tại (Chưa thuộc / Đã thuộc) rồi sang thẻ sau; "Đã thuộc" có tiếng "ting" */
   rateCard(word, remembered) {
-    if (!word || !this.acceptCardInput()) return;
+    // Màn hoàn thành không có thẻ: phím 1/2 không được chấm lại từ cuối
+    if (!word || this.isCompleted || !this.acceptCardInput()) return;
     storage.recordWordInteraction(word.id, remembered ? 'correct' : 'wrong', { source: 'flashcard' });
     if (remembered) {
       sfx.hit();
