@@ -212,7 +212,7 @@ Chạy `npm run shell` sau khi thêm marker; `npm run shell:check` (và `npm tes
 ### 5.3 Độ rộng & khoảng cách
 
 - `.main-container` full width, padding `30px clamp(20px, 4vw, 60px) 60px` (mobile `16px 12px 36px`). Header dùng cùng padding ngang `clamp(20px, 4vw, 60px)`.
-- Mỗi khối nội dung tự giới hạn độ rộng và `margin: 0 auto`: lưới card `max-width: 1200px`, setup card `680px`, quiz `width: 70%`, modal `440px`.
+- Mỗi khối nội dung tự giới hạn độ rộng và `margin: 0 auto`: lưới card `max-width: 1200px`, setup card `680px` (màn thiết lập `test.html`: `920px`, lề trong 36/48px, ảnh dạng luyện cách 20px, hàng tuỳ chọn cách 20px, nhãn cột 112px), quiz `width: 70%`, modal `440px`.
 - Lưới card: `grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px`.
 - Khoảng cách hay dùng: 6/8 (trong nhóm nhỏ), 12/16 (giữa phần tử), 20/24 (giữa khối), 32/40 (giữa section).
 

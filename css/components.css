@@ -2085,15 +2085,15 @@ html.has-active-test #testSetupView {
 .setup-types {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 20px;
+  margin-bottom: 32px;
 }
 
 /* Dạng luyện: ảnh chụp màn chơi thật + tên; đang chọn = vòng màu chủ đạo quanh ảnh */
 .setup-type {
   display: grid;
   justify-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 0;
   border: none;
   background: none;
@@ -2105,7 +2105,7 @@ html.has-active-test #testSetupView {
 .setup-type-shot {
   display: block;
   width: 100%;
-  aspect-ratio: 5 / 4;   /* phần trên của màn chơi: câu hỏi + đáp án; thấp để cả thẻ vừa màn laptop 650px */
+  aspect-ratio: 5 / 4;   /* phần trên của màn chơi: câu hỏi + đáp án */
   overflow: hidden;
   border-radius: 14px;
   background: var(--white);
@@ -2130,7 +2130,7 @@ html.has-active-test #testSetupView {
 }
 
 .setup-type-name {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -2153,13 +2153,13 @@ html.has-active-test #testSetupView {
 /* Hàng tuỳ chọn: nhãn trái, điều khiển phải; không mô tả, không đường kẻ */
 .setup-rows {
   display: grid;
-  gap: 10px;
-  margin-bottom: 16px;
+  gap: 20px;
+  margin-bottom: 32px;
 }
 
 .setup-row {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
+  grid-template-columns: 112px minmax(0, 1fr);
   gap: 12px;
   align-items: start;
 }
@@ -2169,8 +2169,8 @@ html.has-active-test #testSetupView {
 }
 
 .setup-row-label {
-  padding-top: 10px;   /* thẳng hàng chữ của thanh chọn bên phải */
-  font-size: 14px;
+  padding-top: 12px;   /* thẳng hàng chữ của thanh chọn bên phải */
+  font-size: 15px;
   font-weight: 700;
   color: var(--text-muted);
 }
@@ -2179,15 +2179,19 @@ html.has-active-test #testSetupView {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
+}
+
+.setup-row-ctl .custom-dropdown-toggle {
+  min-height: 48px;
 }
 
 /* Thanh chọn liền khối: nền tint, mục đang chọn nổi màu chủ đạo (bóng 2px như segmented) */
 .setup-seg {
   display: inline-flex;
-  gap: 2px;
-  padding: 3px;
+  gap: 4px;
+  padding: 4px;
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
@@ -2200,12 +2204,12 @@ html.has-active-test #testSetupView {
 }
 
 .setup-seg button {
-  padding: 7px 12px;
+  padding: 9px 18px;
   border: none;
   border-radius: 10px;
   background: none;
   font-family: var(--font-family-base);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text-body);
   white-space: nowrap;
@@ -2249,9 +2253,10 @@ html.has-active-test #testSetupView {
   justify-content: center;
 }
 
-/* Thẻ thiết lập test.html gọn hơn thẻ mặc định để cả thẻ vừa màn laptop 1366×650 */
+/* Thẻ thiết lập test.html rộng và thoáng (phương án A, duyệt 2026-11-29) */
 #testSetupView .practice-setup-card {
-  padding: 24px 32px;
+  max-width: 920px;
+  padding: 36px 48px 40px;
 }
 
 @media (max-width: 600px) {
@@ -2303,6 +2308,7 @@ html.has-active-test #testSetupView {
   .setup-seg button {
     flex: 1 1 auto;
     padding: 9px 10px;
+    font-size: 14px;
   }
 
   /* 5 trạng thái: chia 3 + 2 cho đều, không để một mục lẻ loi ở dòng dưới */
@@ -2795,7 +2801,11 @@ html.has-active-test #testSetupView {
   color: var(--action-blue);
 }
 
-/* Mục đang chọn của thanh chọn + nút bắt đầu: nền màu chủ đạo sáng → chữ tối (như .chip-btn.active) */
+/* Mục đang chọn của thanh chọn + nút bắt đầu + nhãn "Mới": nền màu chủ đạo sáng → chữ tối (như .chip-btn.active) */
+[data-theme="chamomile"] .setup-type-new,
+[data-theme="coral-pink"] .setup-type-new,
+[data-theme="cream-sand"] .setup-type-new,
+[data-theme="apricot-orange"] .setup-type-new,
 [data-theme="chamomile"] .setup-btn-start,
 [data-theme="coral-pink"] .setup-btn-start,
 [data-theme="cream-sand"] .setup-btn-start,
