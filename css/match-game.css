@@ -347,6 +347,13 @@
 
 @media (max-width: 480px) {
   .mg-card { padding: 14px 10px 12px; }
+  /* HUD luôn một hàng: combo hiện/ẩn không đẩy bàn xuống dưới ngón tay */
+  .mg-hud { flex-wrap: nowrap; gap: 8px; }
+  .mg-score { white-space: nowrap; }
+  .mg-score strong { font-size: 24px; }
+  .mg-combo { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
+  .mg-power { padding: 6px 8px; }
+  .mg-time { min-width: 30px; font-size: 24px; }
   .mg-board { gap: 6px; }
   .mg-tile { min-height: 70px; border-radius: 14px; }
   .mg-tile { padding: 4px; overflow-wrap: break-word; }
