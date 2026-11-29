@@ -1,10 +1,12 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import {
   MATCH_MODES, normalizeMatchMode, matchGameId, buildLevels, levelFor, comboMultiplier, pairPoints, powerEarned,
-  dealTiles, isPair, comboTimeBonus, COMBO_BONUS_SECONDS, isRankedMatch, FREEZE_AT_COMBO, HINT_AT_COMBO, MAX_MULTIPLIER
+  dealTiles, isPair, comboTimeBonus, COMBO_BONUS_SECONDS, isRankedMatch, FREEZE_AT_COMBO, HINT_AT_COMBO, MAX_MULTIPLIER, takeDistinctWords
 } from '../js/core/practice/match-rules.js';
+import { promptOf, hintWord } from '../js/engines/word-rain-rules.js';
 
 const word = (id, w) => ({ id, word: w });
 
@@ -90,5 +92,50 @@ describe('Ghép Cặp: xếp hạng', () => {
     assert.equal(isRankedMatch({ stage: 'all', status: 'all' }), true);
     assert.equal(isRankedMatch({ stage: 2, status: 'all' }), false);
     assert.equal(isRankedMatch({ stage: 'all', status: 'due' }), false);
+  });
+});
+
+describe('Ghép Cặp: không hai thẻ trùng chữ trên một bàn', () => {
+  const vocab = JSON.parse(readFileSync(new URL('../vocabulary_cambridge_a1_a2.json', import.meta.url), 'utf8')).words;
+  const byId = id => vocab.find(w => w.id === id);
+  const faces = w => [hintWord(w.word), promptOf(w)];   // đúng chữ thẻ hiện
+  const norm = s => s.trim().replace(/\s+/g, ' ').toLowerCase();
+
+  test('After (4) + after (391) trùng cả chữ Anh lẫn nghĩa: chỉ một từ lên bàn, từ kia ở lại bộ bài', () => {
+    const deck = [5, 6, 7, 8, 9, 10, 11, 12, 391, 4].map(byId);
+    const { words, rest } = takeDistinctWords(deck, 8, faces);
+    assert.equal(words.length, 8);
+    assert.ok(words.some(w => w.id === 4));
+    assert.ok(!words.some(w => w.id === 391));
+    assert.deepEqual(rest.map(w => w.id), [5, 391]);
+  });
+  test('nghĩa trùng khác chữ (pool / swimming pool, autumn / fall), chữ trùng khác nghĩa (practice, take, May / may)', () => {
+    for (const [a, b] of [[245, 317], [414, 517], [149, 211], [247, 248], [319, 810], [638, 639], [115, 517]]) {
+      const { words } = takeDistinctWords([1, 2, 3, b, a].map(byId), 4, faces);
+      assert.ok(!(words.some(w => w.id === a) && words.some(w => w.id === b)), `${a}/${b}`);
+    }
+  });
+  test('cả 880 từ chia bàn 8 cặp: không bàn nào có hai thẻ cùng chữ, không mất từ nào', () => {
+    let deck = [...vocab].sort(() => Math.random() - 0.5);
+    let seen = 0;
+    while (deck.length >= 8) {
+      const before = deck.length;
+      const { words, rest } = takeDistinctWords(deck, 8, faces);
+      assert.equal(words.length + rest.length, before);
+      if (!words.length) break;
+      for (const side of [0, 1]) {
+        const texts = words.map(w => norm(faces(w)[side]));
+        assert.equal(new Set(texts).size, texts.length, texts.join(' | '));
+      }
+      seen += words.length;
+      deck = rest;
+      if (words.length < 8) break;
+    }
+    assert.ok(seen >= 860);
+  });
+  test('chỉ còn từ trùng: bàn ít cặp hơn thay vì trùng', () => {
+    const { words, rest } = takeDistinctWords([4, 391].map(byId), 2, faces);
+    assert.equal(words.length, 1);
+    assert.equal(rest.length, 1);
   });
 });

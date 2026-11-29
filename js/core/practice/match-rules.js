@@ -108,6 +108,32 @@ export function dealTiles(words, level, rng = Math.random) {
   return tiles;
 }
 
+const faceKey = s => String(s ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+
+/**
+ * Rút tối đa `n` từ từ cuối `deck` cho một bàn, bỏ qua từ có chữ Anh hoặc nghĩa (đúng chữ thẻ hiện,
+ * không phân biệt hoa thường) trùng với từ đã rút: "after"(4) và "after"(391) cùng bàn thì hai thẻ nghĩa
+ * giống hệt nhau mà chỉ một cặp được tính đúng. Từ bị bỏ qua ở lại bộ bài cho bàn sau.
+ * @template T
+ * @param {T[]} deck
+ * @param {number} n
+ * @param {(w: T) => [string, string]} faces chữ thẻ "từ" và thẻ "gợi"
+ * @returns {{ words: T[], rest: T[] }}
+ */
+export function takeDistinctWords(deck, n, faces) {
+  const words = [];
+  const taken = new Set();
+  const used = [new Set(), new Set()];
+  for (let i = deck.length - 1; i >= 0 && words.length < n; i--) {
+    const keys = faces(deck[i]).map(faceKey);
+    if (keys.some((k, side) => used[side].has(k))) continue;
+    keys.forEach((k, side) => used[side].add(k));
+    words.push(deck[i]);
+    taken.add(i);
+  }
+  return { words, rest: deck.filter((_, i) => !taken.has(i)) };
+}
+
 /** Hai thẻ là một cặp: cùng từ, khác phía (một thẻ "từ", một thẻ "gợi"). */
 export function isPair(a, b) {
   return !!a && !!b && a.wordId === b.wordId && a.side !== b.side;

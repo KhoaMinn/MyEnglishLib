@@ -9,7 +9,7 @@
 
 import {
   matchGameId, MATCH_MODE_LABELS, comboTimeBonus, ROUND_SECONDS, CLEAR_BONUS_SECONDS, WRONG_PENALTY_SECONDS, FREEZE_SECONDS,
-  POWER_CAP, MIN_POOL, buildLevels, levelFor, comboMultiplier, pairPoints, powerEarned, dealTiles, isPair
+  POWER_CAP, MIN_POOL, buildLevels, levelFor, comboMultiplier, pairPoints, powerEarned, dealTiles, isPair, takeDistinctWords
 } from '../core/practice/match-rules.js';
 import { storageRecorder } from '../core/session/storage-recorder.js';
 import { submitGameScore, getLocalBest } from '../core/game-scores.js';
@@ -105,6 +105,7 @@ export class MatchGameEngine {
 
   // ---------------------------------------------------------------- khung
   renderShell() {
+    this.setTopBar(true);
     this.container.innerHTML = `
       <div class="mg-card" id="mgCard">
         <div class="mg-hud">
@@ -127,23 +128,34 @@ export class MatchGameEngine {
     this.updateHud();
   }
 
+  /** Thanh "Đổi Thiết Lập Bài" phía trên: hiện khi chơi, ẩn ở màn kết quả. */
+  setTopBar(visible) {
+    const topBar = this.container.closest('section')?.querySelector('.exercise-top-bar');
+    if (topBar) topBar.style.display = visible ? '' : 'none';
+  }
+
   tileHtml(t) {
     const w = this.wordById.get(t.wordId);
     let inner;
-    if (t.kind === 'en') inner = `<span>${escapeHtml(hintWord(w.word))}</span>`;
+    const text = t.kind === 'en' ? hintWord(w.word) : t.kind === 'vi' ? promptOf(w) : '';
+    if (t.kind === 'en') inner = `<span lang="en">${escapeHtml(text)}</span>`;
     else if (t.kind === 'audio') inner = SPEAKER;
-    else inner = `<span>${escapeHtml(promptOf(w))}</span>`;
+    else inner = `<span>${escapeHtml(text)}</span>`;
     const label = t.kind === 'audio' ? ' aria-label="Thẻ loa: chạm để nghe"' : '';
-    return `<button type="button" class="mg-tile is-${t.kind}" data-key="${t.key}"${label}>${inner}</button>`;
+    // Chữ dài một mạch (countryside, supermarket…): chữ nhỏ hơn trên điện thoại để không gãy giữa chữ
+    const long = text.split(/\s+/).some(s => s.length >= 10) ? ' is-long' : '';
+    return `<button type="button" class="mg-tile is-${t.kind}${long}" data-key="${t.key}"${label}>${inner}</button>`;
   }
 
-  /** Lấy `n` từ khác nhau cho bàn mới; hết thì xáo lại cả bộ. */
+  /** Lấy `n` từ khác nhau (không trùng chữ Anh / nghĩa trên bàn) cho bàn mới; hết thì xáo lại cả bộ. */
   takeWords(n) {
     if (this.deck.length < n) {
       const rest = shuffle(this.pool.filter(w => !this.deck.includes(w)));
       this.deck = this.deck.concat(rest);
     }
-    return this.deck.splice(-n);
+    const { words, rest } = takeDistinctWords(this.deck, n, w => [hintWord(w.word), promptOf(w)]);
+    this.deck = rest;
+    return words;
   }
 
   deal() {
@@ -160,8 +172,10 @@ export class MatchGameEngine {
     this.board.querySelectorAll('.mg-tile').forEach((el, i) => {
       el.style.setProperty('--mg-delay', `${i * 18}ms`);
       el.classList.add('is-in');
-      // Gỡ is-in khi vào xong: nếu không, bỏ is-bad / is-selected sẽ chạy lại hoạt ảnh vào (thẻ biến mất rồi hiện lại)
-      el.addEventListener('animationend', (e) => { if (e.animationName === 'motionRise') el.classList.remove('is-in'); });
+      // Gỡ is-in khi vào xong hoặc bị class có animation (is-bad…) cắt ngang: còn is-in thì gỡ class đó sẽ chạy lại hoạt ảnh vào
+      const settle = (e) => { if (e.animationName === 'motionRise') el.classList.remove('is-in'); };
+      el.addEventListener('animationend', settle);
+      el.addEventListener('animationcancel', settle);
     });
     const levelEl = this.container.querySelector('#mgLevel');
     levelEl.className = 'mg-level';
@@ -233,6 +247,7 @@ export class MatchGameEngine {
     if (el.classList.contains('is-ok') || el.classList.contains('is-gone')) return;
     const tile = this.tileByKey.get(el.dataset.key);
     if (!tile) return;
+    el.classList.remove('is-in');   // đã chạm: thôi hoạt ảnh vào, để hoạt ảnh trạng thái sau đó không chạy lại nó
     if (tile.kind === 'audio') {
       audioPlayer.speak(hintWord(this.wordById.get(tile.wordId).word));
       el.classList.remove('is-playing');
@@ -391,6 +406,7 @@ export class MatchGameEngine {
     const acc = this.pairs + this.wrong ? Math.round((this.pairs / (this.pairs + this.wrong)) * 100) : 0;
     const missed = [...this.missed.values()];
     // Màn kết quả dùng chung (js/components/game-result.js); ô riêng = bảng xếp hạng của chế độ
+    this.setTopBar(false);   // như Mưa Từ: kết quả đã có "Thiết Lập Bài Mới"
     this.container.innerHTML = '<div class="mg-result"></div>';
     this.result = renderGameResult(this.container.firstElementChild, {
       label: 'Hết Giờ',

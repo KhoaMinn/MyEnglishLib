@@ -1,6 +1,6 @@
 /* ==========================================================================
    MYENGLISHLIB - GHÉP CẶP (js/engines/match-game.js)
-   Một khung (.mg-card, bóng mềm, không viền); bên trong phẳng: HUD chữ trần, thẻ là nút 3D.
+   Một khung (.mg-card, viền + bóng mềm như khung Mưa Từ .wr-board); bên trong phẳng: HUD chữ trần, thẻ là nút 3D.
    Chuyển động theo style guide §4.3 (lò xo, không chuyển động ngang, html.motion-off tắt).
    ========================================================================== */
 
@@ -10,6 +10,7 @@
   margin: 0 auto;
   padding: 24px 28px 20px;
   background: var(--white);
+  border: 2px solid var(--theme-card-border);
   border-radius: var(--radius-round);
   box-shadow: var(--shadow-card);
 }
@@ -342,16 +343,28 @@
   .mg-board { gap: 10px; }
   .mg-tile { min-height: 92px; border-radius: 18px; }
   .mg-tile.is-en,
-  .mg-tile.is-vi { font-size: 17px; }
+  .mg-tile.is-vi { font-size: 17px; font-size: clamp(12.5px, 3.2cqi, 17px); }
+  /* chữ dài một mạch: nhỏ lại, còn thiếu chỗ thì ngắt có gạch nối (thẻ chữ Anh có lang="en") */
+  .mg-tile { hyphens: auto; -webkit-hyphens: auto; }
+  .mg-board { container-type: inline-size; }
+  .mg-tile.is-long { font-size: 14px; font-size: clamp(10px, 2.6cqi, 14px); }   /* theo bề rộng bàn */
 }
 
 @media (max-width: 480px) {
   .mg-card { padding: 14px 10px 12px; }
+  /* HUD luôn một hàng: combo hiện/ẩn không đẩy bàn xuống dưới ngón tay */
+  .mg-hud { flex-wrap: nowrap; gap: 8px; }
+  .mg-score { white-space: nowrap; }
+  .mg-score strong { font-size: 24px; }
+  .mg-combo { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
+  .mg-power { padding: 6px 8px; }
+  .mg-time { min-width: 30px; font-size: 24px; }
   .mg-board { gap: 6px; }
   .mg-tile { min-height: 70px; border-radius: 14px; }
   .mg-tile { padding: 4px; overflow-wrap: break-word; }
   .mg-tile.is-en,
   .mg-tile.is-vi { font-size: 12.5px; }
+  .mg-tile.is-long { font-size: 11px; font-size: clamp(10px, 3cqi, 14px); }
 }
 
 /* ---------- Màn thiết lập (test.html): nhãn "Mới" ---------- */
