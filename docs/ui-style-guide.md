@@ -108,8 +108,8 @@ Dùng bộ màu này cho trạng thái — giống bộ đang dùng ở notifica
 | Token | Giá trị | Dùng cho |
 |---|---|---|
 | `--radius-sm` | 8px | Phần tử nhỏ bên trong (thumb, tag nhỏ) |
-| `--radius-md` | 12px | Nút trong segmented control, toast, nút modal |
-| `--radius-pill` | 16px | **Mặc định**: nút, card, input, chip, tab, header (2 góc dưới) |
+| `--radius-md` | 12px | Nút trong segmented control, toast |
+| `--radius-pill` | 16px | **Mặc định**: nút (mọi nút 3D, kể cả hai nút của modal: chính và phụ cùng bo), card, input, chip, tab, header (2 góc dưới) |
 | `--radius-round` | 24px | Container lớn: `.quiz-container`, `.practice-setup-card`, modal card |
 | `--radius-full` | 9999px | Badge, hero badge, pill nhãn |
 | `50%` | — | Avatar, icon button tròn, icon wrap |

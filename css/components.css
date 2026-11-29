@@ -2489,13 +2489,14 @@ html.has-active-test #testSetupView {
   flex-wrap: wrap;
 }
 
+/* Cùng cỡ, bo góc và chiều cao với .btn-3d-secondary đứng cạnh (nút 3D bo --radius-pill, §4.1) */
 .app-modal-btn {
   font-family: var(--font-family-base);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 700;
   padding: 10px 24px;
-  border-radius: var(--radius-md);
-  border: none;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
