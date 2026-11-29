@@ -2244,6 +2244,15 @@ html.has-active-test #testSetupView {
   padding: 36px 48px 40px;
 }
 
+/* Điện thoại: nút Bắt Đầu dính ngay trên bottom nav, không phải cuộn mới thấy */
+@media (max-width: 768px) {
+  #testSetupView .setup-btn-start {
+    position: sticky;
+    bottom: calc(64px + env(safe-area-inset-bottom) + 12px);
+    z-index: 5;
+  }
+}
+
 @media (max-width: 600px) {
   .setup-types {
     grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -80,3 +80,19 @@ export function countUp(el, to, { duration = 900, landClass = 'is-landed', onDon
   el.textContent = '0';
   requestAnimationFrame(tick);
 }
+
+/**
+ * Đưa nút/phản hồi vừa hiện vào vùng nhìn thấy (đã thấy thì không cuộn). Điện thoại: cuộn tới
+ * ngay trên bottom nav nhờ `scroll-padding-bottom` của <html> (style.css). Gọi sau khi người học
+ * trả lời / khay ghép đủ, không gọi khi khôi phục bài.
+ */
+export function revealInView(el) {
+  if (!el || typeof el.scrollIntoView !== 'function') return;
+  el.scrollIntoView({ block: 'nearest', behavior: motionOff() ? 'auto' : 'smooth' });
+}
+
+/** Câu mới: trang đã bị cuộn xuống (để thấy nút Tiếp theo) thì về đầu, đề bài hiện từ trên. */
+export function scrollRunToTop() {
+  if (typeof window === 'undefined' || window.scrollY <= 0) return;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}

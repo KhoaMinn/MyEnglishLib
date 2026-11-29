@@ -13,7 +13,7 @@ import { storageRecorder } from '../core/session/storage-recorder.js';
 import { tokenizeSentence, scrambleTokens } from '../core/session/scramble-questions.js';
 import { renderResultScreen } from '../components/result-screen.js';
 import { answerBurst } from '../components/particles.js';
-import { withViewTransition } from '../components/motion.js';
+import { withViewTransition, revealInView, scrollRunToTop } from '../components/motion.js';
 import { autoAdvanceAfterCorrect } from '../components/auto-advance.js';
 
 const KIND = 'scramble';
@@ -981,7 +981,10 @@ export class ScrambleEngine {
     // Update Check Button disabled state
     const checkBtn = this.container.querySelector('#btnCheckAnswer');
     if (checkBtn) {
+      const wasReady = !checkBtn.disabled;
       checkBtn.disabled = !this._isTrayComplete();
+      // Khay vừa đủ: đưa nút Kiểm Tra lên trên bottom nav (điện thoại), không phải cuộn tìm
+      if (!wasReady && !checkBtn.disabled && !this.isAnswered) revealInView(checkBtn);
     }
 
     this.notifyStateChange();
@@ -1093,6 +1096,7 @@ export class ScrambleEngine {
     }
 
     this.renderFeedbackBar();
+    revealInView(this.container.querySelector('#btnCheckAnswer'));
     if (this.isCorrect) {
       answerBurst(this.container.querySelector('#scrambleAnswerTray'), this.session.streak());
       autoAdvanceAfterCorrect(this.container.querySelector('#btnCheckAnswer'), 'scramble', { sentence: q.example_en });
@@ -1116,6 +1120,7 @@ export class ScrambleEngine {
     }
     // _loadCurrent đặt lại khay/ngân hàng từ rồi mới lưu: cả hai chạy trong cùng một lần chuyển câu
     withViewTransition(() => {
+      scrollRunToTop();
       this._loadCurrent();
       this.notifyStateChange();
     });
