@@ -108,8 +108,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 6px 0 0 var(--primary-shadow-blue);
-  transition: all 0.2s;
+  /* Mốc trên lộ trình, không bấm được: không bóng 3D (bóng cứng ở đáy chỉ dành cho nút, §4.2) */
 }
 
 .roadmap-stage-node .node-icon {
@@ -127,7 +126,6 @@
 /* Completed node styling */
 .roadmap-stage-card.completed .roadmap-stage-node {
   border-color: var(--accent-green);
-  box-shadow: 0 6px 0 0 var(--accent-green-shadow);
   background: var(--theme-subtle-bg);
 }
 
@@ -236,7 +234,6 @@
 
 .roadmap-stage-card.mystery-stage-card .roadmap-stage-node {
   border-color: var(--accent-yellow);
-  box-shadow: var(--shadow-3d-yellow);
   background: var(--theme-subtle-bg);
   position: relative;
 }
