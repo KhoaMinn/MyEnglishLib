@@ -3317,7 +3317,7 @@ html.has-active-test #testSetupView {
 .rs-picked s { display: block; color: #dc2626; font-size: 14px; font-weight: 700; text-decoration-thickness: 2px; }
 /* Câu dài (ghép câu): câu bạn xếp nằm dưới câu đúng thay vì chiếm cột phải */
 .rs-card[data-rs-kind="scramble"] .rs-row { grid-template-columns: minmax(0, 1fr); }
-.rs-card[data-rs-kind="scramble"] .rs-picked { grid-row: auto; grid-column: 1; text-align: left; margin-top: 2px; }
+.rs-card[data-rs-kind="scramble"] .rs-picked { grid-row: auto; grid-column: 1; max-width: none; text-align: left; margin-top: 2px; }
 .rs-card[data-rs-kind="scramble"] .rs-picked s { display: inline; margin-left: 6px; }
 .rs-speak {
   flex-shrink: 0;
