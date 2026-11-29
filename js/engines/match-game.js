@@ -105,6 +105,7 @@ export class MatchGameEngine {
 
   // ---------------------------------------------------------------- khung
   renderShell() {
+    this.setTopBar(true);
     this.container.innerHTML = `
       <div class="mg-card" id="mgCard">
         <div class="mg-hud">
@@ -125,6 +126,12 @@ export class MatchGameEngine {
     this.container.querySelector('#mgFreeze').addEventListener('click', () => this.useFreeze());
     this.container.querySelector('#mgHint').addEventListener('click', () => this.useHint());
     this.updateHud();
+  }
+
+  /** Thanh "Đổi Thiết Lập Bài" phía trên: hiện khi chơi, ẩn ở màn kết quả. */
+  setTopBar(visible) {
+    const topBar = this.container.closest('section')?.querySelector('.exercise-top-bar');
+    if (topBar) topBar.style.display = visible ? '' : 'none';
   }
 
   tileHtml(t) {
@@ -399,6 +406,7 @@ export class MatchGameEngine {
     const acc = this.pairs + this.wrong ? Math.round((this.pairs / (this.pairs + this.wrong)) * 100) : 0;
     const missed = [...this.missed.values()];
     // Màn kết quả dùng chung (js/components/game-result.js); ô riêng = bảng xếp hạng của chế độ
+    this.setTopBar(false);   // như Mưa Từ: kết quả đã có "Thiết Lập Bài Mới"
     this.container.innerHTML = '<div class="mg-result"></div>';
     this.result = renderGameResult(this.container.firstElementChild, {
       label: 'Hết Giờ',
