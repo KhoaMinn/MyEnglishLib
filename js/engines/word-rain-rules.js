@@ -163,6 +163,18 @@ export function refitTile(tile, { areaW, w, h, floorY, prevFloorY }) {
   return { lane, lanes, x: laneX(areaW, lanes, lane, w), y };
 }
 
+/**
+ * Chiều cao khung mưa khi bàn phím ảo đang mở (điện thoại): HUD + khung mưa + ô gõ phải nằm
+ * gọn trong vùng nhìn thấy (visualViewport). Không cao hơn khung mặc định, không thấp hơn minH.
+ * @param {{viewportH:number, topCover?:number, bottomCover?:number, chromeH:number, gap?:number, minH?:number, maxH?:number}} m
+ *   topCover: header dính đè lên trên; bottomCover: phần thanh điều hướng đáy đè lên vùng nhìn thấy;
+ *   chromeH: phần khung chơi ngoài khung mưa (HUD, thanh giờ, ô gõ, viền); gap: khoảng hở trên/dưới
+ */
+export function keyboardAreaHeight({ viewportH, topCover = 0, bottomCover = 0, chromeH, gap = 8, minH = 220, maxH = Infinity }) {
+  const fit = Math.floor(viewportH - topCover - bottomCover - chromeH - gap * 2);
+  return Math.min(maxH, Math.max(minH, fit));
+}
+
 // ==========================================================================
 // ĐẤU 2 NGƯỜI — lịch thẻ tất định: hai máy cùng seed + cùng giờ bắt đầu thì thấy
 // cùng một màn mưa (cùng từ, cùng thứ tự, cùng làn) mà không cần đồng bộ vị trí.

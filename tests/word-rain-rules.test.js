@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { normalizeAnswer, longestTypablePrefix, acceptedAnswers, promptOf, hintOf, fillHint, wordPoints, hintWord, speedById, laneCountFor, laneX, refitTile } from '../js/engines/word-rain-rules.js';
+import { normalizeAnswer, longestTypablePrefix, acceptedAnswers, promptOf, hintOf, fillHint, wordPoints, hintWord, speedById, laneCountFor, laneX, refitTile, keyboardAreaHeight } from '../js/engines/word-rain-rules.js';
 
 describe('normalizeAnswer', () => {
   test('bỏ hoa/thường, dấu cách, gạch nối, dấu chấm, nháy, dấu thanh', () => {
@@ -166,5 +166,24 @@ describe('làn thẻ: đặt và đặt lại khi khung mưa đổi cỡ', () =>
     }
     // cùng số làn thì giữ làn
     assert.equal(refitTile({ lane: 1, lanes: 3, x: 0, y: 0, h: 40 }, { areaW: 700, w: 100, h: 40, floorY: 400, prevFloorY: 400 }).lane, 1);
+  });
+});
+
+describe('keyboardAreaHeight: bàn phím ảo mở thì khung mưa co cho vừa vùng nhìn thấy', () => {
+  // iPhone 13 bàn phím mở: vùng nhìn thấy ~ 844 - 336 = 508px; header dính 56px; HUD + thanh giờ + ô gõ ~ 130px
+  test('khung mưa = vùng nhìn thấy − phần bị che − HUD/ô gõ − khoảng hở', () => {
+    assert.equal(keyboardAreaHeight({ viewportH: 508, topCover: 56, bottomCover: 0, chromeH: 130, gap: 8, maxH: 439 }), 508 - 56 - 130 - 16);
+  });
+  test('không cao hơn khung mặc định (bàn phím đóng / bàn phím rời)', () => {
+    assert.equal(keyboardAreaHeight({ viewportH: 844, topCover: 56, chromeH: 130, maxH: 439 }), 439);
+  });
+  test('không thấp hơn mức tối thiểu 220px dù màn rất thấp', () => {
+    assert.equal(keyboardAreaHeight({ viewportH: 300, topCover: 56, bottomCover: 64, chromeH: 130, maxH: 439 }), 220);
+  });
+  test('thanh điều hướng đáy đè lên vùng nhìn thấy cũng được trừ', () => {
+    assert.equal(keyboardAreaHeight({ viewportH: 600, topCover: 56, bottomCover: 64, chromeH: 130, gap: 8, maxH: 439 }), 600 - 56 - 64 - 130 - 16);
+  });
+  test('số lẻ làm tròn xuống (khung không vượt vùng nhìn thấy)', () => {
+    assert.equal(keyboardAreaHeight({ viewportH: 507.6, topCover: 0, chromeH: 0, gap: 0, maxH: 1000 }), 507);
   });
 });

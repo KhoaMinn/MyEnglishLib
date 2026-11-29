@@ -10,7 +10,7 @@ import { audioPlayer } from '../shared/audio.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { shuffle } from '../utils/shuffle.js';
 import { ICONS } from '../utils/icons.js';
-import { normalizeAnswer, longestTypablePrefix, acceptedAnswers, promptOf, fillHint, hintWord, wordPoints, MAX_COMBO_MULTIPLIER, SPEEDS, speedById, laneCountFor, laneX, refitTile } from './word-rain-rules.js';
+import { normalizeAnswer, longestTypablePrefix, acceptedAnswers, promptOf, fillHint, hintWord, wordPoints, MAX_COMBO_MULTIPLIER, SPEEDS, speedById, laneCountFor, laneX, refitTile, keyboardAreaHeight } from './word-rain-rules.js';
 import { submitGameScore, getLocalBest, fetchMyBest } from '../core/game-scores.js';
 import { mountScoreBoard } from '../components/score-board.js';
 import { renderGameResult, missedWordItem } from '../components/game-result.js';
@@ -142,6 +142,7 @@ export class WordRainEngine {
 
   // ---------------------------------------------------------------- UI shell
   renderShell() {
+    this.unwatchResize();   // gỡ theo dõi khung + bàn phím của lượt trước (Chơi Lại, chơi chung)
     const topBar = this.container.closest('section')?.querySelector('.exercise-top-bar');
     if (topBar) topBar.style.display = '';
 
@@ -182,6 +183,11 @@ export class WordRainEngine {
     this.renderSpeedBtn();
 
     this.input.addEventListener('input', (e) => this.onType(e));
+    this.input.addEventListener('focus', () => this.fitKeyboard());
+    this.input.addEventListener('blur', () => {
+      // bấm nút tốc độ thì ô gõ được focus lại ngay: chờ một nhịp rồi mới trả khung về cỡ thường
+      this.later(() => { if (document.activeElement !== this.input) this.unfitKeyboard(); }, 150);
+    });
     this.input.addEventListener('keydown', (e) => {
       // Không có Enter: gõ đủ chữ là thẻ tự phá
       if (e.key === 'Enter') e.preventDefault();
@@ -207,6 +213,87 @@ export class WordRainEngine {
   unwatchResize() {
     this._resizeObs?.disconnect();
     this._resizeObs = null;
+    this.unfitKeyboard();
+  }
+
+  // ---------------------------------------------------------------- bàn phím ảo (điện thoại)
+  // Bàn phím mở thì vùng nhìn thấy (visualViewport) thấp đi: co khung mưa (--wr-area-h) để HUD,
+  // khung mưa và ô gõ cùng nằm gọn trong đó. Chỉ khi ô gõ đang focus, màn ≤768px và trình duyệt
+  // có visualViewport; blur / hết lượt / vẽ lại thì gỡ. Máy tính: không làm gì.
+  fitKeyboard() {
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    if (!vv || !window.matchMedia?.('(max-width: 768px)').matches) return;
+    if (!this._kbFit) {
+      this._kbFit = {
+        vv,
+        maxH: this.area.offsetHeight,                     // cỡ mặc định (52vh), khung không cao hơn
+        onResize: () => this.applyKeyboardFit(true),
+        onScroll: () => this.applyKeyboardFit(false)
+      };
+      vv.addEventListener('resize', this._kbFit.onResize);
+      vv.addEventListener('scroll', this._kbFit.onScroll);
+    }
+    this.applyKeyboardFit(true);
+  }
+
+  unfitKeyboard() {
+    const kb = this._kbFit;
+    if (!kb) return;
+    this._kbFit = null;
+    kb.vv.removeEventListener('resize', kb.onResize);
+    kb.vv.removeEventListener('scroll', kb.onScroll);
+    if (this.area?.isConnected) {
+      this.area.style.removeProperty('--wr-area-h');
+      this.refitTiles();
+    }
+  }
+
+  /** Đo lại và đặt chiều cao khung mưa; scroll = true thì cuộn khung chơi vào vùng nhìn thấy nếu bị che */
+  applyKeyboardFit(scroll) {
+    const kb = this._kbFit;
+    if (!kb) return;
+    // Chơi chung không gọi finish() của lớp gốc: ô gõ bị khoá / mất focus / bị gỡ thì tự thôi
+    if (!this.input?.isConnected || this.input.disabled || document.activeElement !== this.input ||
+        !window.matchMedia?.('(max-width: 768px)').matches) {
+      this.unfitKeyboard();
+      return;
+    }
+    const board = this.area.closest('.wr-board') || this.area;
+    const vvTop = kb.vv.offsetTop;
+    const vvBottom = vvTop + kb.vv.height;
+    const header = document.querySelector('.mochi-header');
+    const topCover = header && /sticky|fixed/.test(getComputedStyle(header).position) ? header.offsetHeight : 0;
+    const nav = document.querySelector('.header-nav-mobile-bottom');
+    const navRect = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect() : null;
+    const bottomCover = navRect ? Math.min(navRect.height, Math.max(0, vvBottom - navRect.top)) : 0;
+    const gap = 8;
+    const setH = (h) => {
+      if (h >= kb.maxH) this.area.style.removeProperty('--wr-area-h');
+      else this.area.style.setProperty('--wr-area-h', `${h}px`);
+      // Đặt lại thẻ ngay (không chờ ResizeObserver): vòng lặp có thể chạy trước và tính nhầm thẻ chạm vạch mới
+      this.refitTiles();
+    };
+    let h = keyboardAreaHeight({
+      viewportH: kb.vv.height,
+      topCover,
+      bottomCover,
+      chromeH: board.offsetHeight - this.area.offsetHeight,
+      gap,
+      maxH: kb.maxH
+    });
+    setH(h);
+    if (scroll) {
+      const r = board.getBoundingClientRect();
+      if (r.top < vvTop + topCover || r.bottom > vvBottom - bottomCover) {
+        window.scrollBy(0, r.top - (vvTop + topCover) - gap);
+      }
+    }
+    // Trang không cuộn được tới đó (trang ngắn) → co thêm phần còn tràn để ô gõ vẫn nằm trong vùng nhìn thấy
+    const overflow = Math.ceil(board.getBoundingClientRect().bottom - (vvBottom - bottomCover - gap));
+    if (overflow > 0 && h > 220) {
+      h = Math.max(220, h - overflow);
+      setH(h);
+    }
   }
 
   refitTiles() {
@@ -221,6 +308,8 @@ export class WordRainEngine {
       t.h = t.el.offsetHeight;
       Object.assign(t, fit);
       t.el.style.translate = `${t.x}px ${t.y}px`;
+      t.danger = t.y + t.h + TILE_SHADOW > floorY - 60;   // vạch đáy dời chỗ: tính lại trạng thái sắp chạm
+      t.el.classList.toggle('is-danger', t.danger);
     }
   }
 
@@ -377,6 +466,7 @@ export class WordRainEngine {
     this.paused = true;
     this.stopLoop();
     this.input.disabled = true;
+    this.unfitKeyboard();
     this.area.classList.add('is-paused');
     this.setPauseBtn({ enabled: true, paused: true });
     this.showOverlay(`
@@ -719,6 +809,7 @@ export class WordRainEngine {
     this.running = false;
     this.stopLoop();
     this.input.disabled = true;
+    this.unfitKeyboard();
     this.setPauseBtn({ enabled: false });
     this.tiles.forEach(t => t.el.classList.add('is-frozen'));
     this.showOverlay(`<div class="wr-overlay-title">${escapeHtml(title)}</div>`);
