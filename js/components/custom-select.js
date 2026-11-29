@@ -85,6 +85,11 @@
     selectEl.parentNode.insertBefore(wrapper, selectEl);
     wrapper.appendChild(selectEl);
     selectEl.classList.add('custom-select-hidden');
+    // Select gốc chỉ giữ giá trị + sự kiện change; bàn phím và trình đọc màn hình dùng nút thay thế,
+    // nên không cho Tab dừng ở nó (trước đây Tab dừng hai lần ở mỗi dropdown).
+    const originalTabIndex = selectEl.getAttribute('tabindex');
+    selectEl.tabIndex = -1;
+    selectEl.setAttribute('aria-hidden', 'true');
 
     // 2. Create toggle button
     const toggle = document.createElement('button');
@@ -405,6 +410,9 @@
         wrapper.parentNode.insertBefore(selectEl, wrapper);
         wrapper.remove();
         selectEl.classList.remove('custom-select-hidden');
+        if (originalTabIndex === null) selectEl.removeAttribute('tabindex');
+        else selectEl.setAttribute('tabindex', originalTabIndex);
+        selectEl.removeAttribute('aria-hidden');
         delete selectEl._customSelectController;
       }
     };
