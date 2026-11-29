@@ -196,6 +196,11 @@ function bootFlashcardPage() {
   eventBus.on(EVENTS.AUTH_STATE_CHANGED, () => {
     updateHeaderStats();
   });
+
+  // Chấm "Chưa Nhớ" thêm từ vào Sổ từ sai: cập nhật ngay số trên nav "Từ Sai"
+  eventBus.on(EVENTS.WORD_PROGRESS_UPDATED, () => {
+    updateHeaderStats();
+  });
 }
 
 if (document.readyState === 'loading') {
