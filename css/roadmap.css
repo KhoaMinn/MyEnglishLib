@@ -481,6 +481,7 @@
   stroke-dasharray: var(--ring-c);
   stroke-dashoffset: calc(var(--ring-c) * (1 - var(--goal-ratio, 0)));
   animation: dailyGoalFill 0.9s var(--spring-base) both;
+  transition: stroke-dashoffset 0.4s ease, stroke 0.2s ease;   /* đổi mục tiêu: vòng chạy tới giá trị mới, không từ 0 */
 }
 
 @keyframes dailyGoalFill {

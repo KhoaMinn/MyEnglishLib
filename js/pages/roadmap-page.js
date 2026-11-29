@@ -204,17 +204,25 @@ class RoadmapApp {
   }
 
   /** Mục tiêu hôm nay: vòng tiến độ (từ đã luyện trong ngày / mục tiêu) và chọn mục tiêu (ẩn sẵn). */
-  dailyGoalHtml() {
+  dailyGoalView() {
     const p = dailyGoalProgress(storage.getTodayLearnedCount(), storage.getDailyGoal());
-    const title = p.done ? 'Đạt mục tiêu hôm nay!' : 'Mục tiêu hôm nay';
-    const sub = p.done ? 'Học thêm vẫn được tính' : `Còn ${p.left} từ nữa`;
+    return {
+      p,
+      title: p.done ? 'Đạt mục tiêu hôm nay!' : 'Mục tiêu hôm nay',
+      sub: p.done ? 'Học thêm vẫn được tính' : `Còn ${p.left} từ nữa`,
+      ringLabel: `Đã luyện ${p.count} trên ${p.goal} từ hôm nay`
+    };
+  }
+
+  dailyGoalHtml() {
+    const { p, title, sub, ringLabel } = this.dailyGoalView();
     const chips = DAILY_GOAL_OPTIONS.map(n =>
       `<button type="button" class="chip-btn${n === p.goal ? ' active' : ''}" data-goal="${n}" aria-pressed="${n === p.goal}">${n} từ</button>`
     ).join('');
     return `
         <div class="daily-goal${p.done ? ' is-done' : ''}" style="--goal-ratio: ${p.ratio}">
           <div class="daily-goal-row">
-            <div class="daily-goal-ring" role="img" aria-label="Đã luyện ${p.count} trên ${p.goal} từ hôm nay">
+            <div class="daily-goal-ring" role="img" aria-label="${ringLabel}">
               <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="daily-goal-track" cx="60" cy="60" r="50"></circle><circle class="daily-goal-value" cx="60" cy="60" r="50"></circle></svg>
               <div class="daily-goal-num"><strong>${p.count}</strong><small>/ ${p.goal} từ</small></div>
             </div>
@@ -244,8 +252,27 @@ class RoadmapApp {
       const chip = e.target.closest('[data-goal]');
       if (chip) {
         storage.setDailyGoal(Number(chip.dataset.goal));
-        this.renderOverallSummary();
+        this.updateDailyGoal(container);
       }
+    });
+  }
+
+  /** Đổi mục tiêu: sửa vòng và chữ tại chỗ (không vẽ lại khung): vòng không chạy lại từ 0, ô chọn vẫn mở. */
+  updateDailyGoal(container) {
+    const box = container.querySelector('.daily-goal');
+    if (!box) { this.renderOverallSummary(); return; }
+    const { p, title, sub, ringLabel } = this.dailyGoalView();
+    box.classList.toggle('is-done', p.done);
+    box.style.setProperty('--goal-ratio', String(p.ratio));
+    box.querySelector('.daily-goal-ring')?.setAttribute('aria-label', ringLabel);
+    const num = box.querySelector('.daily-goal-num');
+    if (num) num.innerHTML = `<strong>${p.count}</strong><small>/ ${p.goal} từ</small>`;
+    const text = box.querySelector('.daily-goal-text');
+    if (text) text.innerHTML = `<strong>${title}</strong><span>${sub}</span>`;
+    box.querySelectorAll('[data-goal]').forEach((chip) => {
+      const on = Number(chip.dataset.goal) === p.goal;
+      chip.classList.toggle('active', on);
+      chip.setAttribute('aria-pressed', String(on));
     });
   }
 
