@@ -1402,18 +1402,20 @@ html.has-active-test #testSetupView {
   animation: motionSquash 0.55s var(--spring-base);
 }
 
+/* Màu trạng thái §2.4: nền + viền theo bảng; chữ và bóng đáy dùng bản đậm hơn cùng tông
+   (#15803d / #b91c1c) để chữ đậm 16px đạt ≥ 4.5:1 trên nền nhạt */
 .quiz-option-btn.correct {
-  background: #e8f5e9 !important;
-  border-color: #2ecc71 !important;
-  color: #27ae60 !important;
-  box-shadow: 0 3px 0 0 #219653 !important;
+  background: #dcfce7 !important;
+  border-color: #16a34a !important;
+  color: #15803d !important;
+  box-shadow: 0 3px 0 0 #15803d !important;
 }
 
 .quiz-option-btn.incorrect {
-  background: #ffebee !important;
-  border-color: #e74c3c !important;
-  color: #c0392b !important;
-  box-shadow: 0 3px 0 0 #b71c1c !important;
+  background: #fee2e2 !important;
+  border-color: #dc2626 !important;
+  color: #b91c1c !important;
+  box-shadow: 0 3px 0 0 #b91c1c !important;
 }
 
 /* Nút loa cạnh từ hỏi: icon 34px, vùng chạm 44px (cả khi không phải màn cảm ứng) */
@@ -2771,9 +2773,9 @@ html.has-active-test #testSetupView {
 }
 
 .dot-indicator.dot-active {
-  background: #2ecc71;
+  background: #16a34a;
   transform: scale(1.15);
-  box-shadow: 0 0 6px rgba(46, 204, 113, 0.5);
+  box-shadow: 0 0 6px rgba(22, 163, 74, 0.45);
 }
 
 .quiz-option-letter {

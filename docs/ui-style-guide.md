@@ -75,7 +75,7 @@ Dùng bộ màu này cho trạng thái — giống bộ đang dùng ở notifica
 
 - Từ "đã thuộc" (learned) dùng tông xanh lá: xem `.vocab-card.learned` trong `components.css`.
 - Badge cấp độ: A1 `#e8f5e9`/`#2e7d32`, A2 `#e3f2fd`/`#1565c0` (`.badge-level.a1/.a2` ở Từ điển/thẻ, `.stage-tag.a1/.a2` ở Lộ trình): giống nhau ở mọi theme.
-- Đáp án đúng/sai trong bài tập trắc nghiệm: theo `.quiz-option-btn.correct/.incorrect`.
+- Đáp án đúng/sai trong bài tập trắc nghiệm: theo `.quiz-option-btn.correct/.incorrect` (nền + viền theo bảng trên; chữ và bóng đáy dùng bản đậm cùng tông `#15803d` / `#b91c1c` vì chữ đậm 16px cần ≥ 4.5:1 trên nền nhạt: `#16a34a` trên `#dcfce7` chỉ 3:1). Chấm chuỗi đúng `.dot-indicator.dot-active` (Sổ từ sai) cũng xanh `#16a34a`.
 - Badge đếm số (ví dụ số từ sai trên nav): nền `#e74c3c`, chữ trắng, bo `--radius-full`.
 
 ---
@@ -334,7 +334,7 @@ Số liệu đo ngày 2026-11-28. Đây là hiện trạng cần dọn dần, **
 | # | Vấn đề | Mức | Chi tiết |
 |---|---|---|---|
 | 1 | Màu HEX viết cứng ngoài token | Cao | ~560 literal: style.css 322 (phần lớn là khai báo theme — hợp lệ), components.css 109, leaderboard.css 64, scramble.css 41, fill-blank.css 28 |
-| 2 | Ba bộ màu xanh/đỏ "đúng/sai" khác nhau | Cao | Flat-UI (`#2ecc71`/`#e74c3c`) ở quiz, Duolingo (`#58cc02`/`#ea2b2b`) ở scramble, Tailwind (`#16a34a`/`#dc2626`) ở modal & learned. Nên gom thành token `--success-*` / `--error-*` theo bảng §2.4 |
+| 2 | Ba bộ màu xanh/đỏ "đúng/sai" khác nhau | Cao | Flat-UI (`#2ecc71`/`#e74c3c`) còn ở badge đếm và vài chỗ cũ (đáp án quiz + chấm chuỗi đã theo §2.4), Duolingo (`#58cc02`/`#ea2b2b`) ở scramble, Tailwind (`#16a34a`/`#dc2626`) ở modal & learned. Nên gom thành token `--success-*` / `--error-*` theo bảng §2.4 |
 | 3 | Lạm dụng `!important` | Trung bình | 165 lần: style.css 68, components.css 57, roadmap.css 17, fill-blank.css 13, scramble.css 10 |
 | 4 | Inline style trong HTML và template JS | Trung bình | 56 thuộc tính `style=""` trong 9 file HTML; ~240 chỗ trong JS (nhiều nhất: `mistakes-page.js` 51, `test-page.js` 27, các engine 20+) |
 | 5 | Thang font-size phân mảnh | Trung bình | 30 giá trị khác nhau, gồm nhiều số lẻ (13.5, 14.5, 12.5, 15.5, 11.5, 9.5, 8.5) |
