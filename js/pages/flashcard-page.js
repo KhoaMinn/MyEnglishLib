@@ -183,6 +183,7 @@ class FlashcardPageApp {
     this.flashcardController = new FlashcardController(container, (info) => {
       this.saveCurrentProgress(info.stage, info.currentIndex, info.isCompleted);
     }, {
+      getDueCount: () => storage.getDueReviewCount(),
       // Trạng thái trống → mở ô chọn chặng (dropdown tuỳ biến của custom-select.js)
       onPickStage: () => {
         const toggle = document.querySelector('.flashcard-controls-panel .custom-dropdown-toggle');

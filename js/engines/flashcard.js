@@ -10,6 +10,7 @@ import { storage } from '../core/storage.js';
 import { starBurst } from '../components/particles.js';
 import { SRS_STAGE_KEY } from '../core/practice/flashcard-resume.js';
 import { flashcardOutcome } from '../core/practice/flashcard-view.js';
+import { flashcardCompletionAction } from '../core/practice/flashcard-completion.js';
 import { ICONS } from '../utils/icons.js';
 
 // Sau mỗi lần chấm/chuyển thẻ, bỏ qua thao tác trong khoảng ngắn này: nút của thẻ kế hiện
@@ -17,11 +18,15 @@ import { ICONS } from '../utils/icons.js';
 const CARD_INPUT_GUARD_MS = 300;
 
 export class FlashcardController {
-  /** @param {{ onPickStage?: () => void }} [opts] onPickStage: nút "Chọn Chặng" ở trạng thái trống */
-  constructor(containerElement, onProgressChange, { onPickStage = null } = {}) {
+  /**
+   * @param {{ onPickStage?: () => void, getDueCount?: () => number }} [opts]
+   *   onPickStage: nút "Chọn Chặng" ở trạng thái trống; getDueCount: số từ còn đến hạn (màn hoàn thành Ôn Hôm Nay)
+   */
+  constructor(containerElement, onProgressChange, { onPickStage = null, getDueCount = null } = {}) {
     this.container = containerElement;
     this.onProgressChange = onProgressChange;
     this.onPickStage = onPickStage;
+    this.getDueCount = getDueCount;
     this.wordsList = [];
     this.currentIndex = 0;
     this.isFlipped = false;
@@ -194,11 +199,15 @@ export class FlashcardController {
   showStageCompletion() {
     // Ôn Hôm Nay không phải một chặng: chữ theo ngữ cảnh ôn, nút kiểm tra mở bài ôn từ đến hạn như banner ở Tiến Trình
     const isReview = this.currentStage === SRS_STAGE_KEY;
+    // Ôn Hôm Nay: chấm xong thì từ hết đến hạn → hết từ thì nút chính về Tiến Trình (flashcard-completion.js)
+    const stillDue = isReview ? Number(this.getDueCount?.()) || 0 : 0;
+    const action = flashcardCompletionAction(this.currentStage, stillDue);
     const desc = isReview
-      ? `Bạn đã ôn hết <strong>${this.wordsList.length}</strong> từ đến hạn hôm nay.`
+      ? (stillDue > 0
+        ? `Còn <strong>${stillDue}</strong> từ đến hạn chưa chấm. Làm <strong>Bài Kiểm Tra</strong> để ôn nốt nhé!`
+        : `Bạn đã ôn hết <strong>${this.wordsList.length}</strong> từ đến hạn hôm nay.`)
       : `Bạn đã học hết <strong>${this.wordsList.length}</strong> từ của <strong>Chặng ${escapeHtml(this.currentStage)}</strong>.<br>
           Làm <strong>Bài Kiểm Tra</strong> để củng cố nhé!`;
-    const testHref = isReview ? 'test.html?mode=srs&autostart=1' : `test.html?stage=${encodeURIComponent(this.currentStage)}`;
     const restartLabel = isReview ? 'Ôn Lại Từ Đầu' : 'Học Lại Chặng Này Từ Đầu';
     this.container.innerHTML = `
       <div class="flashcard-completion-card">
@@ -214,9 +223,9 @@ export class FlashcardController {
         </p>
 
         <div class="completion-actions-container">
-          <a href="${testHref}" class="btn-3d-primary completion-btn-main">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-            Làm Bài Kiểm Tra
+          <a href="${action.href}" class="btn-3d-primary completion-btn-main" id="btnFlashcardCompletionMain">
+            ${action.kind === 'test' ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>' : ''}
+            ${action.label}
           </a>
 
           <div>
@@ -340,7 +349,7 @@ export class FlashcardController {
 
           ${isLastCard ? `
             <button class="btn-3d-green btn-card-nav btn-finish-stage" id="btnNextCard">
-              Kiểm Tra
+              ${this.currentStage === SRS_STAGE_KEY ? 'Hoàn Thành' : 'Kiểm Tra'}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
           ` : `
