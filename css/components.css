@@ -3399,6 +3399,9 @@ html.has-active-test #testSetupView {
   margin: 0 auto 20px;
 }
 
+/* "Dấu tích xanh" cùng màu với dấu tích thật trên thẻ đã học (.vocab-card.learned) */
+.dictionary-note .is-learned-word { color: #16a34a; }
+
 .mistakes-note {
   margin-bottom: 20px;
 }
