@@ -165,12 +165,11 @@
   color: #8c6700 !important;
   box-shadow: 0 4px 0 0 #c7a130;
 }
-[data-theme="chamomile"] /* Khách: hình người trắng trên nền tint của header */
-#auth-user-widget.is-guest #auth-user-avatar {
+/* Khách: hình người trắng trên nền tint của header */
+[data-theme="chamomile"] #auth-user-widget.is-guest #auth-user-avatar {
   background: rgba(255, 255, 255, 0.22);
 }
-
-#auth-user-name {
+[data-theme="chamomile"] #auth-user-name {
   color: #3b2a00;
 }
 [data-theme="chamomile"] #auth-user-avatar {
@@ -826,7 +825,8 @@ html.has-cached-user #auth-user-widget {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.18);
+  /* Nền tối hơn màu chủ đạo (không phải trắng mờ): trắng mờ làm chữ tên trắng chìm ở ocean/greenish/peach */
+  background: rgba(var(--primary-shadow-rgb), 0.3);
   border: none;
   border-radius: var(--radius-pill);
   padding: 6px 14px 6px 6px;
@@ -839,7 +839,7 @@ html.has-cached-user #auth-user-widget {
 }
 
 #auth-user-widget-btn:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(var(--primary-shadow-rgb), 0.45);
 }
 
 #auth-user-avatar {
