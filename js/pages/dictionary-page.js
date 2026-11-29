@@ -97,7 +97,7 @@ class DictionaryPageApp {
       const counts = stageWordCounts(this.allWords);
       stageSelect.innerHTML = `<option value="all">Tất cả ${TOTAL_STAGES} chặng (${this.allWords.length} từ vựng)</option>`
         + getStages().map(stg =>
-          `<option value="${stg.stage}">Chặng ${stg.stage}: ${escapeHtml(stg.badge)} (${counts.get(stg.stage) ?? 0} từ)</option>`
+          `<option value="${stg.stage}">${escapeHtml(stg.title)} (${counts.get(stg.stage) ?? 0} từ)</option>`
         ).join('');
       if (this.currentStage !== 'all') {
         stageSelect.value = this.currentStage;

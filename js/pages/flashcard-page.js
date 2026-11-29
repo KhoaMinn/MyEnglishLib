@@ -121,7 +121,7 @@ class FlashcardPageApp {
 
     const counts = stageWordCounts(this.allWords);
     const stagesOptions = getStages().map(stg => `
-      <option value="${stg.stage}">Chặng ${stg.stage}: ${escapeHtml(stg.badge)} (${counts.get(stg.stage) ?? 0} từ)</option>
+      <option value="${stg.stage}">${escapeHtml(stg.title)} (${counts.get(stg.stage) ?? 0} từ)</option>
     `).join('');
 
     select.innerHTML = srsOption + stagesOptions;
