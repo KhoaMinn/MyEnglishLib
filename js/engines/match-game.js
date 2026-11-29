@@ -130,11 +130,14 @@ export class MatchGameEngine {
   tileHtml(t) {
     const w = this.wordById.get(t.wordId);
     let inner;
-    if (t.kind === 'en') inner = `<span>${escapeHtml(hintWord(w.word))}</span>`;
+    const text = t.kind === 'en' ? hintWord(w.word) : t.kind === 'vi' ? promptOf(w) : '';
+    if (t.kind === 'en') inner = `<span lang="en">${escapeHtml(text)}</span>`;
     else if (t.kind === 'audio') inner = SPEAKER;
-    else inner = `<span>${escapeHtml(promptOf(w))}</span>`;
+    else inner = `<span>${escapeHtml(text)}</span>`;
     const label = t.kind === 'audio' ? ' aria-label="Thẻ loa: chạm để nghe"' : '';
-    return `<button type="button" class="mg-tile is-${t.kind}" data-key="${t.key}"${label}>${inner}</button>`;
+    // Chữ dài một mạch (countryside, supermarket…): chữ nhỏ hơn trên điện thoại để không gãy giữa chữ
+    const long = text.split(/\s+/).some(s => s.length >= 10) ? ' is-long' : '';
+    return `<button type="button" class="mg-tile is-${t.kind}${long}" data-key="${t.key}"${label}>${inner}</button>`;
   }
 
   /** Lấy `n` từ khác nhau (không trùng chữ Anh / nghĩa trên bàn) cho bàn mới; hết thì xáo lại cả bộ. */

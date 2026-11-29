@@ -342,7 +342,11 @@
   .mg-board { gap: 10px; }
   .mg-tile { min-height: 92px; border-radius: 18px; }
   .mg-tile.is-en,
-  .mg-tile.is-vi { font-size: 17px; }
+  .mg-tile.is-vi { font-size: 17px; font-size: clamp(12.5px, 3.2cqi, 17px); }
+  /* chữ dài một mạch: nhỏ lại, còn thiếu chỗ thì ngắt có gạch nối (thẻ chữ Anh có lang="en") */
+  .mg-tile { hyphens: auto; -webkit-hyphens: auto; }
+  .mg-board { container-type: inline-size; }
+  .mg-tile.is-long { font-size: 14px; font-size: clamp(10px, 2.6cqi, 14px); }   /* theo bề rộng bàn */
 }
 
 @media (max-width: 480px) {
@@ -359,6 +363,7 @@
   .mg-tile { padding: 4px; overflow-wrap: break-word; }
   .mg-tile.is-en,
   .mg-tile.is-vi { font-size: 12.5px; }
+  .mg-tile.is-long { font-size: 11px; font-size: clamp(10px, 3cqi, 14px); }
 }
 
 /* ---------- Màn thiết lập (test.html): nhãn "Mới" ---------- */
