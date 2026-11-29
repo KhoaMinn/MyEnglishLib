@@ -74,7 +74,7 @@ describe('resultLayout — checkpoint chưa đạt', () => {
   test('tông, icon, tiêu đề, trạng thái với phần trăm làm tròn', () => {
     const l = resultLayout(input);
     assert.equal(l.tone, 'low');
-    assert.equal(l.icon, 'check');
+    assert.equal(l.icon, 'retry');
     assert.equal(l.title, 'Chưa qua Checkpoint Chặng 3');
     assert.deepEqual(l.status, { variant: 'fail', text: `65% · cần từ ${CHECKPOINT_PASS_PERCENT}%` });
     assert.equal(resultLayout({ ...input, score: 2, total: 3 }).status.text, `67% · cần từ ${CHECKPOINT_PASS_PERCENT}%`);
@@ -95,9 +95,9 @@ describe('resultLayout — checkpoint chưa đạt', () => {
 });
 
 describe('resultLayout — luyện tập thường', () => {
-  test('ngưỡng tông: <50 low, 50–79 mid, ≥80 high (icon luôn là dấu tích)', () => {
+  test('ngưỡng tông: <50 low, 50–79 mid, ≥80 high (dưới 50% icon làm lại, còn lại dấu tích)', () => {
     const at = (score) => resultLayout(base({ score, total: 10, wrongItems: wrong(10 - score) }));
-    assert.deepEqual([at(4).tone, at(4).icon, at(4).title], ['low', 'check', 'Cần ôn thêm một chút']);
+    assert.deepEqual([at(4).tone, at(4).icon, at(4).title], ['low', 'retry', 'Cần ôn thêm một chút']);
     assert.deepEqual([at(5).tone, at(5).icon, at(5).title], ['mid', 'check', 'Làm tốt lắm!']);
     assert.deepEqual([at(7).tone, at(7).icon], ['mid', 'check']);
     assert.deepEqual([at(8).tone, at(8).icon, at(8).title], ['high', 'check', 'Xuất sắc!']);

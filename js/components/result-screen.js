@@ -79,7 +79,7 @@ export function resultLayout(input = {}) {
   // 2. Checkpoint chưa đạt
   if (checkpoint && !checkpoint.passed) {
     return {
-      tone: 'low', icon: 'check',
+      tone: 'low', icon: 'retry',
       title: `Chưa qua Checkpoint Chặng ${N}`,
       scoreText,
       status: { variant: 'fail', text: `${percent}% · cần từ ${CHECKPOINT_PASS_PERCENT}%` },
@@ -99,7 +99,7 @@ export function resultLayout(input = {}) {
   let tone, icon, title;
   if (percent >= 80) { tone = 'high'; icon = 'check'; title = 'Xuất sắc!'; }
   else if (percent >= 50) { tone = 'mid'; icon = 'check'; title = 'Làm tốt lắm!'; }
-  else { tone = 'low'; icon = 'check'; title = 'Cần ôn thêm một chút'; }
+  else { tone = 'low'; icon = 'retry'; title = 'Cần ôn thêm một chút'; }
 
   const retryWrong = handlerAction('retry-wrong', `Ôn lại ${K} ${unit} vừa sai`, 'retryWrong');
   let subtitle, subtitleLink = null, primary, secondary;
@@ -155,8 +155,10 @@ export function resultLayout(input = {}) {
 // DOM
 // --------------------------------------------------------------------------
 
+// Đạt / làm tốt: dấu tích; chưa đạt (< 50%, trượt Checkpoint): mũi tên làm lại.
 const ICON_SVG = {
-  check: () => ICONS.checkCircle(44, 2.2)
+  check: () => ICONS.checkCircle(44, 2.2),
+  retry: () => ICONS.refresh(44, 2.2)
 };
 
 /**
