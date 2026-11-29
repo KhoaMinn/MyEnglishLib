@@ -1013,7 +1013,7 @@ body.page-flashcard .app-shell {
   bottom: clamp(8px, 2dvh, 16px);
   font-size: 13px;
   font-weight: 600;
-  color: #95a5a6;
+  color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1094,9 +1094,10 @@ body.page-flashcard .app-shell {
   }
 }
 
-/* Màn cảm ứng không có bàn phím: ẩn */
-@media (hover: none) {
-  .flashcard-shortcuts-guide {
+/* Màn cảm ứng không có bàn phím: ẩn dòng phím tắt và phần gợi ý phím trong thẻ/nút ("hoặc nhấn Space", "(1)", "(2)") */
+@media (hover: none), (pointer: coarse) {
+  .flashcard-shortcuts-guide,
+  .flashcard-key-hint {
     display: none;
   }
 }

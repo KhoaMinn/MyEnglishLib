@@ -278,7 +278,7 @@ export class FlashcardController {
 
               <div class="flashcard-flip-prompt">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 21h5v-5"></path></svg>
-                Chạm vào thẻ hoặc nhấn Space để xem nghĩa
+                <span>Chạm vào thẻ<span class="flashcard-key-hint"> hoặc nhấn Space</span> để xem nghĩa</span>
               </div>
             </div>
 
@@ -301,7 +301,7 @@ export class FlashcardController {
 
               <div class="flashcard-flip-prompt">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                Nhấp để quay lại mặt trước
+                Chạm vào thẻ để lật lại
               </div>
             </div>
 
@@ -317,10 +317,10 @@ export class FlashcardController {
 
           <div class="flashcard-srs-actions">
             <button type="button" class="btn-srs-rate btn-srs-forgot" id="btnSrsForgot" title="Chưa nhớ: từ sẽ quay lại ôn sau 1 ngày (phím 1)">
-              Chưa Nhớ (1)
+              Chưa Nhớ<span class="flashcard-key-hint"> (1)</span>
             </button>
             <button type="button" class="btn-srs-rate btn-srs-remembered" id="btnSrsRemembered" title="Đã nhớ: ôn lại theo lịch, khoảng cách giãn dần khi bạn nhớ đúng hạn (phím 2)">
-              Đã Nhớ (2)
+              Đã Nhớ<span class="flashcard-key-hint"> (2)</span>
             </button>
           </div>
 
