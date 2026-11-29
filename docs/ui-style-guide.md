@@ -74,7 +74,7 @@ Dùng bộ màu này cho trạng thái — giống bộ đang dùng ở notifica
 | Thông tin | `#0284c7` | `#e0f2fe` | `#bae6fd` |
 
 - Từ "đã thuộc" (learned) dùng tông xanh lá: xem `.vocab-card.learned` trong `components.css`.
-- Badge cấp độ: A1 `#e8f5e9`/`#2e7d32`, A2 `#e3f2fd`/`#1565c0` (`.badge-level.a1/.a2`).
+- Badge cấp độ: A1 `#e8f5e9`/`#2e7d32`, A2 `#e3f2fd`/`#1565c0` (`.badge-level.a1/.a2` ở Từ điển/thẻ, `.stage-tag.a1/.a2` ở Lộ trình): giống nhau ở mọi theme.
 - Đáp án đúng/sai trong bài tập trắc nghiệm: theo `.quiz-option-btn.correct/.incorrect`.
 - Badge đếm số (ví dụ số từ sai trên nav): nền `#e74c3c`, chữ trắng, bo `--radius-full`.
 

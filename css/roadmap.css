@@ -69,7 +69,7 @@
 .overall-summary-percent {
   font-size: 15px;
   font-weight: 700;
-  color: var(--accent-green);
+  color: #2e7d32; /* xanh lá đọc được (5:1), cùng tông badge A1 */
   min-width: 42px;
   text-align: right;
 }
@@ -174,14 +174,15 @@
   gap: 6px;
 }
 
+/* Cấp độ A1/A2: cùng màu với .badge-level (style guide §2.4), không theo theme */
 .stage-tag.a1 {
-  background: var(--theme-subtle-bg);
-  color: var(--accent-green);
+  background: #e8f5e9;
+  color: #2e7d32;
 }
 
 .stage-tag.a2 {
-  background: var(--bg-light-blue);
-  color: var(--primary-text);
+  background: #e3f2fd;
+  color: #1565c0;
 }
 
 .stage-badge-name {
