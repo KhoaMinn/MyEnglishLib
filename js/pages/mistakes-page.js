@@ -29,8 +29,8 @@ import {
 
 /** Nhãn ô chọn theo hình thức: trắc nghiệm đếm "câu", Mưa Từ đếm "từ". */
 const FORMAT_UI = {
-  quiz: { desc: 'Chọn nghĩa đúng trong 4 đáp án', countLabel: 'Số Lượng Câu Hỏi', unit: 'câu' },
-  'word-rain': { desc: 'Gõ từ tiếng Anh trước khi nghĩa chạm đáy', countLabel: 'Số Lượng Từ', unit: 'từ' }
+  quiz: { desc: 'Chọn nghĩa đúng trong 4 đáp án', countLabel: 'Số Lượng Câu Hỏi', unit: 'Câu' },
+  'word-rain': { desc: 'Gõ từ tiếng Anh trước khi nghĩa chạm đáy', countLabel: 'Số Lượng Từ', unit: 'Từ' }
 };
 
 const STORAGE_KEY_MISTAKE_PRACTICE = 'myenglishlib_active_mistake_practice';

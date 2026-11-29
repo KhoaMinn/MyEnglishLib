@@ -40,9 +40,9 @@ describe('resultLayout — checkpoint đạt', () => {
   test('nút: Sang chặng kế là nút chính, ôn từ sai + đổi thiết lập, link về lộ trình', () => {
     const l = resultLayout(input);
     assert.deepEqual(l.primary, { id: 'next-stage', label: 'Sang Chặng 4', type: 'href', href: 'flashcard.html?stage=4' });
-    assert.deepEqual(labels(l.secondary), ['Ôn lại 3 từ sai', 'Đổi thiết lập']);
+    assert.deepEqual(labels(l.secondary), ['Ôn Lại 3 Từ Sai', 'Đổi Thiết Lập']);
     assert.deepEqual(l.secondary.map(a => a.handler), ['retryWrong', 'reconfigure']);
-    assert.equal(l.link.label, 'Về lộ trình');
+    assert.equal(l.link.label, 'Về Lộ Trình');
     assert.equal(l.link.href, 'index.html');
     assert.equal(l.showList, true);
     assert.equal(l.listTitle, 'Từ bạn trả lời sai');
@@ -52,7 +52,7 @@ describe('resultLayout — checkpoint đạt', () => {
     const l = resultLayout({ ...input, score: 20, wrongItems: [] });
     assert.equal(l.subtitle, 'Bạn có thể học tiếp Chặng 4');
     assert.equal(l.subtitleLink, null);
-    assert.deepEqual(labels(l.secondary), ['Đổi thiết lập']);
+    assert.deepEqual(labels(l.secondary), ['Đổi Thiết Lập']);
     assert.equal(l.showList, false);
   });
 
@@ -60,7 +60,7 @@ describe('resultLayout — checkpoint đạt', () => {
     const l = resultLayout({ ...input, stageId: TOTAL_STAGES });
     assert.equal(l.title, `Vượt qua Checkpoint Chặng ${TOTAL_STAGES}`);
     assert.equal(l.subtitle, 'Bạn đã hoàn thành chặng cuối · 3 từ sai đã vào Sổ từ sai');
-    assert.deepEqual(l.primary, { id: 'home', label: 'Về lộ trình', type: 'href', href: 'index.html' });
+    assert.deepEqual(l.primary, { id: 'home', label: 'Về Lộ Trình', type: 'href', href: 'index.html' });
     assert.equal(l.link, null);
   });
 });
@@ -85,12 +85,12 @@ describe('resultLayout — checkpoint chưa đạt', () => {
     assert.equal(l.subtitle, 'Ôn 7 từ sai rồi làm lại để qua Chặng 3');
     assert.equal(l.subtitleLink, null);
     assert.equal(l.showList, true);
-    assert.deepEqual(l.primary, { id: 'retry-wrong', label: 'Ôn lại 7 từ sai', type: 'handler', handler: 'retryWrong' });
+    assert.deepEqual(l.primary, { id: 'retry-wrong', label: 'Ôn Lại 7 Từ Sai', type: 'handler', handler: 'retryWrong' });
     assert.deepEqual(l.secondary, [
-      { id: 'restart', label: 'Làm lại Checkpoint', type: 'handler', handler: 'restart' },
-      { id: 'stage-flashcards', label: 'Học thẻ Chặng 3', type: 'href', href: 'flashcard.html?stage=3' }
+      { id: 'restart', label: 'Làm Lại Checkpoint', type: 'handler', handler: 'restart' },
+      { id: 'stage-flashcards', label: 'Học Thẻ Chặng 3', type: 'href', href: 'flashcard.html?stage=3' }
     ]);
-    assert.equal(l.link.label, 'Về lộ trình');
+    assert.equal(l.link.label, 'Về Lộ Trình');
   });
 });
 
@@ -108,11 +108,11 @@ describe('resultLayout — luyện tập thường', () => {
     const l = resultLayout(base({ score: 2, wrongItems: wrong(8) }));
     assert.equal(l.subtitle, '8 từ đã vào Sổ từ sai · nhắc ôn lại vào ngày mai');
     assert.deepEqual(l.subtitleLink, { text: 'Sổ từ sai', href: 'mistakes.html' });
-    assert.equal(l.primary.label, 'Ôn lại 8 từ vừa sai');
+    assert.equal(l.primary.label, 'Ôn Lại 8 Từ Vừa Sai');
     assert.equal(l.primary.handler, 'retryWrong');
-    assert.deepEqual(labels(l.secondary), ['Làm 10 câu khác', 'Đổi thiết lập']);
+    assert.deepEqual(labels(l.secondary), ['Làm 10 Câu Khác', 'Đổi Thiết Lập']);
     assert.deepEqual(l.secondary.map(a => a.handler), ['restart', 'reconfigure']);
-    assert.equal(l.link.label, 'Về lộ trình');
+    assert.equal(l.link.label, 'Về Lộ Trình');
     assert.equal(l.showList, true);
     assert.equal(l.listTitle, 'Từ bạn trả lời sai');
   });
@@ -122,16 +122,16 @@ describe('resultLayout — luyện tập thường', () => {
     assert.equal(l.subtitle, 'Không sai câu nào');
     assert.equal(l.subtitleLink, null);
     assert.equal(l.showList, false);
-    assert.deepEqual(l.primary, { id: 'restart', label: 'Làm 15 câu khác', type: 'handler', handler: 'restart' });
+    assert.deepEqual(l.primary, { id: 'restart', label: 'Làm 15 Câu Khác', type: 'handler', handler: 'restart' });
     assert.deepEqual(l.secondary, [
-      { id: 'reconfigure', label: 'Đổi thiết lập', type: 'handler', handler: 'reconfigure' },
-      { id: 'new-flashcards', label: 'Học thẻ mới', type: 'href', href: 'flashcard.html' }
+      { id: 'reconfigure', label: 'Đổi Thiết Lập', type: 'handler', handler: 'reconfigure' },
+      { id: 'new-flashcards', label: 'Học Thẻ Mới', type: 'href', href: 'flashcard.html' }
     ]);
   });
 
   test('restartCount thiếu thì dùng total', () => {
     const l = resultLayout(base({ score: 6, total: 6, restartCount: undefined }));
-    assert.equal(l.primary.label, 'Làm 6 câu khác');
+    assert.equal(l.primary.label, 'Làm 6 Câu Khác');
   });
 
   test('lượt ôn checkpoint (không có kết quả checkpoint): nhãn Làm lại Checkpoint + ghi chú', () => {
@@ -139,19 +139,19 @@ describe('resultLayout — luyện tập thường', () => {
     assert.equal(l.tone, 'mid');
     assert.equal(l.status, null);
     assert.equal(l.subtitle, '2 từ đã vào Sổ từ sai · nhắc ôn lại vào ngày mai · lượt ôn không tính Checkpoint');
-    assert.deepEqual(labels(l.secondary), ['Làm lại Checkpoint', 'Đổi thiết lập']);
+    assert.deepEqual(labels(l.secondary), ['Làm Lại Checkpoint', 'Đổi Thiết Lập']);
 
     const perfect = resultLayout(base({ score: 7, total: 7, isCheckpoint: true, isRetry: true, stageId: 3 }));
     assert.equal(perfect.subtitle, 'Không sai câu nào · lượt ôn không tính Checkpoint');
-    assert.equal(perfect.primary.label, 'Làm lại Checkpoint');
+    assert.equal(perfect.primary.label, 'Làm Lại Checkpoint');
   });
 
   test('scramble: tiêu đề danh sách riêng, nhãn ôn lại đếm theo câu', () => {
     const l = resultLayout(base({ kind: 'scramble', score: 3, wrongItems: wrong(2) }));
     assert.equal(l.listTitle, 'Câu bạn xếp sai');
-    assert.equal(l.primary.label, 'Ôn lại 2 câu vừa sai');
+    assert.equal(l.primary.label, 'Ôn Lại 2 Câu Vừa Sai');
     assert.equal(l.subtitle, '2 từ đã vào Sổ từ sai · nhắc ôn lại vào ngày mai');
-    assert.deepEqual(labels(l.secondary), ['Làm 10 câu khác', 'Đổi thiết lập']);
+    assert.deepEqual(labels(l.secondary), ['Làm 10 Câu Khác', 'Đổi Thiết Lập']);
   });
 
   test('scramble checkpoint: đếm theo câu ở cả đạt và chưa đạt', () => {
@@ -160,10 +160,10 @@ describe('resultLayout — luyện tập thường', () => {
       checkpoint: { passed, percent: passed ? 85 : 65, nextStage: 4 }
     }));
     const pass = cp(true);
-    assert.deepEqual(labels(pass.secondary), ['Ôn lại 3 câu sai', 'Đổi thiết lập']);
+    assert.deepEqual(labels(pass.secondary), ['Ôn Lại 3 Câu Sai', 'Đổi Thiết Lập']);
     assert.equal(pass.subtitle, 'Bạn có thể học tiếp Chặng 4 · 3 từ sai đã vào Sổ từ sai');
     const fail = cp(false);
-    assert.equal(fail.primary.label, 'Ôn lại 7 câu sai');
+    assert.equal(fail.primary.label, 'Ôn Lại 7 Câu Sai');
     assert.equal(fail.subtitle, 'Ôn 7 câu sai rồi làm lại để qua Chặng 3');
   });
 
@@ -177,7 +177,7 @@ describe('resultLayout — luyện tập thường', () => {
     const items = [{ wordId: 'a', word: 'apple', pos: '', meaning: 'quả táo', picked: '', speakText: '' }, { word: 'b' }];
     const l = resultLayout(base({ score: 8, wrongItems: items }));
     assert.equal(l.showList, true);
-    assert.equal(l.primary.label, 'Ôn lại 2 từ vừa sai');
+    assert.equal(l.primary.label, 'Ôn Lại 2 Từ Vừa Sai');
   });
 });
 
@@ -188,10 +188,10 @@ describe('resultLayout — Sổ từ sai', () => {
     const l = m({ score: 6, total: 8, wrongItems: wrong(2), resolvedCount: 3 });
     assert.equal(l.subtitle, 'Đã khắc phục 3 từ');
     assert.equal(l.subtitleLink, null);
-    assert.equal(l.primary.label, 'Ôn lại 2 từ vừa sai');
-    assert.deepEqual(labels(l.secondary), ['Luyện lượt mới', 'Về Sổ từ sai']);
+    assert.equal(l.primary.label, 'Ôn Lại 2 Từ Vừa Sai');
+    assert.deepEqual(labels(l.secondary), ['Luyện Lượt Mới', 'Về Sổ Từ Sai']);
     assert.deepEqual(l.secondary.map(a => a.handler), ['restart', 'backToList']);
-    assert.equal(l.link.label, 'Về lộ trình');
+    assert.equal(l.link.label, 'Về Lộ Trình');
     assert.equal(l.showList, true);
   });
 
@@ -201,20 +201,20 @@ describe('resultLayout — Sổ từ sai', () => {
     assert.equal(l.tone, 'low');
   });
 
-  test('không sai câu nào: Luyện lượt mới là nút chính', () => {
+  test('không sai câu nào: Luyện Lượt Mới là nút chính', () => {
     const l = m({ score: 8, total: 8 });
     assert.equal(l.subtitle, 'Không sai câu nào');
-    assert.deepEqual(l.primary, { id: 'restart', label: 'Luyện lượt mới', type: 'handler', handler: 'restart' });
-    assert.deepEqual(labels(l.secondary), ['Về Sổ từ sai']);
+    assert.deepEqual(l.primary, { id: 'restart', label: 'Luyện Lượt Mới', type: 'handler', handler: 'restart' });
+    assert.deepEqual(labels(l.secondary), ['Về Sổ Từ Sai']);
     assert.equal(l.showList, false);
   });
 
   test('sổ đã trống (remainingCount 0): không mời luyện lượt mới, nút chính sang thẻ nhớ', () => {
     const l = m({ score: 8, total: 8, resolvedCount: 3, remainingCount: 0 });
     assert.equal(l.subtitle, 'Đã khắc phục 3 từ · Sổ từ sai đã trống');
-    assert.deepEqual(l.primary, { id: 'new-flashcards', label: 'Học thẻ mới', type: 'href', href: 'flashcard.html' });
+    assert.deepEqual(l.primary, { id: 'new-flashcards', label: 'Học Thẻ Mới', type: 'href', href: 'flashcard.html' });
     assert.deepEqual(l.secondary, []);
-    assert.equal(l.link.label, 'Về lộ trình');
+    assert.equal(l.link.label, 'Về Lộ Trình');
     assert.ok(![l.primary, ...l.secondary].some(a => a.handler === 'restart'));
   });
 

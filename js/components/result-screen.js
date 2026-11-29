@@ -19,7 +19,7 @@ const VISIBLE_ROWS = 5;
 const MISTAKES_LINK = Object.freeze({ text: 'Sổ từ sai', href: 'mistakes.html' });
 const HOME_HREF = 'index.html';
 
-const homeLink = () => ({ id: 'home', label: 'Về lộ trình', type: 'href', href: HOME_HREF });
+const homeLink = () => ({ id: 'home', label: 'Về Lộ Trình', type: 'href', href: HOME_HREF });
 const handlerAction = (id, label, handler) => ({ id, label, type: 'handler', handler });
 const hrefAction = (id, label, href) => ({ id, label, type: 'href', href });
 
@@ -47,6 +47,7 @@ export function resultLayout(input = {}) {
   const listTitle = kind === 'scramble' ? 'Câu bạn xếp sai' : 'Từ bạn trả lời sai';
   // Scramble đếm theo câu ở nhãn nút; Sổ từ sai vẫn lưu theo từ nên câu "K từ đã vào Sổ từ sai" giữ nguyên.
   const unit = kind === 'scramble' ? 'câu' : 'từ';
+  const unitTitle = kind === 'scramble' ? 'Câu' : 'Từ';   // nhãn nút: Hoa Đầu Mỗi Chữ (§1)
 
   // 1. Checkpoint đạt
   if (checkpoint && checkpoint.passed) {
@@ -61,8 +62,8 @@ export function resultLayout(input = {}) {
       ? homeLink()
       : hrefAction('next-stage', `Sang Chặng ${N + 1}`, `flashcard.html?stage=${N + 1}`);
     const secondary = [
-      K > 0 ? handlerAction('retry-wrong', `Ôn lại ${K} ${unit} sai`, 'retryWrong') : null,
-      handlerAction('reconfigure', 'Đổi thiết lập', 'reconfigure')
+      K > 0 ? handlerAction('retry-wrong', `Ôn Lại ${K} ${unitTitle} Sai`, 'retryWrong') : null,
+      handlerAction('reconfigure', 'Đổi Thiết Lập', 'reconfigure')
     ].filter(Boolean);
     return {
       tone: 'high', icon: 'check',
@@ -86,10 +87,10 @@ export function resultLayout(input = {}) {
       subtitle: `Ôn ${K} ${unit} sai rồi làm lại để qua Chặng ${N}`,
       subtitleLink: null,
       showList: true, listTitle,
-      primary: handlerAction('retry-wrong', `Ôn lại ${K} ${unit} sai`, 'retryWrong'),
+      primary: handlerAction('retry-wrong', `Ôn Lại ${K} ${unitTitle} Sai`, 'retryWrong'),
       secondary: [
-        handlerAction('restart', 'Làm lại Checkpoint', 'restart'),
-        hrefAction('stage-flashcards', `Học thẻ Chặng ${N}`, `flashcard.html?stage=${N}`)
+        handlerAction('restart', 'Làm Lại Checkpoint', 'restart'),
+        hrefAction('stage-flashcards', `Học Thẻ Chặng ${N}`, `flashcard.html?stage=${N}`)
       ],
       link: homeLink()
     };
@@ -101,7 +102,7 @@ export function resultLayout(input = {}) {
   else if (percent >= 50) { tone = 'mid'; icon = 'check'; title = 'Làm tốt lắm!'; }
   else { tone = 'low'; icon = 'retry'; title = 'Cần ôn thêm một chút'; }
 
-  const retryWrong = handlerAction('retry-wrong', `Ôn lại ${K} ${unit} vừa sai`, 'retryWrong');
+  const retryWrong = handlerAction('retry-wrong', `Ôn Lại ${K} ${unitTitle} Vừa Sai`, 'retryWrong');
   let subtitle, subtitleLink = null, primary, secondary;
 
   if (kind === 'mistakes') {
@@ -111,17 +112,17 @@ export function resultLayout(input = {}) {
     if (bankEmpty) {
       // Sổ đã trống: lượt mới / về sổ chỉ dẫn tới danh sách rỗng → mời học thẻ mới
       subtitle = resolved > 0 ? `Đã khắc phục ${resolved} từ · Sổ từ sai đã trống` : 'Sổ từ sai đã trống';
-      primary = hrefAction('new-flashcards', 'Học thẻ mới', 'flashcard.html');
+      primary = hrefAction('new-flashcards', 'Học Thẻ Mới', 'flashcard.html');
       secondary = [];
     } else {
       subtitle = resolved > 0
         ? `Đã khắc phục ${resolved} từ`
         : (K > 0 ? `${K} từ cần luyện thêm` : 'Không sai câu nào');
-      const newRun = handlerAction('restart', 'Luyện lượt mới', 'restart');
+      const newRun = handlerAction('restart', 'Luyện Lượt Mới', 'restart');
       primary = K > 0 ? retryWrong : newRun;
       secondary = [
         K > 0 ? newRun : null,
-        handlerAction('back-to-list', 'Về Sổ từ sai', 'backToList')
+        handlerAction('back-to-list', 'Về Sổ Từ Sai', 'backToList')
       ].filter(Boolean);
     }
   } else {
@@ -133,12 +134,12 @@ export function resultLayout(input = {}) {
     }
     if (isCheckpoint && isRetry) subtitle += ' · lượt ôn không tính Checkpoint';
     const restart = handlerAction('restart',
-      isCheckpoint ? 'Làm lại Checkpoint' : `Làm ${restartCount} câu khác`, 'restart');
-    const reconfigure = handlerAction('reconfigure', 'Đổi thiết lập', 'reconfigure');
+      isCheckpoint ? 'Làm Lại Checkpoint' : `Làm ${restartCount} Câu Khác`, 'restart');
+    const reconfigure = handlerAction('reconfigure', 'Đổi Thiết Lập', 'reconfigure');
     primary = K > 0 ? retryWrong : restart;
     secondary = K > 0
       ? [restart, reconfigure]
-      : [reconfigure, hrefAction('new-flashcards', 'Học thẻ mới', 'flashcard.html')];
+      : [reconfigure, hrefAction('new-flashcards', 'Học Thẻ Mới', 'flashcard.html')];
   }
 
   return {

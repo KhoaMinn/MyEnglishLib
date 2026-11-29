@@ -78,7 +78,7 @@ async function quizResultRetry(b) {
   await b.shot('a-result');
   assert((await b.count('.rs-score')) === 1, 'result screen should show exactly one .rs-score');
   const label = await retryLabel(b);
-  assert(label && label.includes(`Ôn lại ${wrong} `), `retry button label "${label}" does not say Ôn lại ${wrong}`);
+  assert(label && label.includes(`Ôn Lại ${wrong} `), `retry button label "${label}" does not say Ôn Lại ${wrong}`);
   await b.click('[data-rs-id="retry-wrong"]');
   await b.waitFor('.quiz-option-btn');
   const progress = await b.text('.quiz-progress-text');
