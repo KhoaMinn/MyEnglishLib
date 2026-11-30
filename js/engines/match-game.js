@@ -18,13 +18,12 @@ import { renderGameResult, missedWordItem } from '../components/game-result.js';
 import { promptOf, hintWord } from './word-rain-rules.js';
 import { audioPlayer } from '../shared/audio.js';
 import { sfx } from '../shared/sfx.js';
-import { answerBurst } from '../components/particles.js';
+import { burstFrom, motionOff } from '../components/particles.js';
 import { celebrate, launchConfetti } from '../components/confetti.js';
 import { escapeHtml } from '../utils/sanitize.js';
 
 /** Thời gian chữ +Ns thay số giây ở ô đồng hồ (ms) */
 const BONUS_SHOW_MS = 1100;
-
 
 const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path></svg>';
 const SNOW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4.9 4.9l14.2 14.2M2 12h20M4.9 19.1 19.1 4.9"></path></svg>';
@@ -265,27 +264,55 @@ export class MatchGameEngine {
 
     if (!this.selected) {
       this.selected = el;
-      el.classList.add('is-selected');
+      this.pick(el);
       if (tile.kind !== 'audio') sfx.key();
       return;
     }
     if (this.selected === el) {
-      if (!down) { el.classList.remove('is-selected'); this.selected = null; }
+      if (!down) { this.unpick(el); this.selected = null; }
       return;
     }
     const firstTile = this.tileByKey.get(this.selected.dataset.key);
     if (!down && firstTile.side === tile.side) {            // cùng phía: đổi lựa chọn
-      this.selected.classList.remove('is-selected');
+      this.unpick(this.selected);
       this.selected = el;
-      el.classList.add('is-selected');
+      this.pick(el);
       return;
     }
     const a = this.selected;
     this.selected = null;
-    a.classList.remove('is-selected');
+    a.classList.remove('is-selected', 'is-pop');   // hoạt ảnh đúng / sai thay chỗ cú nảy
     this.board.querySelectorAll('.is-hint').forEach(x => x.classList.remove('is-hint'));
     if (isPair(firstTile, tile)) this.matched(a, el, tile);
     else this.mismatched(a, el, firstTile, tile);
+  }
+
+  /** Chọn thẻ: nhấc lên (.is-selected) kèm một cú nảy (.is-pop, gỡ khi chạy xong để không chạy lại). */
+  pick(el) {
+    el.getAnimations().forEach(a => { if (a.id === 'mg-unpick') a.cancel(); });   // đang hạ xuống thì dừng
+    el.classList.remove('is-pop');
+    void el.offsetWidth;                                       // chọn lại liền tay: cú nảy chạy lại từ đầu
+    el.classList.add('is-selected', 'is-pop');
+    const done = (e) => {
+      if (e.animationName !== 'mgPick') return;
+      el.classList.remove('is-pop');
+      el.removeEventListener('animationend', done);
+    };
+    el.addEventListener('animationend', done);
+  }
+
+  /**
+   * Bỏ chọn. Bỏ giữa lúc đang nảy: hạ thẻ từ đúng vị trí đang nảy về chỗ cũ (không giật),
+   * thay vì để cú nảy chạy nốt rồi rơi phịch xuống.
+   */
+  unpick(el) {
+    const bouncing = el.classList.contains('is-pop') && !motionOff();
+    const from = bouncing ? getComputedStyle(el).transform : null;
+    el.classList.remove('is-selected', 'is-pop');
+    if (!bouncing || !from || from === 'none') return;
+    const anim = el.animate([{ transform: from }, { transform: 'none' }],
+      { duration: 380, easing: 'cubic-bezier(.34, 1.56, .64, 1)' });
+    anim.id = 'mg-unpick';
   }
 
   matched(a, b, tile) {
@@ -296,7 +323,8 @@ export class MatchGameEngine {
     this.score += pairPoints(this.combo);
     a.classList.add('is-ok');
     b.classList.add('is-ok');
-    answerBurst(b, this.combo);
+    // Hai thẻ vỡ thành hạt xanh (đã duyệt mockup "Vỡ thành hạt"); tự tắt khi tắt Chuyển Động Mượt
+    [a, b].forEach(el => burstFrom(el, { count: 10, distance: 55, colors: ['--accent-green', '--accent-yellow'] }));
     sfx.answer(true, this.combo);
     this.recorder.recordAnswer(tile.wordId, true, { type: 'match' });
     // Chuỗi liên tục chạm mốc 5, 10, 15…: thêm giờ, báo ở thanh trên cùng
@@ -319,7 +347,7 @@ export class MatchGameEngine {
     void scoreEl.offsetWidth;
     scoreEl.classList.add('is-bump');
     this.updateHud();
-    this.later(() => { a.classList.add('is-gone'); b.classList.add('is-gone'); }, 620);   // sau hoạt ảnh mgMatchOut
+    this.later(() => { a.classList.add('is-gone'); b.classList.add('is-gone'); }, 700);   // sau hoạt ảnh mgMatchOut
     if (this.left === 0) this.boardCleared(bonus);
   }
 

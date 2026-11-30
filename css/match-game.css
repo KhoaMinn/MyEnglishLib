@@ -152,6 +152,7 @@
 .mg-board {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;   /* mọi ô cùng kích thước, kể cả ô chữ dài 2 dòng */
   gap: 14px;
   perspective: 900px;
 }
@@ -206,14 +207,29 @@
   animation-delay: var(--mg-delay, 0ms);
 }
 
-/* Thẻ đang chọn: nhấc lên và phóng nhẹ (transition lò xo sẵn có, không animation trên class trạng thái) */
+/* Thẻ đang chọn: nhấc lên và phóng (transition lò xo); cú nén-bật lúc chạm nằm ở .is-pop do JS thêm một lần */
 .mg-tile.is-selected {
   color: var(--primary-blue);
   background: var(--white);
   border-color: var(--primary-blue);
-  transform: translateY(-6px) scale(1.06);
-  box-shadow: 0 9px 0 var(--primary-shadow-blue), 0 14px 22px rgba(var(--primary-rgb), 0.28), 0 0 0 4px rgba(var(--primary-rgb), 0.18);
+  transform: translateY(-8px) scale(1.08);
+  box-shadow: 0 10px 0 var(--primary-shadow-blue), 0 14px 22px rgba(var(--primary-rgb), 0.28), 0 0 0 4px rgba(var(--primary-rgb), 0.18);
   z-index: 2;
+}
+
+/* Chạm chọn: nén xuống như bị bấm rồi bật lên theo lò xo, dừng ở tư thế .is-selected */
+.mg-tile.is-pop {
+  animation: mgPick 0.7s cubic-bezier(.33, 1, .68, 1);   /* ease-out mỗi chặng: bóng nảy dịu dần */
+}
+
+/* Bóng nảy: X và Y đổi chỗ nhau, biên độ nhỏ dần rồi về 1.08 đều hai chiều */
+@keyframes mgPick {
+  0% { transform: translateY(0) scale(1.06, 0.94); }
+  30% { transform: translateY(-11px) scale(1.01, 1.11); }
+  52% { transform: translateY(-7px) scale(1.11, 1.04); }
+  72% { transform: translateY(-9px) scale(1.06, 1.1); }
+  88% { transform: translateY(-7.5px) scale(1.09, 1.07); }
+  100% { transform: translateY(-8px) scale(1.08); }
 }
 
 .mg-tile.is-hint {
@@ -227,14 +243,14 @@
   border-color: #22c55e;
   box-shadow: 0 4px 0 #15803d;
   z-index: 2;
-  animation: mgMatchOut 0.62s ease-out forwards;   /* class chỉ thêm lúc ghép đúng; xong thì JS gỡ bằng .is-gone */
+  animation: mgMatchOut 0.7s cubic-bezier(.34, 1.56, .64, 1) forwards;   /* ease-out-back; class chỉ thêm lúc ghép đúng, xong thì JS gỡ bằng .is-gone */
 }
 
-/* Ghép đúng: bật to và sáng xanh, rồi thu nhỏ và mờ dần (không biến mất đột ngột) */
+/* Ghép đúng: thẻ bung sáng rồi vỡ (JS bắn hạt từ tâm thẻ), co lại và mờ dần, ease-out-back */
 @keyframes mgMatchOut {
-  0% { transform: translateY(-6px) scale(1.06); opacity: 1; }
-  28% { transform: scale(1.2); opacity: 1; box-shadow: 0 4px 0 #15803d, 0 0 0 10px rgba(34, 197, 94, 0.35), 0 0 28px 6px rgba(34, 197, 94, 0.55); }
-  100% { transform: scale(0.45); opacity: 0; box-shadow: 0 4px 0 #15803d, 0 0 0 22px rgba(34, 197, 94, 0); }
+  0% { transform: translateY(-8px) scale(1.08); opacity: 1; filter: none; }
+  30% { transform: scale(1.16); opacity: 1; filter: brightness(1.15); box-shadow: 0 4px 0 #15803d, 0 0 24px 6px rgba(34, 197, 94, 0.5); }
+  100% { transform: scale(0.6); opacity: 0; filter: none; }
 }
 
 .mg-tile.is-bad {
