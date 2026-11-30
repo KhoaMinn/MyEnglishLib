@@ -1,0 +1,596 @@
+// ==========================================================================
+// MYENGLISHLIB - REALTIME LEADERBOARD (REAL USERS ONLY)
+// Bảng Vàng Đua Top người dùng thật từ Firestore
+// Hoàn toàn không hardcode dữ liệu mẫu
+// ==========================================================================
+
+import { db, auth } from '../core/firebase.js';
+import {
+  collection,
+  getDocs,
+  getCountFromServer,
+  query,
+  where,
+  orderBy,
+  limit
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+import { storage } from '../core/storage.js';
+import { authManager } from '../core/auth.js';
+import { escapeHtml } from '../utils/sanitize.js';
+import { formatStudyTime } from '../utils/format.js';
+import { eventBus, EVENTS } from '../utils/event-bus.js';
+import { showToast } from '../components/notification-modal.js';
+import { avatarHtml, bindAvatarFallback } from '../components/avatar.js';
+import {
+  sortEntries,
+  rankOf,
+  rankFromGreaterCount,
+  toMillis,
+  activityStatus,
+  isRankVisible,
+  LEADERBOARD_TOP,
+  createThrottle
+} from '../core/leaderboard-rank.js';
+
+const PAGE_SIZE = 50;                 // số hàng tải mỗi lần (chỉ hiển thị top 20)
+const REFETCH_INTERVAL_MS = 60 * 1000; // LEADERBOARD_SYNCED: tối đa 1 lần tải lại mỗi phút
+
+class LeaderboardController {
+  constructor() {
+    this.container = document.getElementById('leaderboardSection');
+    this.usersList = [];
+    this.remoteRank = null;   // hạng của tôi khi không nằm trong trang đã tải (đếm từ server)
+    this.meExcluded = false;  // true: tôi nằm ngoài trang -> không đưa vào usersList
+    this.fetchSeq = 0;        // bỏ kết quả của lần tải cũ hơn
+    this.ready = false;       // đã có kết quả tải đầu tiên
+
+    this.init();
+  }
+
+  async init() {
+    if (!this.container) return;
+
+    this.bindEvents();
+    if (!this.container.querySelector('.leaderboard-skeleton-wrapper')) {
+      this.renderSkeleton();
+    }
+
+    // Đăng ký listener TRƯỚC lần tải đầu để không bỏ lỡ sự kiện đến trong lúc tải
+    const throttledRefetch = createThrottle(() => this.refetchAndRender(), REFETCH_INTERVAL_MS);
+
+    eventBus.on(EVENTS.TEST_COMPLETED, () => {
+      this.refreshUserInList();
+      if (this.ready) this.render();
+    });
+
+    eventBus.on(EVENTS.AUTH_STATE_CHANGED, () => {
+      this.refetchAndRender();
+    });
+
+    eventBus.on(EVENTS.LEADERBOARD_SYNCED, () => {
+      throttledRefetch.call();
+    });
+
+    // Cập nhật định kỳ mỗi khi bộ đếm giờ studyTimer tích tắc
+    eventBus.on(EVENTS.STUDY_TIME_TICK, () => {
+      this.refreshUserInList();
+      if (this.ready) this.updateUserCardLive();
+    });
+
+    await this.refetchAndRender();
+  }
+
+  async refetchAndRender() {
+    const seq = ++this.fetchSeq;
+    await this.fetchLeaderboardData(seq);
+    if (seq !== this.fetchSeq) return; // đã có lần tải mới hơn
+    this.ready = true;
+    this.render();
+  }
+
+  bindEvents() {
+    this.container.addEventListener('click', (e) => {
+      if (e.target.closest('#btnEmptyLoginLeaderboard')) {
+        authManager.signInWithGoogle();
+      }
+    });
+  }
+
+  // Lấy dữ liệu người dùng hiện tại
+  getCurrentUserData() {
+    const user = auth.currentUser;
+    const learnedCount = storage.getLearnedWords().length;
+    const studyTimeSeconds = storage.getStudyTime();
+    const completedTests = storage.getCompletedTestsCount();
+    const streak = storage.getStreak();
+
+    const id = user ? user.uid : 'guest_current';
+    return {
+      id,
+      uid: id,
+      displayName: user ? (user.displayName || 'Học viên') : 'Bạn',
+      photoURL: user ? (user.photoURL || '') : '',
+      isCurrentUser: true,
+      isGuest: !user,
+      learnedCount,
+      studyTimeSeconds,
+      completedTests,
+      streak,
+      badge: this.calculateBadge(learnedCount, completedTests),
+      updatedAt: Date.now()
+    };
+  }
+
+  calculateBadge(words, tests) {
+    if (words >= 250 || tests >= 30) return 'Bậc Thầy Cambridge';
+    if (words >= 150 || tests >= 15) return 'Chiến Binh Bứt Phá';
+    if (words >= 50 || tests >= 5) return 'Học Viên Tích Cực';
+    return 'Tân Binh Khởi Động';
+  }
+
+  // Trạng thái dưới tên: logic ở activityStatus (core) để mọi chỗ hiện cùng một chữ
+  formatActivityStatus(user) {
+    return activityStatus(user);
+  }
+
+  // Tên + nhãn "(Bạn)" (khách đã tên "Bạn" thì không thêm)
+  nameHtml(user) {
+    const you = user.isCurrentUser && !user.isGuest ? ' <span class="tag-you">(Bạn)</span>' : '';
+    return `<span class="name-text">${escapeHtml(user.displayName)}</span>${you}`;
+  }
+
+  // Document Firestore -> hàng hiển thị. Định danh theo doc id (KHÔNG tin field `uid` trong body).
+  toRow(id, item, currentUid) {
+    return {
+      ...item,
+      id,
+      uid: id,
+      displayName: String(item.displayName || 'Học viên').slice(0, 100),
+      learnedCount: Number(item.learnedCount) || 0,
+      studyTimeSeconds: Number(item.studyTimeSeconds) || 0,
+      completedTests: Number(item.completedTests) || 0,
+      streak: Number(item.streak) || 1,
+      updatedAt: toMillis(item.updatedAt),
+      lastActive: toMillis(item.lastActive),
+      isCurrentUser: currentUid ? id === currentUid : false
+    };
+  }
+
+  // Hạng của người có `learnedCount` = n khi nằm ngoài trang đã tải: 1 + số người có điểm cao hơn.
+  // (Không tách hoà theo thời gian học vì cần composite index; nên có thể cao hơn thực tế vài bậc.)
+  async countRankAbove(n) {
+    try {
+      const q = query(collection(db, 'leaderboard'), where('learnedCount', '>', n));
+      const snap = await getCountFromServer(q);
+      return rankFromGreaterCount(snap.data().count);
+    } catch (err) {
+      console.warn('[Leaderboard] Chưa thể tính hạng của bạn:', err.message);
+      return null;
+    }
+  }
+
+  // Tải top người dùng THẬT từ Firestore (KHÔNG dùng seeds)
+  async fetchLeaderboardData(seq = this.fetchSeq) {
+    const uid = auth.currentUser ? auth.currentUser.uid : null;
+    const rows = [];
+    let pageFull = false;
+
+    try {
+      const q = query(collection(db, 'leaderboard'), orderBy('learnedCount', 'desc'), limit(PAGE_SIZE));
+      const snap = await getDocs(q);
+      snap.forEach(d => {
+        const item = d.data();
+        if (item && item.displayName) rows.push(this.toRow(d.id, item, uid));
+      });
+      pageFull = snap.size >= PAGE_SIZE;
+    } catch (err) {
+      console.warn('[Leaderboard] Chưa thể đọc từ Firestore:', err.message);
+      if (this.ready) return; // giữ dữ liệu cũ thay vì xoá bảng
+      showToast({
+        message: 'Chưa tải được bảng xếp hạng, đang hiện dữ liệu ngoại tuyến.',
+        type: 'warning',
+        duration: 4000
+      });
+    }
+
+    const map = new Map(rows.map(r => [r.id, r]));
+    const myData = this.getCurrentUserData();
+    const hasProgress = myData.learnedCount > 0 || myData.completedTests > 0 || myData.studyTimeSeconds > 0;
+    let meExcluded = false;
+    let remoteRank = null;
+
+    if (uid || hasProgress) {
+      // Điểm thấp hơn hàng cuối của trang đầy -> hạng thật nằm ngoài trang, hỏi server
+      const lastLearned = rows.length ? rows[rows.length - 1].learnedCount : 0;
+      if (!map.has(myData.id) && pageFull && myData.learnedCount <= lastLearned) {
+        meExcluded = true;
+        remoteRank = await this.countRankAbove(myData.learnedCount);
+      } else {
+        map.set(myData.id, {
+          ...(map.get(myData.id) || {}),
+          ...myData,
+          isCurrentUser: true
+        });
+      }
+    }
+
+    if (seq !== this.fetchSeq) return; // có lần tải mới hơn, bỏ kết quả này
+    this.usersList = Array.from(map.values());
+    this.meExcluded = meExcluded;
+    this.remoteRank = remoteRank;
+  }
+
+  refreshUserInList() {
+    const myData = this.getCurrentUserData();
+    const idx = this.usersList.findIndex(u => u.id === myData.id);
+    if (idx !== -1) {
+      this.usersList[idx] = { ...this.usersList[idx], ...myData };
+    } else if (!this.meExcluded) {
+      if (auth.currentUser || myData.learnedCount > 0 || myData.completedTests > 0 || myData.studyTimeSeconds > 0) {
+        this.usersList.push(myData);
+      }
+    }
+  }
+
+  getSortedList() {
+    return sortEntries(this.usersList);
+  }
+
+  // formatStudyTime is now imported from utils/format.js
+
+  renderSkeleton() {
+    if (!this.container) return;
+    this.container.innerHTML = `
+      <div class="leaderboard-card-wrapper leaderboard-skeleton-wrapper">
+        <!-- HEADER -->
+        <div class="leaderboard-header">
+          <div class="leaderboard-title-group">
+            <h3>Những Chú Ong Chăm Chỉ</h3>
+            <p>Xếp theo số từ đã học, bằng nhau thì xét thời gian học. Top 20.</p>
+          </div>
+        </div>
+
+        <!-- 3D PODIUM SKELETON -->
+        <div class="podium-container">
+          <!-- HẠNG 2 (BẠC) -->
+          <div class="podium-column podium-silver podium-skeleton">
+            <div class="podium-avatar-box skeleton-avatar-box">
+              <div class="skeleton-shimmer skeleton-avatar-circle"></div>
+            </div>
+            <div class="skeleton-shimmer skeleton-user-name"></div>
+            <div class="skeleton-shimmer skeleton-user-tag"></div>
+            <div class="podium-main-stat">
+              <div class="skeleton-shimmer skeleton-stat-words"></div>
+              <div class="skeleton-shimmer skeleton-stat-extra"></div>
+            </div>
+            <div class="podium-pedestal pedestal-silver">
+              <span class="pedestal-rank">2</span>
+            </div>
+          </div>
+
+          <!-- HẠNG 1 (VÀNG) -->
+          <div class="podium-column podium-gold podium-skeleton">
+            <div class="podium-crown" style="opacity: 0.6;">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="#FFCB08" stroke="#B78103" stroke-width="1.5">
+                <polygon points="12 2 15 8.5 22 9.5 17 14.5 18.5 21.5 12 18 5.5 21.5 7 14.5 2 9.5 9 8.5 12 2"/>
+              </svg>
+            </div>
+            <div class="podium-avatar-box skeleton-avatar-box">
+              <div class="skeleton-shimmer skeleton-avatar-circle"></div>
+            </div>
+            <div class="skeleton-shimmer skeleton-user-name"></div>
+            <div class="skeleton-shimmer skeleton-user-tag"></div>
+            <div class="podium-main-stat">
+              <div class="skeleton-shimmer skeleton-stat-words"></div>
+              <div class="skeleton-shimmer skeleton-stat-extra"></div>
+            </div>
+            <div class="podium-pedestal pedestal-gold">
+              <span class="pedestal-rank">1</span>
+            </div>
+          </div>
+
+          <!-- HẠNG 3 (ĐỒNG) -->
+          <div class="podium-column podium-bronze podium-skeleton">
+            <div class="podium-avatar-box skeleton-avatar-box">
+              <div class="skeleton-shimmer skeleton-avatar-circle"></div>
+            </div>
+            <div class="skeleton-shimmer skeleton-user-name"></div>
+            <div class="skeleton-shimmer skeleton-user-tag"></div>
+            <div class="podium-main-stat">
+              <div class="skeleton-shimmer skeleton-stat-words"></div>
+              <div class="skeleton-shimmer skeleton-stat-extra"></div>
+            </div>
+            <div class="podium-pedestal pedestal-bronze">
+              <span class="pedestal-rank">3</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOP 4 - 6 SKELETON LIST -->
+        <div class="leaderboard-list">
+          <div class="leaderboard-row skeleton-row">
+            <div class="row-rank"><div class="skeleton-shimmer skeleton-rank-text"></div></div>
+            <div class="row-user">
+              <div class="skeleton-shimmer skeleton-avatar-sm"></div>
+              <div class="row-user-details">
+                <div class="skeleton-shimmer skeleton-line-name"></div>
+                <div class="skeleton-shimmer skeleton-line-badge"></div>
+              </div>
+            </div>
+            <div class="row-stat-primary">
+              <div class="skeleton-shimmer skeleton-stat-primary"></div>
+            </div>
+            <div class="row-sub-stats">
+              <div class="skeleton-shimmer skeleton-stat-sub"></div>
+            </div>
+          </div>
+
+          <div class="leaderboard-row skeleton-row">
+            <div class="row-rank"><div class="skeleton-shimmer skeleton-rank-text"></div></div>
+            <div class="row-user">
+              <div class="skeleton-shimmer skeleton-avatar-sm"></div>
+              <div class="row-user-details">
+                <div class="skeleton-shimmer skeleton-line-name" style="width: 110px;"></div>
+                <div class="skeleton-shimmer skeleton-line-badge" style="width: 70px;"></div>
+              </div>
+            </div>
+            <div class="row-stat-primary">
+              <div class="skeleton-shimmer skeleton-stat-primary" style="width: 65px;"></div>
+            </div>
+            <div class="row-sub-stats">
+              <div class="skeleton-shimmer skeleton-stat-sub" style="width: 105px;"></div>
+            </div>
+          </div>
+
+          <div class="leaderboard-row skeleton-row">
+            <div class="row-rank"><div class="skeleton-shimmer skeleton-rank-text"></div></div>
+            <div class="row-user">
+              <div class="skeleton-shimmer skeleton-avatar-sm"></div>
+              <div class="row-user-details">
+                <div class="skeleton-shimmer skeleton-line-name" style="width: 125px;"></div>
+                <div class="skeleton-shimmer skeleton-line-badge" style="width: 75px;"></div>
+              </div>
+            </div>
+            <div class="row-stat-primary">
+              <div class="skeleton-shimmer skeleton-stat-primary" style="width: 70px;"></div>
+            </div>
+            <div class="row-sub-stats">
+              <div class="skeleton-shimmer skeleton-stat-sub" style="width: 115px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  render() {
+    if (!this.container) return;
+
+    const sorted = this.getSortedList();
+    const myData = this.getCurrentUserData();
+    // Trong trang đã tải thì lấy theo vị trí; ngoài trang thì dùng hạng đếm từ server
+    const myRank = rankOf(sorted, myData.id) ?? this.remoteRank ?? '-';
+
+    // Trường hợp hoàn toàn chưa có ai trên bảng xếp hạng
+    if (sorted.length === 0) {
+      this.container.innerHTML = `
+        <div class="leaderboard-card-wrapper">
+          <div class="leaderboard-header">
+            <div class="leaderboard-title-group">
+           <h3>Những Chú Ong Chăm Chỉ</h3>
+              <p>Xếp theo số từ đã học, bằng nhau thì xét thời gian học. Top 20.</p>
+            </div>
+          </div>
+
+          <div class="empty-state">
+            <div class="empty-state-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 8.5 22 9.5 17 14.5 18.5 21.5 12 18 5.5 21.5 7 14.5 2 9.5 9 8.5 12 2"/></svg>
+            </div>
+            <h4 class="empty-state-title">Chưa có học viên nào trên bảng vàng!</h4>
+            <p class="empty-state-text">Đăng nhập và học từ vựng để lên bảng đầu tiên!</p>
+            <div class="empty-state-actions">
+              <button class="btn-3d-green" id="btnEmptyLoginLeaderboard">Đăng Nhập Google Để Đua Top</button>
+            </div>
+          </div>
+
+          ${this.renderSelfRow(myData, myRank)}
+        </div>
+      `;
+      bindAvatarFallback(this.container);
+      return;
+    }
+
+    const top1 = sorted[0] || null;
+    const top2 = sorted[1] || null;
+    const top3 = sorted[2] || null;
+    const restList = sorted.slice(3, LEADERBOARD_TOP);
+
+    this.container.innerHTML = `
+      <div class="leaderboard-card-wrapper">
+        <!-- HEADER -->
+        <div class="leaderboard-header">
+          <div class="leaderboard-title-group">
+            <h3>Những Chú Ong Chăm Chỉ</h3>
+            <p>Xếp theo số từ đã học, bằng nhau thì xét thời gian học. Top 20.</p>
+          </div>
+        </div>
+
+        <!-- 3D PODIUM (TOP 3) -->
+        <div class="podium-container">
+          <!-- HẠNG 2 (BẠC) -->
+          ${this.renderPodiumStep(top2, 2, 'silver')}
+
+          <!-- HẠNG 1 (VÀNG) -->
+          ${this.renderPodiumStep(top1, 1, 'gold')}
+
+          <!-- HẠNG 3 (ĐỒNG) -->
+          ${this.renderPodiumStep(top3, 3, 'bronze')}
+        </div>
+
+        <!-- TOP 4+ LIST -->
+        ${restList.length > 0 ? `
+          <div class="leaderboard-list">
+            ${restList.map((user, idx) => this.renderListItem(user, idx + 4)).join('')}
+          </div>
+        ` : ''}
+
+        <!-- HÀNG CỦA BẠN (chỉ khi không nằm trong bảng) -->
+        ${isRankVisible(myRank) ? '' : this.renderSelfRow(myData, myRank)}
+      </div>
+    `;
+    bindAvatarFallback(this.container);
+  }
+
+  renderPodiumStep(user, rank, type) {
+    if (!user) {
+      return this.renderEmptyPodiumStep(rank, type);
+    }
+
+    const isMe = user.isCurrentUser;
+    const crownSvg = type === 'gold' ? `
+      <div class="podium-crown">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="#FFCB08" stroke="#B78103" stroke-width="1.5">
+          <polygon points="12 2 15 8.5 22 9.5 17 14.5 18.5 21.5 12 18 5.5 21.5 7 14.5 2 9.5 9 8.5 12 2"/>
+        </svg>
+      </div>
+    ` : '';
+
+    const medalSvg = type === 'gold' ? `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFCB08" stroke="#B78103" stroke-width="1.5">
+        <circle cx="12" cy="8" r="6"/>
+        <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
+      </svg>
+    ` : type === 'silver' ? `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#CFD8DC" stroke="#78909C" stroke-width="1.5">
+        <circle cx="12" cy="8" r="6"/>
+        <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
+      </svg>
+    ` : `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#D7CCC8" stroke="#8D6E63" stroke-width="1.5">
+        <circle cx="12" cy="8" r="6"/>
+        <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
+      </svg>
+    `;
+
+    return `
+      <div class="podium-column podium-${type} ${isMe ? 'is-current-user' : ''}">
+        ${crownSvg}
+        <div class="podium-avatar-box">
+          ${avatarHtml(user.displayName, user.photoURL, 'avatar-circle')}
+          <span class="podium-medal-badge medal-${type}">${medalSvg}</span>
+        </div>
+
+        <div class="podium-user-name" title="${escapeHtml(user.displayName)}">${this.nameHtml(user)}</div>
+        <div class="podium-user-tag ${this.formatActivityStatus(user).isOnline ? 'status-online' : 'status-offline'}">
+          <span class="status-indicator-dot"></span>
+          <span class="status-text">${this.formatActivityStatus(user).text}</span>
+        </div>
+
+        <div class="podium-main-stat">
+          <div class="podium-stat-words"><strong>${user.learnedCount}</strong> <small>từ vựng</small></div>
+          <div class="podium-stat-extra">
+            <span class="extra-item">${formatStudyTime(user.studyTimeSeconds)}</span>
+            <span class="extra-dot">•</span>
+            <span class="extra-item">${user.completedTests} bài kiểm tra</span>
+          </div>
+        </div>
+
+        <!-- Bục 3D -->
+        <div class="podium-pedestal pedestal-${type}">
+          <span class="pedestal-rank">${rank}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  renderEmptyPodiumStep(rank, type) {
+    return `
+      <div class="podium-column podium-${type} podium-empty">
+        <div class="podium-avatar-box">
+          <div class="avatar-placeholder empty-slot">?</div>
+        </div>
+        <div class="podium-user-name">Đang chờ...</div>
+        <div class="podium-user-tag status-offline">
+          <span>Vị trí còn trống</span>
+        </div>
+        <div class="podium-main-stat">
+          <div class="podium-stat-words"><strong>---</strong></div>
+          <div class="podium-stat-extra">
+            <span>Học ngay để nhận #${rank}</span>
+          </div>
+        </div>
+        <div class="podium-pedestal pedestal-${type}">
+          <span class="pedestal-rank">${rank}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  renderListItem(user, rank) {
+    const isMe = user.isCurrentUser;
+    return `
+      <div class="leaderboard-row ${isMe ? 'is-current-user' : ''}">
+        <div class="row-rank">#${rank}</div>
+        
+        <div class="row-user">
+          <div class="row-avatar-box">
+            ${avatarHtml(user.displayName, user.photoURL, 'avatar-circle-sm')}
+          </div>
+          <div class="row-user-details">
+            <span class="row-name">${this.nameHtml(user)}</span>
+            <span class="row-badge ${this.formatActivityStatus(user).isOnline ? 'status-online' : 'status-offline'}">
+              <span class="status-indicator-dot"></span>
+              <span class="status-text">${this.formatActivityStatus(user).text}</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="row-stat-primary">
+          ${this.getMainStatHtml(user)}
+        </div>
+
+        <div class="row-sub-stats">
+          ${this.getSubStatsText(user)}
+        </div>
+      </div>
+    `;
+  }
+
+  // Hàng "của bạn" khi bạn nằm ngoài bảng đang hiện: cùng mẫu hàng, tách bằng nét đứt
+  renderSelfRow(myData, myRank) {
+    return `
+      <div class="leaderboard-self" id="myRankBanner">
+        ${this.renderListItem(myData, myRank)}
+      </div>
+    `;
+  }
+
+  getMainStatHtml(user) {
+    return `<strong>${user.learnedCount}</strong> <small>từ vựng</small>`;
+  }
+
+  getSubStatsText(user) {
+    return `${formatStudyTime(user.studyTimeSeconds)} &nbsp;•&nbsp; ${user.completedTests} bài kiểm tra`;
+  }
+
+  updateUserCardLive() {
+    const row = this.container.querySelector('.leaderboard-row.is-current-user');
+    if (!row) return;
+    const myData = this.getCurrentUserData();
+    const main = row.querySelector('.row-stat-primary');
+    const sub = row.querySelector('.row-sub-stats');
+    if (main) main.innerHTML = this.getMainStatHtml(myData);
+    if (sub) sub.innerHTML = this.getSubStatsText(myData);
+  }
+}
+
+// Khởi tạo khi DOM sẵn sàng
+function bootLeaderboard() {
+  new LeaderboardController();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootLeaderboard);
+} else {
+  bootLeaderboard();
+}

@@ -1,0 +1,225 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Mỗi user chỉ đọc/ghi được data của chính mình
+    // Thêm validation: chỉ cho phép các field hợp lệ và giới hạn kích thước
+    match /users/{userId}/data/{document} {
+      allow read: if request.auth != null
+                   && request.auth.uid == userId;
+      // Firestore không có request.resource.size(); giới hạn 1 MiB/doc do Firestore tự áp.
+      // Chỉ cho phép đúng các field của snapshot (xem SNAPSHOT_KEYS trong js/core/sync/merge.js)
+      allow write: if request.auth != null
+                   && request.auth.uid == userId
+                   && request.resource.data.keys().hasOnly([
+                        'learned', 'favorites', 'streak', 'lastDate', 'dailyGoal',
+                        'todayLearned', 'studyTime', 'completedTests', 'wordProgress',
+                        'stages', 'attempts', 'updatedAt'
+                      ]);
+    }
+
+    // Bảng xếp hạng cộng đồng: mọi người đọc được, chỉ chính chủ ghi (payload dựng ở
+    // buildLeaderboardPayload trong js/core/leaderboard-rank.js; giữ hai bên khớp nhau).
+    // Validation chặn field lạ và giá trị phi lý để chống gian lận.
+    match /leaderboard/{userId} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.auth.uid == userId
+                   && request.resource.data.keys().hasOnly([
+                        'uid', 'displayName', 'photoURL', 'learnedCount', 'studyTimeSeconds',
+                        'completedTests', 'streak', 'badge', 'updatedAt', 'lastActive'
+                      ])
+                   && request.resource.data.uid == userId
+                   && request.resource.data.displayName is string
+                   && request.resource.data.displayName.size() <= 100
+                   && request.resource.data.photoURL is string
+                   && request.resource.data.photoURL.size() <= 1000
+                   && (request.resource.data.photoURL == ''
+                       || request.resource.data.photoURL.matches('^https://.*'))
+                   && request.resource.data.badge is string
+                   && request.resource.data.badge.size() <= 40
+                   && request.resource.data.learnedCount is int
+                   && request.resource.data.learnedCount >= 0
+                   // 1835 = tổng số từ vựng (880 vocabulary_cambridge_a1_a2.json + 955 vocabulary_a2_advance.json) — cập nhật cùng dữ liệu
+                   && request.resource.data.learnedCount <= 1835
+                   && request.resource.data.studyTimeSeconds is int
+                   && request.resource.data.studyTimeSeconds >= 0
+                   && request.resource.data.studyTimeSeconds <= 31536000
+                   && request.resource.data.completedTests is int
+                   && request.resource.data.completedTests >= 0
+                   && request.resource.data.completedTests <= 100000
+                   && request.resource.data.streak is int
+                   && request.resource.data.streak >= 0
+                   && request.resource.data.streak <= 3650
+                   && request.resource.data.updatedAt is number
+                   && request.resource.data.lastActive is number
+                   && request.resource.data.lastActive <= request.time.toMillis() + 300000;
+    }
+
+    // Bảng xếp hạng mini-game (games/{wordRain|matchPairs|matchAudio|matchMemory}/scores/{uid}; ba id Ghép Cặp = MATCH_GAME_IDS trong js/core/practice/match-rules.js):
+    // ai cũng đọc được, chính chủ ghi và chỉ được ghi điểm cao hơn điểm cũ
+    match /games/{gameId}/scores/{userId} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.auth.uid == userId
+                   && gameId in ['wordRain', 'matchPairs', 'matchAudio', 'matchMemory']
+                   && request.resource.data.keys().hasOnly([
+                        'uid', 'displayName', 'photoURL', 'score', 'wordsHit', 'bestCombo', 'updatedAt'
+                      ])
+                   && request.resource.data.uid == userId
+                   && request.resource.data.score is int
+                   && request.resource.data.score >= 0
+                   && request.resource.data.score <= 1000000
+                   && request.resource.data.wordsHit is int
+                   && request.resource.data.bestCombo is int
+                   && request.resource.data.displayName is string
+                   && request.resource.data.displayName.size() <= 100
+                   && request.resource.data.photoURL is string
+                   && request.resource.data.photoURL.size() <= 1000
+                   && (resource == null || request.resource.data.score > resource.data.score);
+    }
+
+    // Phòng chơi chung 2 người (js/core/duel.js). Người đã đăng nhập xem được danh sách phòng.
+    // Mọi mốc thời gian (createdAt, lastSeenAt, guestJoinedAt, startedAt, lockAt, at) phải là
+    // giờ server (== request.time) để không ai ghi giờ giả.
+    match /duels/{roomId} {
+      function isPlayer() {
+        return request.auth.uid == resource.data.hostUid || request.auth.uid == resource.data.guestUid;
+      }
+      function changed() {
+        return request.resource.data.diff(resource.data).affectedKeys();
+      }
+      function photoOk(p) {
+        return p is string && p.size() <= 1000 && (p == '' || p.matches('^https://.*'));
+      }
+
+      allow read: if request.auth != null;
+
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly([
+                         'hostUid', 'hostName', 'hostPhoto', 'guestUid', 'guestName', 'guestPhoto',
+                         'status', 'seed', 'wordIds', 'scopeLabel', 'createdAt', 'createdAtMs', 'lastSeenAt'
+                       ])
+                    && request.resource.data.hostUid == request.auth.uid
+                    && request.resource.data.guestUid == null
+                    && request.resource.data.status == 'waiting'
+                    && request.resource.data.seed is int
+                    && request.resource.data.wordIds is list
+                    && request.resource.data.wordIds.size() > 0
+                    && request.resource.data.wordIds.size() <= 60
+                    && request.resource.data.hostName is string
+                    && request.resource.data.hostName.size() <= 100
+                    && photoOk(request.resource.data.hostPhoto)
+                    && request.resource.data.guestName == ''
+                    && request.resource.data.guestPhoto == ''
+                    && request.resource.data.scopeLabel is string
+                    && request.resource.data.scopeLabel.size() <= 80
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.lastSeenAt == request.time
+                    && request.resource.data.createdAtMs is number
+                    && request.resource.data.createdAtMs > request.time.toMillis() - 300000
+                    && request.resource.data.createdAtMs < request.time.toMillis() + 300000;
+
+      allow update: if request.auth != null && (
+          // khách vào phòng đang trống: chỉ được điền thông tin của chính mình
+          (resource.data.status == 'waiting'
+            && resource.data.guestUid == null
+            && request.auth.uid != resource.data.hostUid
+            && request.resource.data.guestUid == request.auth.uid
+            && request.resource.data.guestName is string
+            && request.resource.data.guestName.size() <= 100
+            && photoOk(request.resource.data.guestPhoto)
+            && request.resource.data.guestJoinedAt == request.time
+            && changed().hasOnly(['guestUid', 'guestName', 'guestPhoto', 'guestJoinedAt']))
+          // khách rời phòng khi chưa bắt đầu (phòng trống lại cho người khác)
+          || (resource.data.status == 'waiting'
+            && resource.data.guestUid == request.auth.uid
+            && request.resource.data.guestUid == null
+            && request.resource.data.guestName == ''
+            && request.resource.data.guestPhoto == ''
+            && changed().hasOnly(['guestUid', 'guestName', 'guestPhoto']))
+          // chủ phòng báo "vẫn đang chờ" (phòng có chủ đã rời sẽ tự ẩn khỏi danh sách)
+          || (request.auth.uid == resource.data.hostUid
+            && resource.data.status == 'waiting'
+            && request.resource.data.lastSeenAt == request.time
+            && changed().hasOnly(['lastSeenAt']))
+          // chủ phòng bắt đầu khi đã có khách
+          || (request.auth.uid == resource.data.hostUid
+            && resource.data.status == 'waiting'
+            && resource.data.guestUid != null
+            && request.resource.data.status == 'playing'
+            && request.resource.data.startedAt == request.time
+            && changed().hasOnly(['status', 'startedAt']))
+          // chủ phòng huỷ phòng chờ
+          || (request.auth.uid == resource.data.hostUid
+            && resource.data.status == 'waiting'
+            && request.resource.data.status == 'cancelled'
+            && changed().hasOnly(['status']))
+          // một trong hai người chốt kết quả — chỉ sau khi hết giờ (đếm ngược 4 s + 120 s)
+          || (isPlayer()
+            && resource.data.status in ['playing', 'finished']
+            && request.time >= resource.data.startedAt + duration.value(124, 's')
+            && request.resource.data.status == 'finished'
+            && request.resource.data.hostScore is int
+            && request.resource.data.guestScore is int
+            && changed().hasOnly(['status', 'hostScore', 'guestScore']))
+        );
+
+      allow delete: if false;
+
+      // "Đang gõ": mỗi người chơi chỉ ghi document của chính mình
+      // { k: thẻ đang giữ, typed: chữ đang gõ, lockAt: giờ server bắt đầu giữ, seq: lần giữ thứ mấy, beat: nhịp còn sống }
+      match /presence/{userId} {
+        function lockAtOk() {
+          return !request.resource.data.keys().hasAny(['lockAt'])
+            || request.resource.data.lockAt == request.time
+            || (resource != null && resource.data.keys().hasAny(['lockAt'])
+                && request.resource.data.lockAt == resource.data.lockAt);
+        }
+        allow read: if request.auth != null;
+        allow write: if request.auth != null
+                     && request.auth.uid == userId
+                     && request.auth.uid in [
+                          get(/databases/$(database)/documents/duels/$(roomId)).data.hostUid,
+                          get(/databases/$(database)/documents/duels/$(roomId)).data.guestUid
+                        ]
+                     && request.resource.data.keys().hasOnly(['k', 'typed', 'lockAt', 'seq', 'beat'])
+                     && request.resource.data.k is int
+                     && request.resource.data.k >= -1
+                     && request.resource.data.k < 40
+                     && request.resource.data.typed is string
+                     && request.resource.data.typed.size() <= 40
+                     && (!request.resource.data.keys().hasAny(['seq']) || request.resource.data.seq is int)
+                     && (!request.resource.data.keys().hasAny(['beat']) || request.resource.data.beat is int)
+                     && lockAtOk();
+      }
+
+      // Lượt phá thẻ: chỉ người chơi của phòng, chỉ TẠO (không ghi đè) → một thẻ chỉ tính một lần.
+      // Thẻ 0..39 (DUEL_TILE_COUNT), chỉ trong khung giờ trận (đếm ngược 4 s + 120 s + 3 s trễ mạng).
+      match /claims/{tileId} {
+        function room() {
+          return get(/databases/$(database)/documents/duels/$(roomId)).data;
+        }
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+                      && tileId.matches('^[0-9]{1,2}$')
+                      && int(tileId) < 40
+                      && request.resource.data.keys().hasOnly(['uid', 'points', 'at'])
+                      && request.resource.data.uid == request.auth.uid
+                      && request.resource.data.at == request.time
+                      && room().status == 'playing'
+                      && request.auth.uid in [room().hostUid, room().guestUid]
+                      && request.time < room().startedAt + duration.value(127, 's')
+                      && request.resource.data.points is int
+                      && request.resource.data.points >= 0
+                      && request.resource.data.points <= 1000;
+        allow update, delete: if false;
+      }
+    }
+
+    // Chặn tất cả các path khác
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

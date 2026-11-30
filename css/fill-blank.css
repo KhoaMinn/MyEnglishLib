@@ -3,7 +3,7 @@
    ========================================================================== */
 
 .fill-blank-wrapper {
-  width: 100%;
+  width: 70%;
   max-width: 100%;
   margin: 0 auto;
   padding-bottom: 60px;
@@ -11,11 +11,12 @@
 
 /* Question Box */
 .fill-blank-card {
+  width: 100%;
   background: var(--white);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-round);
   padding: 32px 36px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-  border: 1px solid #eef2f7;
+  border: 1px solid var(--theme-subtle-border);
   margin-bottom: 24px;
   transition: all 0.2s ease;
 }
@@ -34,20 +35,16 @@
   align-items: center;
   gap: 6px;
   background: var(--bg-light-blue);
-  color: var(--primary-blue);
+  color: var(--primary-text);
   padding: 6px 14px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   font-size: 13.5px;
   font-weight: 700;
-  border: 1px solid #d0e4ff;
 }
 
-/* Sentence with Blank Slot */
+/* Sentence with Blank Slot: chữ trần trong thẻ (một lớp viền, §4.4) */
 .fill-blank-sentence-box {
-  background: #f8fbfe;
-  border: 2px solid #dbe6f4;
-  border-radius: 20px;
-  padding: 24px 28px;
+  padding: 4px 0;
   margin-bottom: 20px;
 }
 
@@ -69,9 +66,9 @@
   padding: 0 16px;
   margin: 0 4px;
   background: #ffffff;
-  border: 2.5px dashed #4786E3;
+  border: 2.5px dashed var(--primary-blue);
   border-radius: 12px;
-  color: #0950AE;
+  color: var(--primary-shadow-blue);
   font-weight: 700;
   font-size: 20px;
   vertical-align: middle;
@@ -83,13 +80,16 @@
   background: #eafaf1;
   color: #1e7e34;
   box-shadow: 0 2px 6px rgba(39, 174, 96, 0.15);
-  animation: slotPop 0.25s ease;
 }
 
 .blank-slot.filled-incorrect {
   border: 2px solid #ea2b2b;
   background: #ffdfe0;
   color: #c0392b;
+}
+
+/* Chỉ nảy ngay lúc vừa trả lời (fill-blank.js thêm .is-just-filled), không chạy lại khi khôi phục bài */
+.blank-slot.is-just-filled {
   animation: slotPop 0.25s ease;
 }
 
@@ -110,7 +110,7 @@
   line-height: 1.5;
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px dashed #dbe6f4;
+  border-top: 1px dashed var(--theme-subtle-border);
   animation: fadeIn 0.3s ease;
 }
 
@@ -119,14 +119,14 @@
 }
 
 .fill-blank-translation strong {
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   flex-shrink: 0;
 }
 
 /* Audio button inside sentence box */
 .fill-blank-audio-btn {
   background: var(--white);
-  border: 2px solid #dbe6f4;
+  border: 2px solid var(--theme-subtle-border);
   border-radius: 50%;
   width: 40px;
   height: 40px;
@@ -134,7 +134,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: var(--primary-blue);
+  color: var(--primary-text);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
   transition: all 0.2s ease;
   vertical-align: middle;
@@ -167,8 +167,8 @@
   gap: 12px;
   padding: 16px 20px;
   background: var(--white);
-  border: 2px solid #d5e4f7;
-  border-bottom: 4px solid #b8cadb;
+  border: 2px solid var(--theme-subtle-border);
+  border-bottom: 4px solid var(--theme-interactive-shadow);
   border-radius: 16px;
   font-family: var(--font-family-base);
   font-size: 17px;
@@ -176,18 +176,20 @@
   color: #2c3e50;
   cursor: pointer;
   text-align: left;
-  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+  transition: transform var(--motion-release) var(--spring-fast), border-color 0.15s ease, background 0.15s ease;
   user-select: none;
 }
 
 .fill-blank-option-btn:hover:not(:disabled) {
   border-color: var(--primary-blue);
-  background: #f7faff;
-  color: var(--primary-blue);
+  background: var(--bg-light-blue);
+  color: var(--primary-text);
 }
 
 .fill-blank-option-btn:active:not(:disabled) {
-  transform: translateY(2px);
+  transform: translateY(2px) scale(0.985, 0.96);
+  transition-duration: var(--motion-press);
+  transition-timing-function: ease-out;
   border-bottom-width: 2px;
 }
 
@@ -195,8 +197,8 @@
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: #eef4fc;
-  color: var(--primary-blue);
+  background: var(--bg-light-blue);
+  color: var(--primary-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -212,6 +214,10 @@
 }
 
 /* Option States on Answer */
+.fill-blank-option-btn.is-just-correct {
+  animation: motionSquash 0.55s var(--spring-base);
+}
+
 .fill-blank-option-btn.correct {
   background: #eafaf1 !important;
   border-color: #27ae60 !important;
@@ -294,4 +300,38 @@
 .btn-fill-next:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--primary-shadow-blue);
+}
+
+#fillBlankExerciseView .exercise-top-bar,
+#testExerciseView .exercise-top-bar {
+  width: 70%;
+  margin: 0 auto 20px;
+  justify-content: center;
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .fill-blank-wrapper {
+    width: 100%;
+  }
+
+  #fillBlankExerciseView .exercise-top-bar,
+  #testExerciseView .exercise-top-bar {
+    width: 100% !important;
+  }
+
+  .fill-blank-card {
+    width: 100%;
+    padding: 24px 18px;
+  }
+}
+
+/* Thanh tiến độ (.progress-bar dùng chung): khoảng cách tới thẻ câu hỏi */
+.fill-blank-progress {
+  margin-bottom: 24px;
+}
+
+/* Dòng "Câu x / y · Điểm" dùng chung .quiz-header của Trắc Nghiệm; ở đây chỉ khoảng cách */
+.fill-blank-header {
+  margin-bottom: 16px;
 }

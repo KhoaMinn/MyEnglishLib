@@ -1,0 +1,22 @@
+# Normalise all text to LF in the repo and in working trees (no CRLF warnings on Windows).
+* text=auto eol=lf
+
+# Binary assets: never touch line endings.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.ico  binary
+*.svgz binary
+*.woff binary
+*.woff2 binary
+*.ttf  binary
+*.otf  binary
+*.eot  binary
+*.mp3  binary
+*.wav  binary
+*.ogg  binary
+*.mp4  binary
+*.webm binary
+*.pdf  binary

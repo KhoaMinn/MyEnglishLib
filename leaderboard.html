@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Bảng Vàng Đua Top - MyEnglishLib</title>
+  <meta name="description" content="Bảng xếp hạng thành tích đua top người dùng Cambridge A1 & A2 trên MyEnglishLib">
+
+  <!-- shell:head -->
+  <!-- viewport-fit=cover: env(safe-area-inset-*) có giá trị thật trên iPhone (header, bottom nav tự chừa tai thỏ / thanh home) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- Google Font: Quicksand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23FFCB08'/><circle cx='36' cy='42' r='6' fill='%230F1114'/><circle cx='64' cy='42' r='6' fill='%230F1114'/><path d='M38 60 Q50 72 62 60' stroke='%230F1114' stroke-width='5' fill='none' stroke-linecap='round'/></svg>">
+  <!-- Cài ứng dụng (PWA): manifest + icon iOS; theme-color do js/components/theme.js cập nhật theo theme -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#d93850">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="EnglishLib">
+  <script>
+    // Set data-theme before first paint (no flash of the wrong theme).
+    // Must match normalizeThemeId() in js/components/theme.js.
+    (function () {
+      try {
+        var t = localStorage.getItem('myenglishlib_theme');
+        if (!t || t === 'default') t = 'dusty-rose';
+        else if (t === 'yellowish' || t === 'apricot') t = 'chamomile';
+        else if (t === 'blue') t = 'ocean';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script>
+    // Mark a returning signed-in user before first paint so the header shows the
+    // avatar widget instead of the login button. Key = AUTH_CACHE_KEY in js/core/auth.js.
+    try {
+      if (localStorage.getItem('myenglishlib_user_cache')) document.documentElement.classList.add('has-cached-user');
+    } catch (e) {}
+  </script>
+  <script>
+    // "Chuyển Động Mượt" tắt (menu tài khoản) → tắt hoạt ảnh trước khi vẽ.
+    // Key/class = MOTION_PREF_KEY / MOTION_OFF_CLASS in js/core/motion/motion-pref.js.
+    try {
+      if (localStorage.getItem('myenglishlib_motion') === 'off') document.documentElement.classList.add('motion-off');
+    } catch (e) {}
+  </script>
+  <!-- /shell:head -->
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/leaderboard.css">
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- shell:header active="leaderboard" -->
+    <header class="mochi-header">
+      <a href="index.html" class="header-brand">
+        <div class="brand-title-group">
+          <h1>MyEnglishLib</h1>
+        </div>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="header-nav">
+        <a href="index.html" class="nav-tab-btn">Tiến Trình</a>
+        <a href="dictionary.html" class="nav-tab-btn">Từ Điển</a>
+        <a href="flashcard.html" class="nav-tab-btn">Thẻ Nhớ</a>
+        <a href="test.html" class="nav-tab-btn">Kiểm Tra</a>
+        <a href="mistakes.html" class="nav-tab-btn">Từ Sai <span class="badge-mistakes-count nav-badge-auto-hide" id="statMistakesCount" style="margin-left: 4px; font-size: 11px; padding: 2px 7px; border-radius: 10px; background: #e74c3c; color: white; display: none;">0</span></a>
+        <a href="leaderboard.html" class="nav-tab-btn active" data-mobile-label="Xếp Hạng" aria-current="page">Bảng Xếp Hạng</a>
+      </nav>
+
+      <!-- AUTH WIDGET -->
+      <div class="header-auth">
+        <!-- Skeleton loading (hiện khi auth chưa resolve) -->
+        <div class="auth-loading-skeleton" id="auth-loading-skeleton">
+          <div class="auth-skeleton-avatar skeleton-shimmer on-color"></div>
+          <div class="auth-skeleton-text skeleton-shimmer on-color"></div>
+        </div>
+
+        <!-- Widget tài khoản: đã đăng nhập (avatar + tên) hoặc khách ("Khách"); menu có Giao Diện, Âm Thanh, Ứng Dụng, Đăng Nhập/Đăng Xuất -->
+        <div id="auth-user-widget" class="widget-stats">
+          <button id="auth-user-widget-btn" title="Tài khoản của bạn">
+            <img id="auth-user-avatar" src="" alt="Avatar">
+            <span id="auth-user-name"></span>
+            <span class="auth-caret"></span>
+          </button>
+          <div class="auth-dropdown-menu">
+            <div class="auth-dropdown-user-info">
+              <strong id="auth-dropdown-name"></strong>
+              <span class="auth-dropdown-email-sep">•</span>
+              <span id="auth-dropdown-email"></span>
+            </div>
+            <div class="auth-theme-section"></div>
+            <div class="auth-sound-section"></div>
+            <div class="auth-app-section"></div>
+            <button id="auth-login-btn" class="auth-menu-action" title="Đăng nhập bằng Google">
+              <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+              </svg>
+              Đăng Nhập
+            </button>
+            <button id="auth-logout-btn" class="auth-menu-action">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Đăng Xuất
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <!-- Thanh điều hướng đáy (điện thoại ≤768px): có sẵn trong HTML để không biến mất/hiện lại khi đổi trang -->
+    <nav class="header-nav-mobile-bottom" aria-label="Bottom navigation">
+      <a href="index.html" class="nav-tab-btn" aria-label="Tiến Trình">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <span>Tiến Trình</span>
+      </a>
+      <a href="dictionary.html" class="nav-tab-btn" aria-label="Từ Điển">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <span>Từ Điển</span>
+      </a>
+      <a href="flashcard.html" class="nav-tab-btn" aria-label="Thẻ Nhớ">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </div>
+        <span>Thẻ Nhớ</span>
+      </a>
+      <a href="test.html" class="nav-tab-btn" aria-label="Kiểm Tra">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <span>Kiểm Tra</span>
+      </a>
+      <a href="mistakes.html" class="nav-tab-btn" aria-label="Từ Sai">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <span class="badge-mistakes-count nav-badge-auto-hide mobile-bottom-badge" style="display: none;">0</span>
+        </div>
+        <span>Từ Sai</span>
+      </a>
+      <a href="leaderboard.html" class="nav-tab-btn active" aria-label="Xếp Hạng" aria-current="page">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <span>Xếp Hạng</span>
+      </a>
+    </nav>
+    <script type="module" src="js/components/sound-settings.js"></script>
+    <script type="module" src="js/components/app-settings.js"></script>
+    <script type="module" src="js/components/daily-goal-celebrate.js"></script>
+    <!-- /shell:header -->
+
+    <!-- MAIN LEADERBOARD CONTAINER -->
+    <main class="main-container">
+      <!-- LEADERBOARD COMPONENT -->
+      <div id="leaderboardSection" class="leaderboard-section-wrapper" style="margin-top: 0;">
+        <div class="leaderboard-card-wrapper leaderboard-skeleton-wrapper">
+          <!-- HEADER -->
+          <div class="leaderboard-header">
+            <div class="leaderboard-title-group">
+              <h3>Những Chú Ong Chăm Chỉ</h3>
+              <p>Xếp theo số từ đã học, bằng nhau thì xét thời gian học. Top 20.</p>
+            </div>
+          </div>
+
+          <!-- 3D PODIUM SKELETON -->
+          <div class="podium-container">
+            <!-- HẠNG 2 (BẠC) -->
+            <div class="podium-column podium-silver podium-skeleton">
+              <div class="podium-avatar-box skeleton-avatar-box">
+                <div class="skeleton-shimmer skeleton-avatar-circle"></div>
+              </div>
+              <div class="skeleton-shimmer skeleton-user-name"></div>
+              <div class="skeleton-shimmer skeleton-user-tag"></div>
+              <div class="podium-main-stat">
+                <div class="skeleton-shimmer skeleton-stat-words"></div>
+                <div class="skeleton-shimmer skeleton-stat-extra"></div>
+              </div>
+              <div class="podium-pedestal pedestal-silver">
+                <span class="pedestal-rank">2</span>
+              </div>
+            </div>
+
+            <!-- HẠNG 1 (VÀNG) -->
+            <div class="podium-column podium-gold podium-skeleton">
+              <div class="podium-crown" style="opacity: 0.6;">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="#FFCB08" stroke="#B78103" stroke-width="1.5">
+                  <polygon points="12 2 15 8.5 22 9.5 17 14.5 18.5 21.5 12 18 5.5 21.5 7 14.5 2 9.5 9 8.5 12 2" />
+                </svg>
+              </div>
+              <div class="podium-avatar-box skeleton-avatar-box">
+                <div class="skeleton-shimmer skeleton-avatar-circle"></div>
+              </div>
+              <div class="skeleton-shimmer skeleton-user-name"></div>
+              <div class="skeleton-shimmer skeleton-user-tag"></div>
+              <div class="podium-main-stat">
+                <div class="skeleton-shimmer skeleton-stat-words"></div>
+                <div class="skeleton-shimmer skeleton-stat-extra"></div>
+              </div>
+              <div class="podium-pedestal pedestal-gold">
+                <span class="pedestal-rank">1</span>
+              </div>
+            </div>
+
+            <!-- HẠNG 3 (ĐỒNG) -->
+            <div class="podium-column podium-bronze podium-skeleton">
+              <div class="podium-avatar-box skeleton-avatar-box">
+                <div class="skeleton-shimmer skeleton-avatar-circle"></div>
+              </div>
+              <div class="skeleton-shimmer skeleton-user-name"></div>
+              <div class="skeleton-shimmer skeleton-user-tag"></div>
+              <div class="podium-main-stat">
+                <div class="skeleton-shimmer skeleton-stat-words"></div>
+                <div class="skeleton-shimmer skeleton-stat-extra"></div>
+              </div>
+              <div class="podium-pedestal pedestal-bronze">
+                <span class="pedestal-rank">3</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOP 4 - 6 SKELETON LIST -->
+          <div class="leaderboard-list">
+            <div class="leaderboard-row skeleton-row">
+              <div class="row-rank">
+                <div class="skeleton-shimmer skeleton-rank-text"></div>
+              </div>
+              <div class="row-user">
+                <div class="skeleton-shimmer skeleton-avatar-sm"></div>
+                <div class="row-user-details">
+                  <div class="skeleton-shimmer skeleton-line-name"></div>
+                  <div class="skeleton-shimmer skeleton-line-badge"></div>
+                </div>
+              </div>
+              <div class="row-stat-primary">
+                <div class="skeleton-shimmer skeleton-stat-primary"></div>
+              </div>
+              <div class="row-sub-stats">
+                <div class="skeleton-shimmer skeleton-stat-sub"></div>
+              </div>
+            </div>
+
+            <div class="leaderboard-row skeleton-row">
+              <div class="row-rank">
+                <div class="skeleton-shimmer skeleton-rank-text"></div>
+              </div>
+              <div class="row-user">
+                <div class="skeleton-shimmer skeleton-avatar-sm"></div>
+                <div class="row-user-details">
+                  <div class="skeleton-shimmer skeleton-line-name" style="width: 110px;"></div>
+                  <div class="skeleton-shimmer skeleton-line-badge" style="width: 70px;"></div>
+                </div>
+              </div>
+              <div class="row-stat-primary">
+                <div class="skeleton-shimmer skeleton-stat-primary" style="width: 65px;"></div>
+              </div>
+              <div class="row-sub-stats">
+                <div class="skeleton-shimmer skeleton-stat-sub" style="width: 105px;"></div>
+              </div>
+            </div>
+
+            <div class="leaderboard-row skeleton-row">
+              <div class="row-rank">
+                <div class="skeleton-shimmer skeleton-rank-text"></div>
+              </div>
+              <div class="row-user">
+                <div class="skeleton-shimmer skeleton-avatar-sm"></div>
+                <div class="row-user-details">
+                  <div class="skeleton-shimmer skeleton-line-name" style="width: 125px;"></div>
+                  <div class="skeleton-shimmer skeleton-line-badge" style="width: 75px;"></div>
+                </div>
+              </div>
+              <div class="row-stat-primary">
+                <div class="skeleton-shimmer skeleton-stat-primary" style="width: 70px;"></div>
+              </div>
+              <div class="row-sub-stats">
+                <div class="skeleton-shimmer skeleton-stat-sub" style="width: 115px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <script type="module" src="js/components/theme.js"></script>
+  <script type="module" src="js/core/auth.js"></script>
+  <script type="module" src="js/pages/leaderboard.js"></script>
+</body>
+
+</html>

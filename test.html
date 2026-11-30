@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <title>MyEnglishLib - Kiểm Tra & Luyện Tập Từ Vựng</title>
+  <meta name="description"
+    content="Trung tâm kiểm tra từ vựng tiếng Anh Cambridge A1 & A2: Trắc nghiệm, Ghép câu, Điền từ với phản xạ thông minh.">
+
+  <!-- shell:head -->
+  <!-- viewport-fit=cover: env(safe-area-inset-*) có giá trị thật trên iPhone (header, bottom nav tự chừa tai thỏ / thanh home) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- Google Font: Quicksand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23FFCB08'/><circle cx='36' cy='42' r='6' fill='%230F1114'/><circle cx='64' cy='42' r='6' fill='%230F1114'/><path d='M38 60 Q50 72 62 60' stroke='%230F1114' stroke-width='5' fill='none' stroke-linecap='round'/></svg>">
+  <!-- Cài ứng dụng (PWA): manifest + icon iOS; theme-color do js/components/theme.js cập nhật theo theme -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#d93850">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="EnglishLib">
+  <script>
+    // Set data-theme before first paint (no flash of the wrong theme).
+    // Must match normalizeThemeId() in js/components/theme.js.
+    (function () {
+      try {
+        var t = localStorage.getItem('myenglishlib_theme');
+        if (!t || t === 'default') t = 'dusty-rose';
+        else if (t === 'yellowish' || t === 'apricot') t = 'chamomile';
+        else if (t === 'blue') t = 'ocean';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script>
+    // Mark a returning signed-in user before first paint so the header shows the
+    // avatar widget instead of the login button. Key = AUTH_CACHE_KEY in js/core/auth.js.
+    try {
+      if (localStorage.getItem('myenglishlib_user_cache')) document.documentElement.classList.add('has-cached-user');
+    } catch (e) {}
+  </script>
+  <script>
+    // "Chuyển Động Mượt" tắt (menu tài khoản) → tắt hoạt ảnh trước khi vẽ.
+    // Key/class = MOTION_PREF_KEY / MOTION_OFF_CLASS in js/core/motion/motion-pref.js.
+    try {
+      if (localStorage.getItem('myenglishlib_motion') === 'off') document.documentElement.classList.add('motion-off');
+    } catch (e) {}
+  </script>
+  <!-- /shell:head -->
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/scramble.css">
+  <link rel="stylesheet" href="css/fill-blank.css">
+  <link rel="stylesheet" href="css/word-rain.css">
+  <link rel="stylesheet" href="css/match-game.css">
+  <script>
+    try {
+      if (localStorage.getItem('myenglishlib_active_test')) document.documentElement.classList.add('has-active-test');
+    } catch (e) {}
+  </script>
+  <style>
+    html.has-active-test #testSetupView {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- shell:header active="test" -->
+    <header class="mochi-header">
+      <a href="index.html" class="header-brand">
+        <div class="brand-title-group">
+          <h1>MyEnglishLib</h1>
+        </div>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="header-nav">
+        <a href="index.html" class="nav-tab-btn">Tiến Trình</a>
+        <a href="dictionary.html" class="nav-tab-btn">Từ Điển</a>
+        <a href="flashcard.html" class="nav-tab-btn">Thẻ Nhớ</a>
+        <a href="test.html" class="nav-tab-btn active" aria-current="page">Kiểm Tra</a>
+        <a href="mistakes.html" class="nav-tab-btn">Từ Sai <span class="badge-mistakes-count nav-badge-auto-hide" id="statMistakesCount" style="margin-left: 4px; font-size: 11px; padding: 2px 7px; border-radius: 10px; background: #e74c3c; color: white; display: none;">0</span></a>
+        <a href="leaderboard.html" class="nav-tab-btn" data-mobile-label="Xếp Hạng">Bảng Xếp Hạng</a>
+      </nav>
+
+      <!-- AUTH WIDGET -->
+      <div class="header-auth">
+        <!-- Skeleton loading (hiện khi auth chưa resolve) -->
+        <div class="auth-loading-skeleton" id="auth-loading-skeleton">
+          <div class="auth-skeleton-avatar skeleton-shimmer on-color"></div>
+          <div class="auth-skeleton-text skeleton-shimmer on-color"></div>
+        </div>
+
+        <!-- Widget tài khoản: đã đăng nhập (avatar + tên) hoặc khách ("Khách"); menu có Giao Diện, Âm Thanh, Ứng Dụng, Đăng Nhập/Đăng Xuất -->
+        <div id="auth-user-widget" class="widget-stats">
+          <button id="auth-user-widget-btn" title="Tài khoản của bạn">
+            <img id="auth-user-avatar" src="" alt="Avatar">
+            <span id="auth-user-name"></span>
+            <span class="auth-caret"></span>
+          </button>
+          <div class="auth-dropdown-menu">
+            <div class="auth-dropdown-user-info">
+              <strong id="auth-dropdown-name"></strong>
+              <span class="auth-dropdown-email-sep">•</span>
+              <span id="auth-dropdown-email"></span>
+            </div>
+            <div class="auth-theme-section"></div>
+            <div class="auth-sound-section"></div>
+            <div class="auth-app-section"></div>
+            <button id="auth-login-btn" class="auth-menu-action" title="Đăng nhập bằng Google">
+              <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+              </svg>
+              Đăng Nhập
+            </button>
+            <button id="auth-logout-btn" class="auth-menu-action">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Đăng Xuất
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <!-- Thanh điều hướng đáy (điện thoại ≤768px): có sẵn trong HTML để không biến mất/hiện lại khi đổi trang -->
+    <nav class="header-nav-mobile-bottom" aria-label="Bottom navigation">
+      <a href="index.html" class="nav-tab-btn" aria-label="Tiến Trình">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <span>Tiến Trình</span>
+      </a>
+      <a href="dictionary.html" class="nav-tab-btn" aria-label="Từ Điển">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <span>Từ Điển</span>
+      </a>
+      <a href="flashcard.html" class="nav-tab-btn" aria-label="Thẻ Nhớ">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </div>
+        <span>Thẻ Nhớ</span>
+      </a>
+      <a href="test.html" class="nav-tab-btn active" aria-label="Kiểm Tra" aria-current="page">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <span>Kiểm Tra</span>
+      </a>
+      <a href="mistakes.html" class="nav-tab-btn" aria-label="Từ Sai">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <span class="badge-mistakes-count nav-badge-auto-hide mobile-bottom-badge" style="display: none;">0</span>
+        </div>
+        <span>Từ Sai</span>
+      </a>
+      <a href="leaderboard.html" class="nav-tab-btn" aria-label="Xếp Hạng">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <span>Xếp Hạng</span>
+      </a>
+    </nav>
+    <script type="module" src="js/components/sound-settings.js"></script>
+    <script type="module" src="js/components/app-settings.js"></script>
+    <script type="module" src="js/components/daily-goal-celebrate.js"></script>
+    <!-- /shell:header -->
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="main-container">
+
+      <!-- 1. SETUP VIEW (Pre-exercise configuration) -->
+      <section id="testSetupView">
+
+        <!-- SECTION TITLE -->
+        <div class="mochi-section-header">
+          <h2>Kiểm Tra & Luyện Tập Từ Vựng</h2>
+        </div>
+        <div class="practice-setup-card">
+          <!-- Dạng luyện: ảnh màn chơi thật (images/practice/, chụp lại bằng scripts/e2e/practice-shots.mjs) -->
+          <div class="setup-types" id="setupTestTypeGroup" role="radiogroup" aria-label="Dạng luyện">
+            <button type="button" class="setup-type active" data-type="quiz" role="radio" aria-checked="true">
+              <span class="setup-type-shot"><img src="images/practice/quiz.png" alt="" width="390" height="844" loading="lazy"></span>
+              <span class="setup-type-name">Trắc Nghiệm</span>
+            </button>
+            <button type="button" class="setup-type" data-type="scramble" role="radio" aria-checked="false">
+              <span class="setup-type-shot"><img src="images/practice/scramble.png" alt="" width="390" height="844" loading="lazy"></span>
+              <span class="setup-type-name">Ghép Câu</span>
+            </button>
+            <button type="button" class="setup-type" data-type="fill-blank" role="radio" aria-checked="false">
+              <span class="setup-type-shot"><img src="images/practice/fill-blank.png" alt="" width="390" height="844" loading="lazy"></span>
+              <span class="setup-type-name">Điền Từ</span>
+            </button>
+            <button type="button" class="setup-type" data-type="word-rain" role="radio" aria-checked="false">
+              <span class="setup-type-shot"><img src="images/practice/word-rain.png" alt="" width="390" height="844" loading="lazy"></span>
+              <span class="setup-type-name">Mưa Từ<span class="setup-type-new">Mới</span></span>
+            </button>
+            <button type="button" class="setup-type" data-type="match" role="radio" aria-checked="false">
+              <span class="setup-type-shot"><img src="images/practice/match.png" alt="" width="390" height="844" loading="lazy"></span>
+              <span class="setup-type-name">Ghép Cặp<span class="setup-type-new">Mới</span></span>
+            </button>
+          </div>
+
+          <div class="setup-rows">
+            <div class="setup-row">
+              <span class="setup-row-label">Từ Vựng</span>
+              <div class="setup-row-ctl">
+                <div class="setup-seg" id="setupTestStatusGroup" role="radiogroup" aria-label="Trạng thái từ">
+                  <button type="button" class="active" data-status="all" role="radio" aria-checked="true">Tất Cả</button>
+                  <button type="button" data-status="due" role="radio" aria-checked="false">Cần Ôn</button>
+                  <button type="button" data-status="learned" role="radio" aria-checked="false">Đã Học</button>
+                  <button type="button" data-status="unlearned" role="radio" aria-checked="false">Chưa Học</button>
+                  <button type="button" data-status="mistakes" role="radio" aria-checked="false">Từ Sai</button>
+                </div>
+                <select class="custom-select" id="setupTestStage" aria-label="Chọn chặng lộ trình">
+                  <option value="all">Tất cả 10 chặng</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Ẩn với Mưa Từ (lượt 2 phút) -->
+            <div class="setup-row" id="setupTestCountField">
+              <span class="setup-row-label">Số Câu</span>
+              <div class="setup-row-ctl">
+                <div class="setup-seg" id="setupTestCountGroup" role="radiogroup" aria-label="Số câu">
+                  <button type="button" class="active" data-count="10" role="radio" aria-checked="true">10</button>
+                  <button type="button" data-count="20" role="radio" aria-checked="false">20</button>
+                  <button type="button" data-count="30" role="radio" aria-checked="false">30</button>
+                  <button type="button" data-count="all" role="radio" aria-checked="false">Tất Cả</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kiểu hỏi / chế độ chơi: vẽ theo dạng luyện; ẩn khi chỉ có một lựa chọn (Điền Từ) -->
+            <div class="setup-row" id="setupTestSubmodeField">
+              <span class="setup-row-label" id="setupTestSubmodeLabel">Kiểu Hỏi</span>
+              <div class="setup-row-ctl">
+                <div class="setup-seg" id="setupTestSubmodeGroup" role="radiogroup" aria-label="Kiểu hỏi"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="help-note setup-rank-note" id="setupTestRankNote" hidden></p>
+          <button type="button" class="btn-3d-primary setup-btn-start" id="btnStartTest">
+            <span id="btnStartTestText">Bắt Đầu Trắc Nghiệm</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. EXERCISE VIEW (Active practice session directly on test.html) -->
+      <section id="testExerciseView" style="display: none;">
+        <div class="exercise-top-bar">
+          <span class="badge-level exercise-scope-badge" id="exerciseTestScopeBadge" hidden></span>
+          <button class="btn-reconfigure" id="btnReconfigTest" title="Quay lại cài đặt để đổi chủ đề hoặc số câu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+              </path>
+            </svg>
+            Đổi Thiết Lập Bài
+          </button>
+          <span class="auto-advance-slot" id="autoAdvanceSlot"></span>
+        </div>
+
+        <div id="quizContainer" style="display: none;"></div>
+        <div id="scrambleContainer" style="display: none;"></div>
+        <div id="fillBlankContainer" style="display: none;"></div>
+        <div id="wordRainContainer" style="display: none;"></div>
+        <div id="matchContainer" style="display: none;"></div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script type="module" src="js/components/theme.js"></script>
+  <script src="js/components/custom-select.js" defer></script>
+  <script type="module" src="js/core/auth.js"></script>
+  <script type="module" src="js/pages/test-page.js"></script>
+</body>
+
+</html>

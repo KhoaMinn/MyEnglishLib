@@ -1,0 +1,165 @@
+/* ==========================================================================
+   MYENGLISHLIB - SỔ TỪ SAI (mistakes.html)
+   Khung ngoài là .mistake-setup-panel (nền trắng + bóng mềm, như trang Kiểm Tra); mọi khối
+   bên trong phẳng, không nền, không viền (style guide §4.4). Chip là phần tử tương tác.
+   ========================================================================== */
+
+.mistake-setup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  text-align: center;
+  gap: 28px;
+}
+
+/* "Số từ cần luyện N": .count-text.is-error dùng chung (components.css) */
+/* Panel Sổ từ sai cũng mang .dictionary-controls-panel: bỏ cỡ cố định của số đếm Từ điển */
+.mistake-setup .count-text { width: auto; height: auto; font-size: 15px; padding: 0; }
+
+/* Nhóm chọn: nền trắng không viền trên nền tint của panel */
+.mistake-setup-field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0;
+}
+
+.mistake-setup-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--secondary-text);
+}
+
+.mistake-setup-field .chip-selector {
+  justify-content: center;
+}
+
+.mistake-setup-desc {
+  margin: -4px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.mistake-start-btn {
+  padding: 11px 34px;
+  font-size: 15px;
+}
+
+/* Chữ: .help-note dùng chung; ở đây chỉ vị trí trong nhóm chọn */
+.mistake-setup-note {
+  margin: -4px 0 0;
+  text-align: left;
+}
+
+@media (max-width: 768px) {
+  .mistake-setup-field .chip-btn {
+    min-width: 0;
+    padding: 10px 12px;
+  }
+
+  .mistake-start-btn {
+    width: 100%;
+  }
+}
+
+/* Khung ngoài của phần thiết lập: cùng kiểu .practice-setup-card ở trang Kiểm Tra
+   (nền trắng + bóng mềm, không viền). Mobile bỏ khung như trang Kiểm Tra. */
+/* Sổ trống hoặc không tải được từ điển: chỉ còn trạng thái trống (mistakes-page.js thêm .is-empty) */
+#mistakesListView.is-empty .mistake-setup-panel { display: none; }
+
+.mistake-setup-panel {
+  max-width: 680px;
+  padding: 30px 32px 32px;
+  background: var(--white);
+  box-shadow: 0 8px 30px rgba(var(--primary-rgb), 0.08);
+}
+
+@media (max-width: 768px) {
+  .mistake-setup-panel {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+  }
+}
+
+/* ==========================================================================
+   KHUNG CÂU HỎI khi luyện Sổ từ sai (MistakePracticeRunner trong mistakes-page.js).
+   Dùng lại .quiz-container / .quiz-option-btn; chỉ chỉnh khoảng cách và dòng tiến độ.
+   Tiến độ khắc phục và phản hồi là chữ trần (§4.4), màu trạng thái theo §2.4.
+   ========================================================================== */
+.quiz-container.mistake-quiz { padding: 28px 32px 24px; }
+
+.mistake-quiz-header {
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.mistake-quiz-header .quiz-progress-text { color: var(--text-primary); }
+
+.mistake-question-box { margin-bottom: 20px; }
+
+.mistake-target-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.mistake-target-word {
+  margin-bottom: 0;
+  font-size: 32px;
+}
+
+.mistake-resolve-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.mistake-resolve-progress strong { color: var(--text-primary); }
+
+.practice-consecutive-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.mistake-options-grid { margin-bottom: 14px; }
+
+.mistake-feedback-box {
+  min-height: 28px;
+  margin-bottom: 10px;
+}
+
+.mistake-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.mistake-feedback.is-correct { color: #16a34a; }
+.mistake-feedback.is-wrong { color: #dc2626; font-weight: 600; }
+
+.mistake-quiz-actions { text-align: center; }
+
+.mistake-next-btn {
+  padding: 11px 30px;
+  font-size: 15px;
+}
+
+@media (max-width: 768px) {
+  .quiz-container.mistake-quiz { padding: 24px 18px; }
+}

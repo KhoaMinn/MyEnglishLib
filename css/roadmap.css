@@ -1,108 +1,7 @@
 /* ==========================================================================
-   MOCHI ENGLISH - ROADMAP & GOAL SETTING STYLESHEET
+   MOCHI ENGLISH - ROADMAP STYLESHEET
    Strictly adheres to Mochi IELTS Design System Guide (style.md)
    ========================================================================== */
-
-/* Daily Goal Setting Card */
-.goal-card-section {
-  background: linear-gradient(135deg, #f0f7ff 0%, #e2efff 100%);
-  border: 2px solid #cce1ff;
-  border-radius: var(--radius-round);
-  padding: 30px 32px;
-  margin-bottom: 40px;
-  box-shadow: 0 8px 24px rgba(71, 134, 227, 0.08);
-}
-
-.goal-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.goal-title-group h3 {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--secondary-blue);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.goal-title-group p {
-  font-size: 14px;
-  color: var(--text-muted);
-  margin-top: 4px;
-}
-
-.daily-progress-meter {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--white);
-  padding: 8px 18px;
-  border-radius: var(--radius-pill);
-  border: 1px solid #d0e4ff;
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--primary-blue);
-}
-
-.goal-options-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-
-.goal-option-box {
-  background: var(--white);
-  border: 2px solid #d5e6ff;
-  border-radius: var(--radius-pill);
-  padding: 18px 20px;
-  cursor: pointer;
-  text-align: center;
-  transition: all 0.2s ease;
-  position: relative;
-}
-
-.goal-option-box:hover {
-  border-color: var(--primary-blue);
-  transform: translateY(-2px);
-}
-
-.goal-option-box.active {
-  border-color: var(--primary-blue);
-  background: #f4f9ff;
-  box-shadow: 0 4px 0 0 var(--primary-shadow-blue);
-}
-
-.goal-option-badge {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: var(--radius-full);
-  display: inline-block;
-  margin-bottom: 8px;
-}
-
-.badge-easy { background: #e8f5e9; color: #2e7d32; }
-.badge-rec { background: #fff8e1; color: #b78103; }
-.badge-hard { background: #ffebee; color: #c62828; }
-
-.goal-option-number {
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--primary-blue);
-  margin-bottom: 4px;
-}
-
-.goal-option-time {
-  font-size: 13px;
-  color: var(--text-muted);
-  font-weight: 600;
-}
 
 /* ==========================================================================
    ROADMAP MILESTONE PATH
@@ -114,7 +13,65 @@
   position: relative;
   max-width: 1200px;
   margin: 0 auto 60px;
+  width: 70%;
+}
+
+/* Overall Progress Summary Card */
+.overall-summary-card {
+  background: var(--white);
+  border-radius: var(--radius-round);
+  padding: 22px 28px;
+  border: 2px solid var(--theme-card-border);
+  box-shadow: var(--shadow-card);
+  max-width: 640px;
+  margin: 0 auto 36px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.overall-summary-card:hover {
+  border-color: var(--theme-hover-border);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.overall-summary-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--secondary-text);
+  margin: 0;
+}
+
+.overall-summary-desc {
+  color: var(--text-body);
+  font-size: 15px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.overall-summary-progress-wrap {
   width: 100%;
+  max-width: 440px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+/* Thanh tiến độ: .progress-bar dùng chung (components.css); ở đây chỉ bố cục */
+.overall-summary-progress-wrap .progress-bar {
+  flex: 1;
+}
+
+.overall-summary-percent {
+  font-size: 15px;
+  font-weight: 700;
+  color: #2e7d32; /* xanh lá đọc được (5:1), cùng tông badge A1 */
+  min-width: 42px;
+  text-align: right;
 }
 
 /* Connecting Center Line */
@@ -125,7 +82,7 @@
   top: 40px;
   bottom: 40px;
   width: 6px;
-  background: #d5e6ff;
+  background: var(--theme-card-border);
   border-radius: 3px;
   z-index: 1;
 }
@@ -151,8 +108,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 6px 0 0 var(--primary-shadow-blue);
-  transition: all 0.2s;
+  /* Mốc trên lộ trình, không bấm được: không bóng 3D (bóng cứng ở đáy chỉ dành cho nút, §4.2) */
 }
 
 .roadmap-stage-node .node-icon {
@@ -163,21 +119,28 @@
 .roadmap-stage-node .node-number {
   font-size: 12px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   margin-top: 4px;
 }
 
 /* Completed node styling */
 .roadmap-stage-card.completed .roadmap-stage-node {
   border-color: var(--accent-green);
-  box-shadow: 0 6px 0 0 var(--accent-green-shadow);
-  background: #f0fff4;
+  background: var(--theme-subtle-bg);
+}
+
+.roadmap-stage-card.completed .roadmap-stage-node .node-icon {
+  color: var(--accent-green) !important;
+}
+
+.roadmap-stage-card.completed .roadmap-stage-node .node-number {
+  color: var(--accent-green);
 }
 
 .roadmap-stage-content {
   flex: 1;
   background: var(--white);
-  border: 2px solid #e2edff;
+  border: 2px solid var(--theme-subtle-border);
   border-radius: var(--radius-round);
   padding: 24px 28px;
   box-shadow: var(--shadow-card);
@@ -186,7 +149,7 @@
 
 .roadmap-stage-content:hover {
   box-shadow: var(--shadow-card-hover);
-  border-color: #bad8ff;
+  border-color: var(--theme-hover-border);
   transform: translateY(-2px);
 }
 
@@ -209,6 +172,7 @@
   gap: 6px;
 }
 
+/* Cấp độ A1/A2: cùng màu với .badge-level (style guide §2.4), không theo theme */
 .stage-tag.a1 {
   background: #e8f5e9;
   color: #2e7d32;
@@ -222,8 +186,8 @@
 .stage-badge-name {
   font-size: 13px;
   font-weight: 700;
-  color: #b78103;
-  background: #fff8e1;
+  color: var(--secondary-text);
+  background: var(--theme-chip-bg);
   padding: 4px 12px;
   border-radius: var(--radius-full);
 }
@@ -242,20 +206,8 @@
   margin-bottom: 16px;
 }
 
-.stage-progress-bar-wrap {
-  background: #edf4ff;
-  height: 10px;
-  border-radius: var(--radius-full);
-  overflow: hidden;
+.stage-progress {
   margin-bottom: 18px;
-  position: relative;
-}
-
-.stage-progress-bar-fill {
-  height: 100%;
-  border-radius: var(--radius-full);
-  background: linear-gradient(90deg, var(--primary-blue), var(--action-blue));
-  transition: width 0.4s ease;
 }
 
 .stage-progress-text {
@@ -263,7 +215,7 @@
   justify-content: space-between;
   font-size: 13px;
   font-weight: 700;
-  color: var(--secondary-blue);
+  color: var(--secondary-text);
   margin-bottom: 8px;
 }
 
@@ -271,12 +223,232 @@
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
+  width: 100%;
+}
+
+/* Thẻ chặng gọn (mockup duyệt 2026-11-30): tag + trạng thái → thanh tiến độ → Học Thẻ, Checkpoint */
+.stage-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Số chặng chỉ hiện khi vòng tròn bên trái bị ẩn (≤900px) */
+.stage-tag.stage-num {
+  display: none;
+  background: var(--theme-chip-bg);
+  color: var(--secondary-text);
+}
+
+.stage-status {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--secondary-text);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stage-status.is-done {
+  color: #16a34a;
+}
+
+.roadmap-stage-content .stage-header-row {
+  margin-bottom: 14px;
+}
+
+.roadmap-stage-content .stage-actions-row a {
+  gap: 6px;
+  font-size: 14px;
+  padding: 10px 20px;
+}
+
+.stage-actions-row svg,
+.stage-status svg {
+  flex-shrink: 0;
+}
+
+.stage-ck-score {
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   MYSTERY GIFT MILESTONE (AFTER STAGE 10)
+   ========================================================================== */
+.roadmap-stage-card.mystery-stage-card {
+  margin-top: 8px;
+}
+
+.roadmap-stage-card.mystery-stage-card .roadmap-stage-node {
+  border-color: var(--accent-yellow);
+  background: var(--theme-subtle-bg);
+  position: relative;
+}
+
+.mystery-icon-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-yellow);
+}
+
+.mystery-q-badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  width: 18px;
+  height: 18px;
+  background: var(--primary-blue);
+  color: var(--on-primary);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--white);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+}
+
+.mystery-stage-card .roadmap-stage-content {
+  background: var(--white);
+  border: 2px solid var(--theme-card-border);
+  box-shadow: var(--shadow-card);
+}
+
+.mystery-stage-card .roadmap-stage-content:hover {
+  border-color: var(--accent-yellow);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+.stage-tag.mystery {
+  background: var(--theme-chip-bg);
+  color: var(--secondary-text);
+}
+
+.stage-badge-name.mystery {
+  color: var(--secondary-text);
+  background: var(--theme-pill-active);
+}
+
+.mystery-status-text {
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mystery-status-text.locked {
+  color: var(--text-muted);
+}
+
+.mystery-status-text.unlocked {
+  color: var(--accent-green);
+}
+
+/* Nút Mở Quà (mở A2 Nâng Cao, js/core/progress/a2-advance.js) */
+.mystery-stage-card .stage-actions-row {
+  margin-top: 16px;
+}
+
+/* SRS Review Today Banner */
+.srs-today-banner {
+  max-width: 640px;
+  margin: 0 auto 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 0;
+}
+
+.srs-today-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--secondary-text);
+  margin: 0 0 4px 0;
+  font-family: var(--font-family-base);
+}
+
+.srs-today-desc {
+  font-size: 15px;
+  color: var(--text-body);
+  margin: 0;
+  line-height: 1.5;
+  font-family: var(--font-family-base);
+}
+
+.srs-today-actions {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Chặng nên học tiếp: nhãn nền tint, không viền (docs/ui-style-guide.md §4.4) */
+.stage-next-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--theme-pill-active);
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-family-base);
+}
+
+/* Checkpoint Button & Badges (Theme Dynamic, No Fixed Color) */
+.btn-3d-checkpoint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-family-base) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  padding: 10px 18px !important;
+  border-radius: var(--radius-pill) !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  border: none !important;
+  background-color: var(--action-blue) !important;
+  color: var(--white) !important;
+  box-shadow: 0 4px 0 0 var(--secondary-blue) !important;
+  transition: transform var(--motion-release) var(--spring-fast), box-shadow var(--motion-release) var(--spring-fast), opacity 0.2s ease !important;
+  user-select: none !important;
+}
+
+.btn-3d-checkpoint:hover {
+  opacity: 0.92;
+}
+
+.btn-3d-checkpoint:active {
+  transform: translateY(4px) scale(0.98, 0.96);
+  transition-duration: var(--motion-press) !important;
+  transition-timing-function: ease-out !important;
+  box-shadow: none !important;
+}
+
+.checkpoint-badge-pass {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary-text);
+  background: var(--theme-pill-active);   /* tag: nền tint, không viền (§4.4) */
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-family-base);
 }
 
 /* Responsive */
-@media (max-width: 768px) {
-  .goal-options-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 900px) {
+  .roadmap-container {
+    width: 100%;
   }
   .roadmap-container::before {
     display: none;
@@ -289,4 +461,200 @@
   .roadmap-stage-content {
     width: 100%;
   }
+  .roadmap-stage-card:not(.mystery-stage-card) .roadmap-stage-node {
+    display: none;
+  }
+  .stage-tag.stage-num {
+    display: inline-flex;
+  }
+  .stage-actions-row {
+    justify-content: center !important;
+  }
+  .roadmap-stage-content .stage-actions-row {
+    flex-wrap: nowrap;
+  }
+  .roadmap-stage-content .stage-actions-row a {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    padding: 10px 12px;
+  }
+  .roadmap-stage-content .stage-header-row {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .roadmap-stage-content .stage-status {
+    padding-top: 4px;
+  }
+  .srs-today-banner {
+    flex-direction: column;
+    text-align: center;
+  }
+  .srs-today-actions {
+    justify-content: center;
+  }
+}
+
+/* Hướng dẫn ngắn (dùng .help-note ở components.css) */
+.overall-summary-note {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.roadmap-howto {
+  max-width: 640px;
+  margin: -8px auto 28px;
+}
+
+/* ==========================================================================
+   MỤC TIÊU HÔM NAY (roadmap-page.js dailyGoalHtml): vòng tiến độ trong thẻ Tổng Quan.
+   --goal-ratio (0..1) do JS đặt; chữ trần, không khung riêng (style guide §4.4).
+   ========================================================================== */
+.daily-goal {
+  --ring-c: 314.16;   /* chu vi vòng r=50 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 18px 0 6px;
+}
+
+.daily-goal-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.daily-goal-ring {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  flex: none;
+}
+
+.daily-goal-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.daily-goal-ring circle {
+  fill: none;
+  stroke-width: 12;
+}
+
+.daily-goal-track {
+  stroke: var(--theme-progress-track, #ffe4e8);
+}
+
+.daily-goal-value {
+  stroke: var(--primary-blue);
+  stroke-linecap: round;
+  stroke-dasharray: var(--ring-c);
+  stroke-dashoffset: calc(var(--ring-c) * (1 - var(--goal-ratio, 0)));
+  animation: dailyGoalFill 0.9s var(--spring-base) both;
+  transition: stroke-dashoffset 0.4s ease, stroke 0.2s ease;   /* đổi mục tiêu: vòng chạy tới giá trị mới, không từ 0 */
+}
+
+@keyframes dailyGoalFill {
+  from { stroke-dashoffset: var(--ring-c); }
+}
+
+.daily-goal.is-done .daily-goal-value {
+  stroke: var(--accent-green);
+}
+
+.daily-goal-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.daily-goal-num strong {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-goal-num small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.daily-goal-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.daily-goal-text strong {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.daily-goal.is-done .daily-goal-text strong {
+  color: var(--accent-green-shadow, #219653);
+}
+
+.daily-goal-text span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.daily-goal-edit {
+  padding: 4px 8px;
+  font-family: var(--font-family-base);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Vùng chạm cao 44px (iOS) mà không đẩy bố cục: phần mở rộng vô hình quanh link */
+.daily-goal-edit {
+  position: relative;
+}
+
+.daily-goal-edit::after {
+  content: '';
+  position: absolute;
+  inset: -10px -4px;
+}
+
+.daily-goal-edit:hover {
+  color: var(--primary-text);
+}
+
+.daily-goal-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 4px;
+}
+
+.daily-goal-picker[hidden] {
+  display: none;
+}
+
+.daily-goal-picker-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
 }

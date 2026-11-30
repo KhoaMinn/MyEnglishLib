@@ -1,0 +1,1148 @@
+/* ==========================================================================
+   MYENGLISHLIB - MƯA TỪ (WORD RAIN) GAME
+   Màn chơi + màn kết quả có bảng xếp hạng. Theo docs/ui-style-guide.md.
+   ========================================================================== */
+
+.wr-wrapper,
+.wr-result {
+  width: 80%;
+  margin: 0 auto;
+  padding-bottom: 60px;
+}
+
+/* ---------- Khung chơi: một khung duy nhất (HUD + thanh giờ + khung mưa + ô gõ) ----------
+   Mockup đã duyệt 2026-11-29 (phương án A). Ô gõ nằm ngay dưới vạch đáy, mắt không phải nhảy xa. */
+.wr-board {
+  background: var(--white);
+  border: 2px solid var(--theme-card-border);
+  border-radius: var(--radius-round);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+/* ---------- HUD ---------- */
+.wr-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.wr-hud-left,
+.wr-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wr-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.wr-score strong {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;   /* điểm tăng không làm chữ xung quanh xê dịch */
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--primary-text);
+}
+
+/* Combo đang có (từ chuỗi 2): chip nhỏ cạnh điểm, nảy khi tăng */
+.wr-combo {
+  font-size: 13px;
+  font-weight: 700;
+  color: #d97706;
+  background: #fef3c7;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.wr-combo[hidden] {
+  display: none;
+}
+
+.wr-combo.is-bump {
+  animation: motionPop var(--motion-pop, 0.45s) var(--spring-base, ease-out);
+}
+
+/* Dòng "còn N tới kỷ lục" (chỉ lượt tính xếp hạng) */
+.wr-record {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.wr-record strong {
+  color: var(--primary-text);
+}
+
+.wr-record.is-broken {
+  font-weight: 700;
+  color: #d97706;
+}
+
+/* vừa phá kỷ lục: dòng kỷ lục nảy nhẹ thay cho banner che khung chơi */
+.wr-record.is-celebrate {
+  animation: wrBump 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 2;
+}
+
+/* Đồng hồ: chữ trần + icon màu chủ đạo; 10 giây cuối chuyển đỏ */
+.wr-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-body);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.2s ease;
+}
+
+.wr-timer svg {
+  color: var(--primary-text);
+}
+
+.wr-timer.is-ending,
+.wr-timer.is-ending svg {
+  color: #dc2626;
+}
+
+/* 10 giây cuối: đồng hồ nảy theo từng tiếng tích tắc */
+.wr-timer.is-tick {
+  animation: wrBump 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Thanh thời gian mỏng dọc mép trên khung mưa (ôn từ lỡ: phần từ còn lại) */
+.wr-timebar {
+  height: 4px;
+  background: var(--theme-progress-track);
+}
+
+.wr-timebar i {
+  display: block;
+  height: 100%;
+  background: var(--primary-blue);
+  transform: scaleX(var(--left, 1));
+  transform-origin: left;
+  transition: transform 1s linear, background-color 0.2s ease;
+}
+
+.wr-timebar.is-ending i {
+  background: #dc2626;
+}
+
+.wr-speed-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  font-family: var(--font-family-base);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary-text);
+  background: var(--white);
+  border: 2px solid var(--theme-card-border);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 0 var(--theme-interactive-shadow);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
+}
+
+/* hệ số điểm của tốc độ (x0.8 / x1.25) */
+.wr-speed-btn small {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.wr-speed-btn:hover {
+  border-color: var(--primary-blue);
+}
+
+.wr-speed-btn:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.wr-speed-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.16);
+}
+
+.wr-speed-btn[data-speed="slow"] {
+  color: #16a34a;
+}
+
+.wr-speed-btn[data-speed="fast"] {
+  color: #dc2626;
+}
+
+.wr-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--theme-card-border);
+  background: var(--white);
+  color: var(--primary-text);
+  cursor: pointer;
+  box-shadow: 0 3px 0 0 var(--theme-interactive-shadow);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
+  position: relative;
+}
+
+/* Vùng bấm ≥ 44px (điện thoại: nút 34px → vùng 46px) mà không làm nút to ra trên HUD */
+.wr-icon-btn::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+
+.wr-icon-btn:hover:not(:disabled) {
+  border-color: var(--primary-blue);
+}
+
+/* Nút tạm dừng trong lúc đếm ngược / đã hết lượt */
+.wr-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.wr-icon-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.wr-icon-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.16);
+}
+
+/* ---------- Khu vực mưa (phẳng trong .wr-board) ---------- */
+.wr-area {
+  position: relative;
+  height: clamp(340px, 54vh, 500px);
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--white) 0%, var(--theme-subtle-bg) 100%);
+}
+
+/* Vạch đáy = mép trên vùng ô gõ (đường nét đứt sát đáy khung mưa) */
+.wr-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top: 2px dashed var(--theme-card-border);
+  pointer-events: none;
+}
+
+/* ô chạm vạch: vạch nháy đỏ */
+.wr-floor.is-hit {
+  animation: wrFloorHit 0.6s ease;
+}
+
+@keyframes wrFloorHit {
+  0%, 40% { border-top-color: #dc2626; border-top-style: solid; }
+  100% { border-top-color: var(--theme-card-border); }
+}
+
+.wr-tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 16px;
+  background: var(--white);
+  border: 2px solid transparent;   /* phẳng trong khung: không viền, chỉ bóng 3D; viền chỉ hiện khi có trạng thái */
+  border-radius: var(--radius-pill);
+  box-shadow: 0 3px 0 0 var(--theme-interactive-shadow), 0 6px 16px rgba(var(--primary-rgb), 0.08);
+  white-space: nowrap;
+  will-change: translate;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.wr-tile-text {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.wr-tile-hint {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  white-space: pre;
+  color: var(--text-muted);
+}
+
+.wr-tile.is-danger {
+  background: #fee2e2;
+  border-color: #fecaca;
+  box-shadow: 0 3px 0 0 #fecaca;
+}
+
+/* Ô khớp chữ đang gõ: viền trạng thái màu chủ đạo, nền vẫn trắng */
+.wr-tile.is-target {
+  border-color: var(--primary-blue);
+  box-shadow: 0 3px 0 0 var(--primary-shadow-blue);
+}
+
+/* Chữ đã gõ hiện thẳng vào gợi ý: phần đã gõ đậm, phần "_ _" còn lại nhạt */
+.wr-hint-done {
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.wr-tile.is-hit .wr-tile-hint,
+.wr-tile.is-hit .wr-hint-done {
+  color: #16a34a;
+}
+
+.wr-tile.is-hit {
+  animation: wrHit 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  background: #dcfce7;
+  border-color: #16a34a;
+  box-shadow: 0 3px 0 0 #bbf7d0;
+  z-index: 2;
+}
+
+.wr-tile.is-hit .wr-tile-text {
+  color: #16a34a;
+}
+
+/* nảy lên khoe chữ (0–40%), đứng yên, rồi nổ và mờ dần cùng pháo hoa */
+@keyframes wrHit {
+  0% { scale: 1; opacity: 1; }
+  18% { scale: 1.12; }
+  32% { scale: 1.06; }
+  42% { scale: 1.08; opacity: 1; }
+  100% { scale: 1.2; opacity: 0; }
+}
+
+.wr-tile.is-hit .wr-hint-done {
+  font-size: 15px;
+}
+
+
+/* điểm cộng nảy lên */
+.wr-score-pop {
+  position: absolute;
+  transform: translateX(-50%);
+  transform-origin: 0 0;   /* scale của wrScorePop không kéo lệch phần dịch -50% */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 4;
+  animation: wrScorePop 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;   /* cùng thời lượng + nhịp với wrHit */
+}
+
+.wr-score-pop.is-above {
+  transform: translate(-50%, -100%);
+}
+
+.wr-score-pop-points {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  color: #16a34a;
+  text-shadow: 0 3px 0 #bbf7d0;
+}
+
+.wr-score-pop-combo {
+  margin-top: 4px;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #d97706;
+  background: #fef3c7;
+  border-radius: var(--radius-full);
+}
+
+.wr-score-pop.is-hot .wr-score-pop-points {
+  color: #d97706;
+  text-shadow: 0 3px 0 #fde68a;
+}
+
+@keyframes wrScorePop {
+  0% { opacity: 0; scale: 0.3; translate: 0 10px; }
+  12% { opacity: 1; scale: 1.3; translate: 0 -8px; }
+  24% { scale: 1; translate: 0 -12px; }
+  42% { opacity: 1; translate: 0 -18px; }
+  100% { opacity: 0; scale: 0.95; translate: 0 -40px; }
+}
+
+/* điểm trên HUD nảy khi cộng */
+.wr-score.is-bump strong {
+  animation: wrBump 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  color: #16a34a;
+}
+
+/* chỉ phồng theo chiều dọc: thanh rộng cả khung, phóng theo chiều ngang sẽ lệch sang hai bên */
+@keyframes wrBump {
+  0% { scale: 1; }
+  40% { scale: 1 1.4; }
+  100% { scale: 1; }
+}
+
+.wr-tile.is-missed {
+  background: #dc2626;
+  border-color: #dc2626;
+  box-shadow: 0 3px 0 0 #991b1b;
+  z-index: 2;
+  animation: wrMiss 1.4s ease forwards;   /* = MISS_MS */
+}
+
+.wr-tile.is-missed .wr-tile-text,
+.wr-tile.is-missed .wr-tile-hint,
+.wr-tile.is-missed .wr-hint-done {
+  color: var(--white);
+}
+
+/* chạm đáy: rung nhẹ, đứng yên khoe đáp án, rồi mờ dần */
+/* rung bằng transform: vị trí thẻ nằm ở thuộc tính translate (word-rain.js) */
+@keyframes wrMiss {
+  0% { opacity: 1; transform: none; }
+  6% { transform: translateX(-6px); }
+  12% { transform: translateX(6px); }
+  18% { transform: translateX(-4px); }
+  24% { transform: none; }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.wr-tile.is-frozen {
+  opacity: 0.5;
+}
+
+/* ---------- Overlay: đếm ngược / tạm dừng ---------- */
+.wr-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.82);
+  z-index: 5;
+}
+
+.wr-overlay.is-visible {
+  display: flex;
+}
+
+/* Tạm dừng: giấu thẻ để không nhìn đáp án/gợi ý trong lúc đồng hồ đứng yên */
+.wr-area.is-paused .wr-tile,
+.wr-area.is-paused .wr-score-pop {
+  visibility: hidden;
+}
+
+.wr-countdown {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--primary-text);
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--white);
+  border: 3px solid var(--theme-card-border);
+  box-shadow: 0 4px 0 0 var(--theme-interactive-shadow);
+  animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.wr-overlay-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.wr-overlay-sub {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* ---------- Ô nhập: đáy khung chơi, ngay dưới vạch đáy ---------- */
+.wr-input-row {
+  display: flex;
+  justify-content: center;
+  padding: 12px 16px 16px;
+  background: var(--theme-subtle-bg);
+}
+
+.wr-input {
+  width: min(420px, 100%);
+  font-family: var(--font-family-base);
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-primary);
+  padding: 12px 20px;
+  background: var(--white);
+  border: none;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 4px 0 0 var(--theme-interactive-shadow);
+  transition: box-shadow 0.15s ease;
+}
+
+.wr-input::placeholder {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.wr-input:focus {
+  outline: none;
+  box-shadow: 0 4px 0 0 var(--primary-blue);
+}
+
+.wr-input:disabled {
+  opacity: 0.6;
+}
+
+/* chữ vừa gõ sai bị bỏ: viền đáy chớp đỏ (word-rain.js flashWrong), không rung ngang */
+.wr-input.is-wrong {
+  box-shadow: 0 4px 0 0 #dc2626;
+}
+
+/* ---------- Màn kết quả ---------- */
+.wr-result {
+  padding-top: 24px;
+}
+
+/* Màn kết quả: component dùng chung js/components/game-result.js (.rs-card + .gr-*, components.css).
+   .wr-result chỉ còn là vỏ ngoài (độ rộng, biến màu đồng đội --wr-mate). */
+
+/* Bảng xếp hạng kết quả: component dùng chung .sb-* (components.css). Avatar: .avatar chung (components.css). Phần dưới còn dùng cho phòng chờ / Chơi Chung. */
+.wr-rank-note {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-align: center;
+  margin: 12px 0 0;
+}
+
+.wr-rank-note strong {
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   CHƠI CHUNG 2 NGƯỜI (js/engines/duel-lobby.js + duel-rain.js)
+   Màu: mình = màu chủ đạo theme, đồng đội = biến --wr-mate (cam; xanh ngọc ở theme cam/vàng/be).
+   ========================================================================== */
+
+/* ---------- Phòng chờ: một khung duy nhất, bên trong phẳng ---------- */
+.wr-lobby {
+  width: min(560px, 100%);
+  margin: 0 auto;
+  padding: 24px 0 60px;
+}
+
+.wr-lobby-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px;
+  background: var(--white);
+  border-radius: var(--radius-round);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.wr-lobby-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.wr-lobby-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-text);
+}
+
+.wr-lobby-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.wr-lobby-desc {
+  margin: 0;
+  max-width: 420px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-body);
+}
+
+.wr-lobby-scope {
+  margin: -4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.wr-lobby-section {
+  width: 100%;
+  padding-top: 20px;
+  border-top: 2px dashed var(--theme-subtle-border);
+  text-align: left;
+}
+
+.wr-lobby-section-title {
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--secondary-text);
+}
+
+.wr-room-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wr-room-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--theme-subtle-bg);
+  border-radius: var(--radius-pill);
+}
+
+.wr-room-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wr-room-info strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wr-room-info span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.wr-room-join {
+  flex-shrink: 0;
+}
+
+/* ba chấm chờ */
+.wr-waiting-dots {
+  display: inline-flex;
+  gap: 8px;
+  height: 56px;
+  align-items: center;
+}
+
+.wr-waiting-dots span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--primary-blue);
+  animation: wrDot 1.2s ease-in-out infinite;
+}
+
+.wr-waiting-dots span:nth-child(2) { animation-delay: 0.15s; }
+.wr-waiting-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes wrDot {
+  0%, 80%, 100% { opacity: 0.3; scale: 0.8; }
+  40% { opacity: 1; scale: 1.15; }
+}
+
+/* ---------- Trong lượt chơi ---------- */
+/* Màu đồng đội: cam; theme có màu chủ đạo cam/vàng/be thì đổi sang xanh ngọc để vẫn phân biệt */
+.wr-wrapper,
+.wr-result {
+  --wr-mate: #d97706;
+  --wr-mate-strong: #b45309;
+  --wr-mate-bg: #fef3c7;
+  --wr-mate-soft: #fffbeb;
+  --wr-mate-shadow: #fde68a;
+}
+
+[data-theme="apricot-orange"] .wr-wrapper,
+[data-theme="apricot-orange"] .wr-result,
+[data-theme="peach"] .wr-wrapper,
+[data-theme="peach"] .wr-result,
+[data-theme="chamomile"] .wr-wrapper,
+[data-theme="chamomile"] .wr-result,
+[data-theme="cream-sand"] .wr-wrapper,
+[data-theme="cream-sand"] .wr-result {
+  --wr-mate: #0d9488;
+  --wr-mate-strong: #0f766e;
+  --wr-mate-bg: #ccfbf1;
+  --wr-mate-soft: #f0fdfa;
+  --wr-mate-shadow: #99f6e4;
+}
+
+/* hai avatar chồng nhau + điểm đội trên HUD */
+.wr-team-avatars {
+  display: inline-flex;
+  align-items: center;
+}
+
+.wr-team-avatars .avatar + .avatar {
+  margin-left: -10px;
+  box-shadow: 0 0 0 2px var(--white);
+}
+
+/* góp của từng người dưới thanh kỷ lục: mình = màu chủ đạo, đồng đội = cam */
+.wr-team-split {
+  display: flex;
+  gap: 16px;
+  padding: 0 16px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.wr-split-me {
+  color: var(--primary-text);
+}
+
+.wr-split-mate {
+  color: var(--wr-mate);
+}
+
+.wr-split-miss {
+  margin-left: auto;
+}
+
+/* thẻ mình vừa gõ đúng, đang chờ server xác nhận */
+.wr-tile.is-claiming {
+  background: #dcfce7;
+  border-color: #16a34a;
+  box-shadow: 0 3px 0 0 #bbf7d0;
+  animation: wrClaimPulse 0.5s ease-in-out infinite alternate;
+}
+
+.wr-tile.is-claiming .wr-tile-text,
+.wr-tile.is-claiming .wr-tile-hint {
+  color: #16a34a;
+}
+
+@keyframes wrClaimPulse {
+  from { scale: 1; }
+  to { scale: 1.03; }
+}
+
+/* thẻ đồng đội đang giữ (đang gõ): viền cam nét đứt, chữ họ gõ hiện cam trên gợi ý, mình không gõ vào được */
+.wr-tile.is-mate-typing {
+  background: var(--wr-mate-soft);
+  border-style: dashed;
+  border-color: var(--wr-mate);
+  box-shadow: 0 3px 0 0 var(--wr-mate-shadow);
+}
+
+.wr-tile.is-mate-typing .wr-hint-done {
+  color: var(--wr-mate-strong);
+}
+
+.wr-mate-tag {
+  display: none;
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--white);
+  background: var(--wr-mate);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.wr-tile.is-mate-typing .wr-mate-tag {
+  display: block;
+}
+
+/* "Uyên đang gõ thẻ này" khi đồng đội giữ mất thẻ mình đang gõ dở */
+.wr-lock-tag {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--wr-mate-strong);
+  background: var(--wr-mate-bg);
+  border-radius: var(--radius-full);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 4;
+  animation: wrFadeHold 1.2s linear forwards;
+}
+
+/* thẻ đồng đội phá: cam, nảy rồi mờ như thẻ của mình */
+.wr-tile.is-taken {
+  animation: wrHit 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  background: var(--wr-mate-bg);
+  border-color: var(--wr-mate);
+  box-shadow: 0 3px 0 0 var(--wr-mate-shadow);
+  z-index: 2;
+}
+
+.wr-tile.is-taken .wr-tile-text,
+.wr-tile.is-taken .wr-tile-hint,
+.wr-tile.is-taken .wr-hint-done {
+  color: var(--wr-mate-strong);
+}
+
+.wr-score-pop.is-mate .wr-score-pop-points {
+  font-size: 24px;
+  color: var(--wr-mate);
+  text-shadow: 0 3px 0 var(--wr-mate-shadow);
+}
+
+.wr-score-pop.is-mate .wr-score-pop-combo {
+  display: none;
+}
+
+/* ---------- Kết quả trận ---------- */
+.wr-duel-board {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.wr-duel-player {
+  position: relative;
+  flex: 1;
+  max-width: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 20px 12px 16px;
+  background: var(--theme-subtle-bg);
+  border-radius: var(--radius-pill);
+}
+
+.wr-duel-name {
+  max-width: 100%;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wr-duel-name em {
+  font-style: normal;
+  color: var(--text-muted);
+}
+
+.wr-duel-score {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.wr-duel-words {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.wr-duel-vs {
+  align-self: center;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.wr-duel-invite {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--wr-mate-strong);
+  padding: 4px 0;
+}
+
+/* Trong ô riêng của màn kết quả chung: khoảng cách do .gr-slot lo */
+.gr-slot .wr-duel-board { margin-bottom: 0; }
+.gr-slot .wr-duel-invite { margin: 16px 0 0; }
+
+.wr-duel-invite[hidden] {
+  display: none;
+}
+
+.wr-duel-invite span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Phòng chờ: lượt đang chơi dở → Vào Lại (cùng kiểu với lời mời chơi tiếp) */
+.wr-duel-invite.wr-rejoin {
+  width: 100%;
+  margin-bottom: 0;
+  text-align: left;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  .wr-wrapper,
+  .wr-result {
+    width: 100%;
+    padding-bottom: 24px;
+  }
+
+  /* --wr-area-h: bàn phím ảo đang mở (word-rain.js fitKeyboard) → khung co cho vừa vùng nhìn thấy */
+  .wr-area {
+    height: var(--wr-area-h, 52vh);
+    min-height: min(300px, var(--wr-area-h, 300px));
+    /* đổi cỡ phải có hiệu lực ngay để đặt lại thẻ trước khung hình kế (html.motion-off cho mọi phần tử transition 0.01ms) */
+    transition: none;
+  }
+
+  .wr-tile {
+    padding: 6px 12px;
+  }
+
+  .wr-tile-text {
+    font-size: 15px;
+  }
+
+  /* HUD gọn một hàng: điểm + combo bên trái, đồng hồ + 2 nút bên phải; dòng kỷ lục ẩn cho đủ chỗ */
+  .wr-hud {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .wr-hud-left,
+  .wr-hud-right {
+    gap: 6px;
+  }
+
+  .wr-score strong {
+    font-size: 24px;
+  }
+
+  .wr-record,
+  .wr-speed-btn small {
+    display: none;
+  }
+
+  .wr-timer {
+    font-size: 14px;
+    gap: 4px;
+  }
+
+  .wr-input-row {
+    padding: 10px 12px 12px;
+  }
+
+  .wr-icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .wr-speed-btn {
+    min-width: 0;
+    height: 34px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .wr-icon-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .wr-lobby-card {
+    padding: 24px 16px;
+  }
+
+  .wr-room-row {
+    flex-wrap: wrap;
+  }
+
+  .wr-room-join {
+    width: 100%;
+  }
+
+  .wr-team-avatars .avatar {
+    width: 26px;
+    height: 26px;
+  }
+
+  .wr-team-split {
+    gap: 10px;
+    padding: 0 12px 8px;
+    font-size: 12px;
+  }
+
+  .wr-duel-board {
+    gap: 8px;
+  }
+
+  .wr-duel-score {
+    font-size: 24px;
+  }
+}
+
+/* Màn hẹp (≤480px): bỏ chữ "Điểm", chỉ giữ con số */
+@media (max-width: 480px) {
+  .wr-score-label {
+    display: none;
+  }
+}
+
+/* Giảm chuyển động (Windows tắt "Hiệu ứng hoạt hình" cũng bật chế độ này):
+   bỏ nảy/bay/pháo hoa nhưng vẫn giữ ô xanh, điểm cộng và đáp án đủ lâu để đọc — chỉ mờ dần. */
+/* Tắt "Chuyển Động Mượt" (menu tài khoản) → html.motion-off */
+html.motion-off .wr-input,
+html.motion-off .wr-countdown {
+  animation-duration: 0.01ms !important;
+}
+
+html.motion-off .wr-tile.is-hit {
+  animation: wrFadeHold 0.9s linear forwards;
+}
+
+html.motion-off .wr-tile.is-missed {
+  animation: wrFadeHold 1.4s linear forwards;
+}
+
+html.motion-off .wr-score-pop {
+  animation: wrFadeHold 0.9s linear forwards;
+}
+
+html.motion-off .wr-score.is-bump strong {
+  animation: none;
+}
+
+html.motion-off .wr-tile.is-taken {
+  animation: wrFadeHold 0.9s linear forwards;
+}
+
+html.motion-off .wr-tile.is-claiming,
+html.motion-off .wr-waiting-dots span {
+  animation: none;
+}
+
+html.motion-off .wr-timer.is-tick {
+  animation: none;
+}
+
+@keyframes wrFadeHold {
+  0%, 55% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------- Theme pastel: màu chủ đạo quá sáng trên nền trắng ---------- */
+[data-theme="chamomile"] .wr-tile.is-target,
+[data-theme="coral-pink"] .wr-tile.is-target,
+[data-theme="cream-sand"] .wr-tile.is-target,
+[data-theme="apricot-orange"] .wr-tile.is-target {
+  border-color: var(--action-blue);
+}
+
+[data-theme="chamomile"] .wr-hint-done,
+[data-theme="coral-pink"] .wr-hint-done,
+[data-theme="cream-sand"] .wr-hint-done,
+[data-theme="apricot-orange"] .wr-hint-done {
+  color: var(--action-blue);
+}
+
+[data-theme="chamomile"] .wr-icon-btn,
+[data-theme="chamomile"] .wr-score strong,
+[data-theme="chamomile"] .wr-timer:not(.is-ending) svg,
+[data-theme="chamomile"] .wr-record strong,
+[data-theme="chamomile"] .wr-lobby-section-title,
+[data-theme="chamomile"] .wr-split-me,
+[data-theme="chamomile"] .wr-speed-btn[data-speed="normal"],
+[data-theme="chamomile"] .wr-countdown,
+[data-theme="chamomile"] .wr-timer:not(.is-ending),
+[data-theme="coral-pink"] .wr-icon-btn,
+[data-theme="coral-pink"] .wr-score strong,
+[data-theme="coral-pink"] .wr-timer:not(.is-ending) svg,
+[data-theme="coral-pink"] .wr-record strong,
+[data-theme="coral-pink"] .wr-lobby-section-title,
+[data-theme="coral-pink"] .wr-split-me,
+[data-theme="coral-pink"] .wr-speed-btn[data-speed="normal"],
+[data-theme="coral-pink"] .wr-countdown,
+[data-theme="coral-pink"] .wr-timer:not(.is-ending),
+[data-theme="cream-sand"] .wr-icon-btn,
+[data-theme="cream-sand"] .wr-score strong,
+[data-theme="cream-sand"] .wr-timer:not(.is-ending) svg,
+[data-theme="cream-sand"] .wr-record strong,
+[data-theme="cream-sand"] .wr-lobby-section-title,
+[data-theme="cream-sand"] .wr-split-me,
+[data-theme="cream-sand"] .wr-speed-btn[data-speed="normal"],
+[data-theme="cream-sand"] .wr-countdown,
+[data-theme="cream-sand"] .wr-timer:not(.is-ending),
+[data-theme="apricot-orange"] .wr-icon-btn,
+[data-theme="apricot-orange"] .wr-score strong,
+[data-theme="apricot-orange"] .wr-timer:not(.is-ending) svg,
+[data-theme="apricot-orange"] .wr-record strong,
+[data-theme="apricot-orange"] .wr-lobby-section-title,
+[data-theme="apricot-orange"] .wr-split-me,
+[data-theme="apricot-orange"] .wr-speed-btn[data-speed="normal"],
+[data-theme="apricot-orange"] .wr-countdown,
+[data-theme="apricot-orange"] .wr-timer:not(.is-ending) {
+  color: var(--action-blue);
+}
+
+/* Ô "Số Lượng Câu Hỏi" ở màn setup bị ẩn khi chọn Mưa Từ */
+.setup-field[hidden] {
+  display: none !important;
+}

@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Firebase
+.firebase/
+firebase-debug.log
+
+# Build output
+dist/
+build/
+
+# Deployment scripts (keep but don't deploy)
+d.ps1
+
+# Local tooling
+.claude/settings.local.json
+*.log
+scratch/
+
+# Danh sách tải sẵn offline, dựng lúc deploy (npm run offline)
+offline-files.json

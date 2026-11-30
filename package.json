@@ -1,0 +1,14 @@
+{
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs . 5173",
+    "test": "node --test \"tests/*.test.js\"",
+    "dev": "node scripts/serve.mjs . 5173 --open",
+    "check:data": "node scripts/validate-vocab.mjs",
+    "shell": "node scripts/sync-shell.mjs",
+    "shell:check": "node scripts/sync-shell.mjs --check",
+    "deploy": "firebase deploy --project myuyen-344fb",
+    "e2e": "node scripts/e2e/smoke.mjs",
+    "offline": "node scripts/offline-manifest.mjs"
+  }
+}

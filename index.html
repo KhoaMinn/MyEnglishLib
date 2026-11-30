@@ -1,144 +1,173 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MyEnglishLib - Lộ Trình Học Từ Vựng Cambridge A1 & A2</title>
-  <meta name="description" content="Lộ trình 10 chặng học từ vựng tiếng Anh chuẩn Cambridge A1 Movers và A2 Flyers cho người mới bắt đầu. Đặt mục tiêu học hàng ngày và theo dõi tiến độ.">
+  <meta name="description"
+    content="Lộ trình 10 chặng học từ vựng tiếng Anh chuẩn Cambridge A1 và A2 cho người mới bắt đầu. Theo dõi tiến độ và làm chủ 880 từ vựng.">
 
-  <!-- Google Font: Quicksand (style.md) -->
+  <!-- shell:head -->
+  <!-- viewport-fit=cover: env(safe-area-inset-*) có giá trị thật trên iPhone (header, bottom nav tự chừa tai thỏ / thanh home) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- Google Font: Quicksand -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23FFCB08'/><circle cx='36' cy='42' r='6' fill='%230F1114'/><circle cx='64' cy='42' r='6' fill='%230F1114'/><path d='M38 60 Q50 72 62 60' stroke='%230F1114' stroke-width='5' fill='none' stroke-linecap='round'/></svg>">
+  <!-- Cài ứng dụng (PWA): manifest + icon iOS; theme-color do js/components/theme.js cập nhật theo theme -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#d93850">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="EnglishLib">
+  <script>
+    // Set data-theme before first paint (no flash of the wrong theme).
+    // Must match normalizeThemeId() in js/components/theme.js.
+    (function () {
+      try {
+        var t = localStorage.getItem('myenglishlib_theme');
+        if (!t || t === 'default') t = 'dusty-rose';
+        else if (t === 'yellowish' || t === 'apricot') t = 'chamomile';
+        else if (t === 'blue') t = 'ocean';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <script>
+    // Mark a returning signed-in user before first paint so the header shows the
+    // avatar widget instead of the login button. Key = AUTH_CACHE_KEY in js/core/auth.js.
+    try {
+      if (localStorage.getItem('myenglishlib_user_cache')) document.documentElement.classList.add('has-cached-user');
+    } catch (e) {}
+  </script>
+  <script>
+    // "Chuyển Động Mượt" tắt (menu tài khoản) → tắt hoạt ảnh trước khi vẽ.
+    // Key/class = MOTION_PREF_KEY / MOTION_OFF_CLASS in js/core/motion/motion-pref.js.
+    try {
+      if (localStorage.getItem('myenglishlib_motion') === 'off') document.documentElement.classList.add('motion-off');
+    } catch (e) {}
+  </script>
+  <!-- /shell:head -->
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/roadmap.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23FFCB08'/><circle cx='36' cy='42' r='6' fill='%230F1114'/><circle cx='64' cy='42' r='6' fill='%230F1114'/><path d='M38 60 Q50 72 62 60' stroke='%230F1114' stroke-width='5' fill='none' stroke-linecap='round'/></svg>">
 </head>
+
 <body>
 
   <div class="app-shell">
 
-    <!-- HEADER NAVBAR -->
+    <!-- shell:header active="index" -->
     <header class="mochi-header">
       <a href="index.html" class="header-brand">
-        <div class="brand-icon">
-          <svg width="28" height="28" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="44" fill="#FFCB08" />
-            <ellipse cx="36" cy="42" rx="5" ry="6" fill="#0F1114" />
-            <ellipse cx="64" cy="42" rx="5" ry="6" fill="#0F1114" />
-            <circle cx="38" cy="40" r="2" fill="#FFFFFF" />
-            <circle cx="66" cy="40" r="2" fill="#FFFFFF" />
-            <ellipse cx="28" cy="52" rx="6" ry="3.5" fill="#FF8A80" opacity="0.8" />
-            <ellipse cx="72" cy="52" rx="6" ry="3.5" fill="#FF8A80" opacity="0.8" />
-            <path d="M38 58 Q50 70 62 58" stroke="#0F1114" stroke-width="4.5" fill="none" stroke-linecap="round" />
-          </svg>
-        </div>
         <div class="brand-title-group">
           <h1>MyEnglishLib</h1>
-          <span>Lộ Trình A1 & A2</span>
         </div>
       </a>
 
       <!-- Navigation Links -->
       <nav class="header-nav">
-        <a href="index.html" class="nav-tab-btn active">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-          Lộ Trình Học
-        </a>
-        <a href="dictionary.html" class="nav-tab-btn">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-          Từ Điển (880)
-        </a>
-        <a href="flashcard.html" class="nav-tab-btn">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
-          Thẻ Ghi Nhớ 3D
-        </a>
-        <a href="scramble.html" class="nav-tab-btn">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 6h16M4 12h10M4 18h16"></path></svg>
-          Ghép Câu
-        </a>
-        <a href="fill-blank.html" class="nav-tab-btn">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-          Điền Từ
-        </a>
-        <a href="quiz.html" class="nav-tab-btn">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
-          Trắc Nghiệm
-        </a>
+        <a href="index.html" class="nav-tab-btn active" aria-current="page">Tiến Trình</a>
+        <a href="dictionary.html" class="nav-tab-btn">Từ Điển</a>
+        <a href="flashcard.html" class="nav-tab-btn">Thẻ Nhớ</a>
+        <a href="test.html" class="nav-tab-btn">Kiểm Tra</a>
+        <a href="mistakes.html" class="nav-tab-btn">Từ Sai <span class="badge-mistakes-count nav-badge-auto-hide" id="statMistakesCount" style="margin-left: 4px; font-size: 11px; padding: 2px 7px; border-radius: 10px; background: #e74c3c; color: white; display: none;">0</span></a>
+        <a href="leaderboard.html" class="nav-tab-btn" data-mobile-label="Xếp Hạng">Bảng Xếp Hạng</a>
       </nav>
 
-      <!-- Stats Bar with Vector SVGs (Streak & Learned Count, XP removed) -->
-      <div class="header-stats">
-        <div class="stat-chip streak" title="Chuỗi ngày học liên tục">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#F4511E" style="vertical-align: -2px; margin-right: 4px;"><path d="M12 2c-.6 2.5-3 4.5-3 7 0 3.3 2.7 6 6 6s6-2.7 6-6c0-2.5-2.4-4.5-3-7 0 0-1 2-2 2s-1.5-1-1.5-1-1 1.5-2.5 1.5S12 2 12 2z"/></svg>
-          <span id="statStreak">1</span> ngày
+      <!-- AUTH WIDGET -->
+      <div class="header-auth">
+        <!-- Skeleton loading (hiện khi auth chưa resolve) -->
+        <div class="auth-loading-skeleton" id="auth-loading-skeleton">
+          <div class="auth-skeleton-avatar skeleton-shimmer on-color"></div>
+          <div class="auth-skeleton-text skeleton-shimmer on-color"></div>
         </div>
-        <div class="stat-chip learned" title="Số từ vựng đã thuộc">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#27ae60" stroke-width="2.5" style="vertical-align: -2px; margin-right: 4px;"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          <span id="statLearnedCount">0</span>/880 từ
+
+        <!-- Widget tài khoản: đã đăng nhập (avatar + tên) hoặc khách ("Khách"); menu có Giao Diện, Âm Thanh, Ứng Dụng, Đăng Nhập/Đăng Xuất -->
+        <div id="auth-user-widget" class="widget-stats">
+          <button id="auth-user-widget-btn" title="Tài khoản của bạn">
+            <img id="auth-user-avatar" src="" alt="Avatar">
+            <span id="auth-user-name"></span>
+            <span class="auth-caret"></span>
+          </button>
+          <div class="auth-dropdown-menu">
+            <div class="auth-dropdown-user-info">
+              <strong id="auth-dropdown-name"></strong>
+              <span class="auth-dropdown-email-sep">•</span>
+              <span id="auth-dropdown-email"></span>
+            </div>
+            <div class="auth-theme-section"></div>
+            <div class="auth-sound-section"></div>
+            <div class="auth-app-section"></div>
+            <button id="auth-login-btn" class="auth-menu-action" title="Đăng nhập bằng Google">
+              <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+              </svg>
+              Đăng Nhập
+            </button>
+            <button id="auth-logout-btn" class="auth-menu-action">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Đăng Xuất
+            </button>
+          </div>
         </div>
       </div>
     </header>
-
-    <!-- HERO BANNER -->
-    <section class="mochi-hero-banner">
-      <div class="hero-content">
-        <div class="hero-badge">
-          <span style="display:inline-block; width:8px; height:8px; background:var(--primary-blue); border-radius:50%;"></span>
-          Lộ trình bài bản dành cho người mới bắt đầu
+    <!-- Thanh điều hướng đáy (điện thoại ≤768px): có sẵn trong HTML để không biến mất/hiện lại khi đổi trang -->
+    <nav class="header-nav-mobile-bottom" aria-label="Bottom navigation">
+      <a href="index.html" class="nav-tab-btn active" aria-label="Tiến Trình" aria-current="page">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         </div>
-        <h2 class="hero-title">
-          Học Đúng Lộ Trình -<br>Chinh Phục 880 Từ Vựng A1 & A2
-        </h2>
-        <p class="hero-desc">
-          Chia nhỏ 880 từ vựng Cambridge thành <strong>10 chặng học dễ dàng</strong>. Tích hợp phương pháp ghi nhớ ngắt quãng (Spaced Repetition) và phát âm chuẩn bản xứ giúp bạn làm chủ từ vựng bền vững.
-        </p>
-        <div class="hero-actions">
-          <a href="#stage-1" class="btn-3d-primary">
-            Bắt Đầu Chặng 1 Ngay
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-          </a>
-          <a href="dictionary.html" class="btn-3d-secondary">
-            Tra Cứu Từ Điển
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-          </a>
+        <span>Tiến Trình</span>
+      </a>
+      <a href="dictionary.html" class="nav-tab-btn" aria-label="Từ Điển">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         </div>
-      </div>
-
-      <div class="hero-graphic">
-        <svg class="mascot-avatar" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="100" cy="180" rx="60" ry="12" fill="#d9e6f7" />
-          <circle cx="100" cy="95" r="75" fill="#FFCB08" stroke="#0F1114" stroke-width="4.5" />
-          <polygon points="100,20 155,45 100,70 45,45" fill="#4786E3" stroke="#0F1114" stroke-width="4" />
-          <polygon points="100,58 135,45 100,32 65,45" fill="#2C9DFF" />
-          <rect x="94" y="65" width="12" height="15" fill="#0950AE" rx="2" />
-          <circle cx="100" cy="45" r="5" fill="#FFCB08" />
-          <path d="M100 45 Q145 60 148 85" stroke="#FF5722" stroke-width="3" fill="none" stroke-linecap="round" />
-          <circle cx="148" cy="87" r="4" fill="#FF5722" />
-          <ellipse cx="78" cy="98" rx="8" ry="11" fill="#0F1114" />
-          <ellipse cx="122" cy="98" rx="8" ry="11" fill="#0F1114" />
-          <circle cx="82" cy="94" r="3.5" fill="#FFFFFF" />
-          <circle cx="126" cy="94" r="3.5" fill="#FFFFFF" />
-          <ellipse cx="64" cy="114" rx="10" ry="6" fill="#FF8A80" opacity="0.85" />
-          <ellipse cx="136" cy="114" rx="10" ry="6" fill="#FF8A80" opacity="0.85" />
-          <path d="M82 120 Q100 138 118 120" stroke="#0F1114" stroke-width="5" fill="none" stroke-linecap="round" />
-          <rect x="75" y="140" width="50" height="32" rx="4" fill="#4786E3" stroke="#0F1114" stroke-width="3" />
-          <line x1="100" y1="140" x2="100" y2="172" stroke="#FFFFFF" stroke-width="2.5" />
-          <text x="82" y="160" font-family="Quicksand, sans-serif" font-weight="bold" font-size="11" fill="#FFFFFF">ENG</text>
-        </svg>
-      </div>
-    </section>
+        <span>Từ Điển</span>
+      </a>
+      <a href="flashcard.html" class="nav-tab-btn" aria-label="Thẻ Nhớ">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </div>
+        <span>Thẻ Nhớ</span>
+      </a>
+      <a href="test.html" class="nav-tab-btn" aria-label="Kiểm Tra">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <span>Kiểm Tra</span>
+      </a>
+      <a href="mistakes.html" class="nav-tab-btn" aria-label="Từ Sai">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <span class="badge-mistakes-count nav-badge-auto-hide mobile-bottom-badge" style="display: none;">0</span>
+        </div>
+        <span>Từ Sai</span>
+      </a>
+      <a href="leaderboard.html" class="nav-tab-btn" aria-label="Xếp Hạng">
+        <div class="mobile-nav-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <span>Xếp Hạng</span>
+      </a>
+    </nav>
+    <script type="module" src="js/components/sound-settings.js"></script>
+    <script type="module" src="js/components/app-settings.js"></script>
+    <script type="module" src="js/components/daily-goal-celebrate.js"></script>
+    <!-- /shell:header -->
 
     <!-- MAIN ROADMAP CONTAINER -->
     <main class="main-container">
 
-      <!-- DAILY GOAL COMPONENT -->
-      <div id="dailyGoalSection">
-        <!-- Injected via roadmap-page.js -->
-      </div>
 
       <!-- OVERALL PROGRESS SUMMARY -->
       <div id="overallSummaryCard">
@@ -147,10 +176,9 @@
 
       <!-- SECTION TITLE -->
       <div class="mochi-section-header">
-        <span class="pill-bar"></span>
-        <h2>Bản Đồ 10 Chặng Chinh Phục Cambridge</h2>
-        <span class="pill-bar"></span>
+        <h2 id="roadmapTitle">Bản Đồ 10 Chặng Chinh Phục Cambridge</h2>
       </div>
+      <p class="help-note roadmap-howto" id="roadmapHowTo" hidden></p>
 
       <!-- 10-STAGE ROADMAP TRAIL -->
       <div class="roadmap-container" id="roadmapTrailContainer">
@@ -159,41 +187,11 @@
 
     </main>
 
-    <!-- FOOTER -->
-    <footer class="mochi-footer">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <h3>MyEnglishLib</h3>
-          <p>Thư viện tự học 880 từ vựng tiếng Anh theo chuẩn Cambridge Young Learners (Pre A1 Starters, A1 Movers, A2 Flyers).</p>
-          <p>Học từ vựng trực quan với Lộ trình 10 chặng, Từ điển tra cứu, Thẻ ghi nhớ 3D và Trắc nghiệm phản xạ.</p>
-        </div>
-        <div class="footer-col">
-          <h3>Các Chế Độ Học</h3>
-          <ul class="footer-links">
-            <li><a href="index.html">Bản đồ lộ trình học 10 chặng</a></li>
-            <li><a href="dictionary.html">Từ điển tra cứu 880 từ</a></li>
-            <li><a href="flashcard.html">Luyện thẻ ghi nhớ 3D</a></li>
-            <li><a href="scramble.html">Ghép câu tương tác Duolingo</a></li>
-            <li><a href="fill-blank.html">Điền từ vào chỗ trống</a></li>
-            <li><a href="quiz.html">Thử thách trắc nghiệm</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h3>Tài Liệu & Nguồn Học</h3>
-          <ul class="footer-links">
-            <li><a href="https://www.cambridgeenglish.org/exams-and-tests/qualifications/young-learners/" target="_blank">Cambridge Assessment English</a></li>
-            <li><a href="https://dictionary.cambridge.org/" target="_blank">Cambridge English Dictionary</a></li>
-            <li><a href="dictionary.html">Toàn bộ 880 từ vựng chuẩn</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        &copy; 2026 MyEnglishLib • Multi-Page Architecture • Đã tối ưu cho Desktop & Mobile
-      </div>
-    </footer>
-
   </div>
 
-  <script type="module" src="js/roadmap-page.js"></script>
+  <script type="module" src="js/components/theme.js"></script>
+  <script type="module" src="js/core/auth.js"></script>
+  <script type="module" src="js/pages/roadmap-page.js"></script>
 </body>
+
 </html>
