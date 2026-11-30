@@ -312,7 +312,8 @@ async function gameReconfigure(b) {
   for (const type of ['match', 'word-rain']) {
     await b.resetStorage({ myenglishlib_motion: 'off' });
     await b.open(`test.html?type=${type}`);
-    await b.waitFor('#btnStartTest');
+    // #btnStartTest is static HTML: wait until the page script has loaded vocab and wired the setup, else the click is lost
+    await b.waitUntil(`document.querySelector('#setupTestStage option')?.textContent.includes('(')`, 'test page ready');
     await b.ev(`document.querySelector('.setup-type[data-type="${type}"]')?.click(); return 1;`);
     await b.click('#btnStartTest');
     const playing = type === 'match' ? '.mg-card' : '.wr-board';
