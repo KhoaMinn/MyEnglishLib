@@ -177,6 +177,10 @@
 
     // Menu nằm theo nút (position: absolute) nên cuộn trang / đổi cỡ màn hình thì đóng lại,
     // để nó không trôi lên đè header dính đầu trang. Cuộn bên trong menu không tính.
+    window.addEventListener('resize', () => {
+      if (!wrapper.classList.contains('is-open')) placeMenu();
+    }, { passive: true });
+
     function onViewportChange(e) {
       if (e && e.type === 'scroll' && e.target instanceof Node && menu.contains(e.target)) return;
       closeMenu();
@@ -277,6 +281,9 @@
       labelSpan.textContent = selectedText;
       toggle.disabled = selectEl.disabled;
       wrapper.classList.toggle('is-disabled', selectEl.disabled);
+      // Menu đóng vẫn chiếm chỗ (visibility: hidden): đặt sẵn vị trí để nó không thò quá mép phải,
+      // nếu không trang rộng hơn màn hình và iPhone thu nhỏ cả trang (header, bottom nav lệch cỡ).
+      placeMenu();
     }
 
     // Rebuild options list when <option> children change
