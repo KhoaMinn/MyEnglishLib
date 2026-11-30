@@ -1,5 +1,17 @@
 {
   "projects": {
     "default": "myuyen-344fb"
+  },
+  "targets": {
+    "myuyen-344fb": {
+      "hosting": {
+        "main": [
+          "myuyen-344fb"
+        ],
+        "short": [
+          "myenglishlib"
+        ]
+      }
+    }
   }
 }

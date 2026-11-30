@@ -3,54 +3,108 @@
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
   },
-  "hosting": {
-    "public": ".",
-    "ignore": [
-      "firebase.json",
-      "*.md",
-      ".firebaserc",
-      "**/.*",
-      "**/.*/**",
-      ".git/**",
-      "**/node_modules/**",
-      "tests/**",
-      "scripts/**",
-      "partials/**",
-      "firebase-debug.log",
-      "package.json",
-      "package-lock.json",
-      "firestore.rules",
-      "firestore.indexes.json",
-      "docs/**",
-      "*.ps1"
-    ],
-    "headers": [
-      {
-        "source": "**/*.@(html|js|mjs|css|json|webmanifest)",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      }
-    ],
-    "redirects": [
-      {
-        "source": "/quiz.html",
-        "destination": "/test.html?type=quiz",
-        "type": 301
-      },
-      {
-        "source": "/fill-blank.html",
-        "destination": "/test.html?type=fill-blank",
-        "type": 301
-      },
-      {
-        "source": "/scramble.html",
-        "destination": "/test.html?type=scramble",
-        "type": 301
-      }
-    ]
-  }
+  "hosting": [
+    {
+      "target": "main",
+      "public": ".",
+      "ignore": [
+        "firebase.json",
+        "*.md",
+        ".firebaserc",
+        "**/.*",
+        "**/.*/**",
+        ".git/**",
+        "**/node_modules/**",
+        "tests/**",
+        "scripts/**",
+        "partials/**",
+        "firebase-debug.log",
+        "package.json",
+        "package-lock.json",
+        "firestore.rules",
+        "firestore.indexes.json",
+        "docs/**",
+        "*.ps1"
+      ],
+      "headers": [
+        {
+          "source": "**/*.@(html|js|mjs|css|json|webmanifest)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        }
+      ],
+      "redirects": [
+        {
+          "source": "/quiz.html",
+          "destination": "/test.html?type=quiz",
+          "type": 301
+        },
+        {
+          "source": "/fill-blank.html",
+          "destination": "/test.html?type=fill-blank",
+          "type": 301
+        },
+        {
+          "source": "/scramble.html",
+          "destination": "/test.html?type=scramble",
+          "type": 301
+        }
+      ]
+    },
+    {
+      "target": "short",
+      "public": ".",
+      "ignore": [
+        "firebase.json",
+        "*.md",
+        ".firebaserc",
+        "**/.*",
+        "**/.*/**",
+        ".git/**",
+        "**/node_modules/**",
+        "tests/**",
+        "scripts/**",
+        "partials/**",
+        "firebase-debug.log",
+        "package.json",
+        "package-lock.json",
+        "firestore.rules",
+        "firestore.indexes.json",
+        "docs/**",
+        "*.ps1"
+      ],
+      "headers": [
+        {
+          "source": "**/*.@(html|js|mjs|css|json|webmanifest)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        }
+      ],
+      "redirects": [
+        {
+          "source": "/quiz.html",
+          "destination": "/test.html?type=quiz",
+          "type": 301
+        },
+        {
+          "source": "/fill-blank.html",
+          "destination": "/test.html?type=fill-blank",
+          "type": 301
+        },
+        {
+          "source": "/scramble.html",
+          "destination": "/test.html?type=scramble",
+          "type": 301
+        }
+      ]
+    }
+  ]
 }
