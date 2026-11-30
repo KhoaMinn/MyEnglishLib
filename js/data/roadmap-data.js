@@ -103,5 +103,19 @@ export const ROADMAP_STAGES = [
     wordRange: [785, 880],
     iconSvg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>`,
     badge: "Bậc Thầy Cambridge A2"
+  },
+  {
+    // A2 Nâng Cao (A2 Key): từ nằm ở vocabulary_a2_advance.json, chỉ tải sau khi mở Món Quà Bí Ẩn
+    // (js/core/progress/a2-advance.js). URL dùng `key` thay cho số chặng.
+    stage: 11,
+    key: "a2_advance",
+    gated: true,
+    level: "A2",
+    tier: "A2 Nâng Cao",
+    title: "Chặng 11: A2 Nâng Cao",
+    desc: "955 từ A2 Key dùng hằng ngày, mở sau Món Quà Bí Ẩn.",
+    wordRange: [881, 1835],
+    iconSvg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
+    badge: "Quán Quân A2 Key"
   }
 ];

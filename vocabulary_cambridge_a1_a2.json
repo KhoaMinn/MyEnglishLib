@@ -74,7 +74,7 @@
         "vi": "giới từ"
       },
       "topic": "Time",
-      "meaning_en": "later than; subsequent in time or sequence",
+      "meaning_en": "later than, subsequent in time or sequence",
       "meaning_vi": "sau khi, sau đó",
       "example_en": "We can go cycling in the park after we finish lunch.",
       "example_vi": "Chúng ta có thể đi đạp xe ở công viên sau khi ăn trưa xong.",
@@ -125,7 +125,7 @@
         "vi": "tính từ / trạng từ"
       },
       "topic": "General",
-      "meaning_en": "acceptable or in good condition; safe",
+      "meaning_en": "acceptable or in good condition, safe",
       "meaning_vi": "ổn, tốt, được",
       "example_en": "Are you feeling all right today?",
       "example_vi": "Hôm nay bạn cảm thấy ổn chứ?",
@@ -159,7 +159,7 @@
         "vi": "trạng từ"
       },
       "topic": "Time",
-      "meaning_en": "at all times; on every occasion",
+      "meaning_en": "at all times, on every occasion",
       "meaning_vi": "luôn luôn",
       "example_en": "He always brushes his teeth before bed.",
       "example_vi": "Cậu ấy luôn đánh răng trước khi đi ngủ.",
@@ -313,7 +313,7 @@
       },
       "topic": "The body / Directions",
       "meaning_en": "the rear part of the human body, or return",
-      "meaning_vi": "lưng; quay lại, phía sau",
+      "meaning_vi": "lưng, quay lại, phía sau",
       "example_en": "He hurt his back playing tennis.",
       "example_vi": "Anh ấy bị đau lưng khi chơi quần vợt.",
       "note": ""
@@ -516,7 +516,7 @@
         "vi": "tính từ / trạng từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "of the highest quality; better than all others",
+      "meaning_en": "of the highest quality, better than all others",
       "meaning_vi": "tốt nhất, giỏi nhất",
       "example_en": "She is my best friend at school.",
       "example_vi": "Cô ấy là bạn thân nhất của tôi ở trường.",
@@ -839,7 +839,7 @@
         "vi": "giới từ"
       },
       "topic": "Places & directions",
-      "meaning_en": "near or next to; beside",
+      "meaning_en": "near or next to, beside",
       "meaning_vi": "bên cạnh, gần",
       "example_en": "She sat by the window and read.",
       "example_vi": "Cô ấy ngồi bên cửa sổ và đọc sách.",
@@ -1145,7 +1145,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "quick at learning and understanding things; intelligent",
+      "meaning_en": "quick at learning and understanding things, intelligent",
       "meaning_vi": "thông minh, nhanh trí",
       "example_en": "He is very clever at solving math puzzles.",
       "example_vi": "Cậu ấy rất thông minh khi giải câu đố toán.",
@@ -1264,8 +1264,8 @@
         "vi": "tính từ / danh từ"
       },
       "topic": "Weather / Health",
-      "meaning_en": "having a low temperature; also a minor illness",
-      "meaning_vi": "lạnh; bệnh cảm lạnh",
+      "meaning_en": "having a low temperature, also a minor illness",
+      "meaning_vi": "lạnh, bệnh cảm lạnh",
       "example_en": "I caught a cold last week.",
       "example_vi": "Tôi đã bị cảm lạnh vào tuần trước.",
       "note": ""
@@ -1332,8 +1332,8 @@
         "vi": "danh từ / động từ"
       },
       "topic": "Food & drink",
-      "meaning_en": "to prepare food with heat; or a person who prepares food",
-      "meaning_vi": "nấu ăn; đầu bếp",
+      "meaning_en": "to prepare food with heat, or a person who prepares food",
+      "meaning_vi": "nấu ăn, đầu bếp",
       "example_en": "My father likes to cook dinner on Sundays.",
       "example_vi": "Bố tôi thích nấu bữa tối vào các ngày Chủ nhật.",
       "note": ""
@@ -1570,7 +1570,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "not easy; needing much effort or skill to understand or do",
+      "meaning_en": "not easy, needing much effort or skill to understand or do",
       "meaning_vi": "khó khăn, phức tạp",
       "example_en": "This math problem is quite difficult.",
       "example_vi": "Bài toán này khá là khó.",
@@ -1656,7 +1656,7 @@
       },
       "topic": "Health & mind",
       "meaning_en": "pictures and thoughts in your mind while sleeping",
-      "meaning_vi": "giấc mơ; mơ thấy",
+      "meaning_vi": "giấc mơ, mơ thấy",
       "example_en": "I had a wonderful dream last night.",
       "example_vi": "Đêm qua tôi đã có một giấc mơ tuyệt đẹp.",
       "note": ""
@@ -1740,8 +1740,8 @@
         "vi": "tính từ / động từ"
       },
       "topic": "Weather / Descriptions",
-      "meaning_en": "not wet; with no water or moisture",
-      "meaning_vi": "khô ráo; làm khô",
+      "meaning_en": "not wet, with no water or moisture",
+      "meaning_vi": "khô ráo, làm khô",
       "example_en": "Make sure your clothes are completely dry.",
       "example_vi": "Hãy đảm bảo rằng quần áo của bạn đã khô hoàn toàn.",
       "note": ""
@@ -1843,7 +1843,7 @@
       },
       "topic": "Communication",
       "meaning_en": "a message sent electronically over the internet",
-      "meaning_vi": "thư điện tử; gửi email",
+      "meaning_vi": "thư điện tử, gửi email",
       "example_en": "My teacher sent an email about homework.",
       "example_vi": "Giáo viên của tôi đã gửi một bức email về bài tập về nhà.",
       "note": ""
@@ -1944,8 +1944,8 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "treating people equally; or pale in color (hair/skin)",
-      "meaning_vi": "công bằng; (tóc/da) sáng màu",
+      "meaning_en": "treating people equally, or pale in color (hair/skin)",
+      "meaning_vi": "công bằng, (tóc/da) sáng màu",
       "example_en": "That is not fair to the other team.",
       "example_vi": "Điều đó không công bằng với đội còn lại.",
       "note": ""
@@ -2080,8 +2080,8 @@
         "vi": "danh từ / động từ"
       },
       "topic": "Sports & leisure",
-      "meaning_en": "a motion picture; or to record a video or scene",
-      "meaning_vi": "phim điện ảnh; quay phim",
+      "meaning_en": "a motion picture, or to record a video or scene",
+      "meaning_vi": "phim điện ảnh, quay phim",
       "example_en": "They are filming an exciting movie in our neighborhood.",
       "example_vi": "Họ đang quay một bộ phim hấp dẫn ở khu phố của chúng tôi.",
       "note": ""
@@ -2539,7 +2539,7 @@
         "vi": "động từ"
       },
       "topic": "Modals",
-      "meaning_en": "must; need to do something",
+      "meaning_en": "must, need to do something",
       "meaning_vi": "phải, bắt buộc phải",
       "example_en": "I have to finish my homework before bedtime.",
       "example_vi": "Tôi phải làm xong bài tập về nhà trước giờ đi ngủ.",
@@ -2896,7 +2896,7 @@
         "vi": "tính từ"
       },
       "topic": "Health",
-      "meaning_en": "suffering from illness or disease; sick",
+      "meaning_en": "suffering from illness or disease, sick",
       "meaning_vi": "bị ốm, bị bệnh",
       "example_en": "He stayed home from school because he was ill.",
       "example_vi": "Cậu ấy nghỉ học ở nhà vì bị ốm.",
@@ -3117,7 +3117,7 @@
         "vi": "tính từ / trạng từ"
       },
       "topic": "Time",
-      "meaning_en": "most recent; coming at the end",
+      "meaning_en": "most recent, coming at the end",
       "meaning_vi": "vừa qua, cuối cùng",
       "example_en": "I visited my grandparents last weekend.",
       "example_vi": "Tôi đã về thăm ông bà vào cuối tuần trước.",
@@ -3270,7 +3270,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "making a lot of noise; easily heard",
+      "meaning_en": "making a lot of noise, easily heard",
       "meaning_vi": "ồn ào, to tiếng",
       "example_en": "The music was so loud that I couldn't sleep.",
       "example_vi": "Tiếng nhạc quá to khiến tôi không thể ngủ được.",
@@ -3355,7 +3355,7 @@
         "vi": "danh từ"
       },
       "topic": "Health & problem",
-      "meaning_en": "a situation or problem; often used in 'What's the matter?'",
+      "meaning_en": "a situation or problem, often used in 'What's the matter?'",
       "meaning_vi": "vấn đề, chuyện gì xảy ra",
       "example_en": "What is the matter with your arm?",
       "example_vi": "Có chuyện gì xảy ra với cánh tay của bạn vậy?",
@@ -3423,7 +3423,7 @@
         "vi": "danh từ"
       },
       "topic": "School",
-      "meaning_en": "something done incorrectly; an error",
+      "meaning_en": "something done incorrectly, an error",
       "meaning_vi": "lỗi sai, sai lầm",
       "example_en": "I made two small mistakes on the spelling test.",
       "example_vi": "Tôi đã mắc hai lỗi nhỏ trong bài kiểm tra chính tả.",
@@ -3627,7 +3627,7 @@
         "vi": "trạng từ / giới từ"
       },
       "topic": "Places & directions",
-      "meaning_en": "not far away in distance or time; close to",
+      "meaning_en": "not far away in distance or time, close to",
       "meaning_vi": "gần, cận kề",
       "example_en": "My house is very near our school.",
       "example_vi": "Nhà của tôi rất gần trường học.",
@@ -3695,7 +3695,7 @@
         "vi": "trạng từ"
       },
       "topic": "Time",
-      "meaning_en": "not at any time; not ever",
+      "meaning_en": "not at any time, not ever",
       "meaning_vi": "không bao giờ",
       "example_en": "I never skip breakfast before going to school.",
       "example_vi": "Tôi không bao giờ bỏ bữa sáng trước khi đến trường.",
@@ -3746,7 +3746,7 @@
         "vi": "đại từ"
       },
       "topic": "General",
-      "meaning_en": "not anything; no single thing",
+      "meaning_en": "not anything, no single thing",
       "meaning_vi": "không có gì, không điều gì",
       "example_en": "There was nothing inside the empty cardboard box.",
       "example_vi": "Không có gì bên trong chiếc hộp các-tông rỗng.",
@@ -3814,7 +3814,7 @@
         "vi": "trạng từ"
       },
       "topic": "Time",
-      "meaning_en": "many times; frequently",
+      "meaning_en": "many times, frequently",
       "meaning_vi": "thường xuyên",
       "example_en": "How often do you go swimming in summer?",
       "example_vi": "Bạn có thường xuyên đi bơi vào mùa hè không?",
@@ -3848,7 +3848,7 @@
         "vi": "trạng từ"
       },
       "topic": "General",
-      "meaning_en": "and no one or nothing more; solely",
+      "meaning_en": "and no one or nothing more, solely",
       "meaning_vi": "chỉ, duy nhất",
       "example_en": "There were only three apples left in the basket.",
       "example_vi": "Chỉ còn lại ba quả táo trong giỏ.",
@@ -3865,7 +3865,7 @@
         "vi": "giới từ"
       },
       "topic": "Places & directions",
-      "meaning_en": "across from; facing the other side",
+      "meaning_en": "across from, facing the other side",
       "meaning_vi": "đối diện",
       "example_en": "The bookstore is directly opposite our school.",
       "example_vi": "Hiệu sách nằm đối diện ngay trường học của chúng tôi.",
@@ -3916,7 +3916,7 @@
         "vi": "trạng từ / danh từ / giới từ"
       },
       "topic": "Places & directions",
-      "meaning_en": "not inside a building or room; in open air",
+      "meaning_en": "not inside a building or room, in open air",
       "meaning_vi": "ở ngoài trời, phía bên ngoài",
       "example_en": "It is raining, don't stay outside.",
       "example_vi": "Trời đang mưa, đừng ở bên ngoài.",
@@ -4120,8 +4120,8 @@
         "vi": "danh từ / động từ"
       },
       "topic": "The world around us",
-      "meaning_en": "a living thing with roots and leaves; or to put seeds in earth",
-      "meaning_vi": "cây cối, thực vật; trồng cây",
+      "meaning_en": "a living thing with roots and leaves, or to put seeds in earth",
+      "meaning_vi": "cây cối, thực vật, trồng cây",
       "example_en": "We planted three tomato plants in the school garden.",
       "example_vi": "Chúng tôi đã trồng ba cây cà chua trong vườn trường.",
       "note": ""
@@ -4256,7 +4256,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "pleasant to look at; attractive",
+      "meaning_en": "pleasant to look at, attractive",
       "meaning_vi": "xinh xắn, đẹp mắt",
       "example_en": "The little girl wore a pretty pink dress.",
       "example_vi": "Bé gái mặc một chiếc váy màu hồng rất xinh xắn.",
@@ -4307,7 +4307,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "done with speed; fast",
+      "meaning_en": "done with speed, fast",
       "meaning_vi": "nhanh chóng, mau lẹ",
       "example_en": "Let's take a quick walk before dinner.",
       "example_vi": "Chúng ta hãy đi dạo nhanh một vòng trước bữa tối.",
@@ -4324,7 +4324,7 @@
         "vi": "trạng từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "at high speed; rapidly",
+      "meaning_en": "at high speed, rapidly",
       "meaning_vi": "một cách nhanh chóng",
       "example_en": "He finished his homework quickly to go out and play.",
       "example_vi": "Cậu ấy làm xong bài tập thật nhanh để ra ngoài chơi.",
@@ -4341,7 +4341,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "making little or no noise; peaceful",
+      "meaning_en": "making little or no noise, peaceful",
       "meaning_vi": "yên lặng, trật tự",
       "example_en": "Please be quiet while the baby is sleeping.",
       "example_vi": "Làm ơn hãy giữ im lặng trong khi em bé đang ngủ.",
@@ -4392,8 +4392,8 @@
         "vi": "danh từ / động từ"
       },
       "topic": "Weather",
-      "meaning_en": "water falling in drops from the sky; or to fall as rain",
-      "meaning_vi": "cơn mưa; trời mưa",
+      "meaning_en": "water falling in drops from the sky, or to fall as rain",
+      "meaning_vi": "cơn mưa, trời mưa",
       "example_en": "Take an umbrella because it might rain today.",
       "example_vi": "Hãy mang theo ô vì hôm nay trời có thể mưa đấy.",
       "note": ""
@@ -4715,7 +4715,7 @@
         "vi": "tính từ / trạng từ"
       },
       "topic": "Time & numbers",
-      "meaning_en": "coming next after the first; number two in order",
+      "meaning_en": "coming next after the first, number two in order",
       "meaning_vi": "thứ hai, về nhì",
       "example_en": "She finished second in the 100-meter race.",
       "example_vi": "Cô ấy về nhì trong cuộc đua 100 mét.",
@@ -4886,7 +4886,7 @@
       },
       "topic": "The home & hygiene",
       "meaning_en": "a device that sprays water for washing yourself",
-      "meaning_vi": "vòi hoa sen; việc tắm vòi sen",
+      "meaning_vi": "vòi hoa sen, việc tắm vòi sen",
       "example_en": "I take a refreshing shower after exercising.",
       "example_vi": "Tôi tắm vòi sen sảng khoái sau khi tập thể dục.",
       "note": ""
@@ -4902,7 +4902,7 @@
         "vi": "tính từ"
       },
       "topic": "Health",
-      "meaning_en": "not well; affected by illness or disease",
+      "meaning_en": "not well, affected by illness or disease",
       "meaning_vi": "bị ốm, say xe",
       "example_en": "He felt sick after riding the spinning teacups.",
       "example_vi": "Cậu ấy cảm thấy buồn nôn sau khi chơi trò tách xoay.",
@@ -4919,8 +4919,8 @@
         "vi": "danh từ / động từ"
       },
       "topic": "Sports & leisure",
-      "meaning_en": "to glide on ice or wheels; or the boot used for skating",
-      "meaning_vi": "trượt (băng, patin); giày trượt",
+      "meaning_en": "to glide on ice or wheels, or the boot used for skating",
+      "meaning_vi": "trượt (băng, patin), giày trượt",
       "example_en": "Children learn to skate on the smooth ice.",
       "example_vi": "Trẻ em học trượt trên lớp băng mịn.",
       "note": ""
@@ -4970,7 +4970,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "moving or operating at low speed; not fast",
+      "meaning_en": "moving or operating at low speed, not fast",
       "meaning_vi": "chậm chạp, từ tốn",
       "example_en": "Snails are known for being very slow creatures.",
       "example_vi": "Ốc sên được biết đến là loài sinh vật rất chậm chạp.",
@@ -4987,7 +4987,7 @@
         "vi": "trạng từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "at a slow pace; not quickly",
+      "meaning_en": "at a slow pace, not quickly",
       "meaning_vi": "một cách chậm rãi",
       "example_en": "The big yellow turtle crawled slowly across the road.",
       "example_vi": "Chú rùa vàng to lớn bò chậm rãi qua đường.",
@@ -5022,7 +5022,7 @@
       },
       "topic": "Weather",
       "meaning_en": "soft white flakes of frozen water that fall from the sky",
-      "meaning_vi": "tuyết; tuyết rơi",
+      "meaning_vi": "tuyết, tuyết rơi",
       "example_en": "Kids were excited to see snow fall outside.",
       "example_vi": "Bọn trẻ rất hào hứng khi thấy tuyết rơi bên ngoài.",
       "note": ""
@@ -5038,7 +5038,7 @@
         "vi": "đại từ"
       },
       "topic": "People",
-      "meaning_en": "some person; an unknown person",
+      "meaning_en": "some person, an unknown person",
       "meaning_vi": "một người nào đó, ai đó",
       "example_en": "Someone is knocking at the front door.",
       "example_vi": "Có ai đó đang gõ cửa trước.",
@@ -5072,7 +5072,7 @@
         "vi": "trạng từ"
       },
       "topic": "Time",
-      "meaning_en": "at times; now and then; occasionally",
+      "meaning_en": "at times, now and then, occasionally",
       "meaning_vi": "thỉnh thoảng, đôi khi",
       "example_en": "Sometimes we go camping in the pine forest.",
       "example_vi": "Thỉnh thoảng chúng tôi đi cắm trại trong rừng thông.",
@@ -5141,7 +5141,7 @@
       },
       "topic": "Shapes",
       "meaning_en": "a shape with four equal straight sides and four right angles",
-      "meaning_vi": "hình vuông; có hình vuông",
+      "meaning_vi": "hình vuông, có hình vuông",
       "example_en": "Cut the sandwich into four small square pieces.",
       "example_vi": "Hãy cắt chiếc bánh mì kẹp thành bốn miếng hình vuông nhỏ.",
       "note": ""
@@ -5242,7 +5242,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "not curved or bent; continuing in one direction",
+      "meaning_en": "not curved or bent, continuing in one direction",
       "meaning_vi": "thẳng, ngay ngắn",
       "example_en": "Draw a straight line across the paper with your ruler.",
       "example_vi": "Hãy dùng thước kẻ vẽ một đường thẳng qua tờ giấy.",
@@ -5293,7 +5293,7 @@
         "vi": "tính từ"
       },
       "topic": "Weather",
-      "meaning_en": "bright with sunlight; clear and warm",
+      "meaning_en": "bright with sunlight, clear and warm",
       "meaning_vi": "có nắng, rực rỡ ánh nắng",
       "example_en": "It was a warm and sunny afternoon at the beach.",
       "example_vi": "Đó là một buổi chiều ấm áp và chan hòa ánh nắng ở bãi biển.",
@@ -5361,7 +5361,7 @@
         "vi": "tính từ"
       },
       "topic": "Food & descriptions",
-      "meaning_en": "tasting like sugar; pleasant and gentle",
+      "meaning_en": "tasting like sugar, pleasant and gentle",
       "meaning_vi": "ngọt ngào, thơm thảo",
       "example_en": "These ripe red strawberries are wonderfully sweet.",
       "example_vi": "Những quả dâu tây đỏ chín mọng này ngọt ngào tuyệt vời.",
@@ -5514,8 +5514,8 @@
         "vi": "danh từ"
       },
       "topic": "Weather & health",
-      "meaning_en": "the degree of heat or cold; body fever",
-      "meaning_vi": "nhiệt độ; cơn sốt",
+      "meaning_en": "the degree of heat or cold, body fever",
+      "meaning_vi": "nhiệt độ, cơn sốt",
       "example_en": "The doctor checked my body temperature with a thermometer.",
       "example_vi": "Bác sĩ đã kiểm tra nhiệt độ cơ thể tôi bằng nhiệt kế.",
       "note": ""
@@ -5548,8 +5548,8 @@
         "vi": "danh từ / động từ"
       },
       "topic": "Communication",
-      "meaning_en": "words in a book; or to send a text message via phone",
-      "meaning_vi": "văn bản, tin nhắn; nhắn tin",
+      "meaning_en": "words in a book, or to send a text message via phone",
+      "meaning_vi": "văn bản, tin nhắn, nhắn tin",
       "example_en": "Text me when you arrive safely at the station.",
       "example_vi": "Hãy nhắn tin cho tôi khi bạn đến ga an toàn nhé.",
       "note": ""
@@ -5599,7 +5599,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "having little flesh on the body; not thick",
+      "meaning_en": "having little flesh on the body, not thick",
       "meaning_vi": "gầy, mỏng mảnh",
       "example_en": "The kitten was very thin when we rescued it.",
       "example_vi": "Chú mèo con rất gầy khi chúng tôi giải cứu nó.",
@@ -5633,7 +5633,7 @@
         "vi": "tính từ / trạng từ"
       },
       "topic": "Time & numbers",
-      "meaning_en": "coming after the second; number three in order",
+      "meaning_en": "coming after the second, number three in order",
       "meaning_vi": "thứ ba, vị trí thứ ba",
       "example_en": "March is the third month of the solar year.",
       "example_vi": "Tháng Ba là tháng thứ ba trong năm dương lịch.",
@@ -5956,7 +5956,7 @@
         "vi": "trạng từ / giới từ"
       },
       "topic": "Places & directions",
-      "meaning_en": "towards a higher position; climbing up",
+      "meaning_en": "towards a higher position, climbing up",
       "meaning_vi": "lên, ở phía trên",
       "example_en": "Look up at the colorful fireworks illuminating the sky!",
       "example_vi": "Hãy nhìn lên những chùm pháo hoa rực rỡ đang thắp sáng bầu trời kìa!",
@@ -6007,8 +6007,8 @@
         "vi": "danh từ / động từ"
       },
       "topic": "Technology & leisure",
-      "meaning_en": "a recording of moving visual images; or to record video",
-      "meaning_vi": "video, đoạn phim; quay video",
+      "meaning_en": "a recording of moving visual images, or to record video",
+      "meaning_vi": "video, đoạn phim, quay video",
       "example_en": "The teacher played an educational video about ocean life.",
       "example_vi": "Cô giáo đã chiếu một đoạn video giáo dục về đời sống dưới đại dương.",
       "note": ""
@@ -6262,8 +6262,8 @@
         "vi": "tính từ / trạng từ"
       },
       "topic": "Descriptions & health",
-      "meaning_en": "healthy and in good condition; or in a good manner",
-      "meaning_vi": "khỏe mạnh; một cách tốt đẹp",
+      "meaning_en": "healthy and in good condition, or in a good manner",
+      "meaning_vi": "khỏe mạnh, một cách tốt đẹp",
       "example_en": "I hope you are feeling well today.",
       "example_vi": "Tôi hy vọng hôm nay bạn cảm thấy khỏe khoắn.",
       "note": ""
@@ -6279,7 +6279,7 @@
         "vi": "tính từ"
       },
       "topic": "Weather & descriptions",
-      "meaning_en": "covered with liquid or moisture; not dry",
+      "meaning_en": "covered with liquid or moisture, not dry",
       "meaning_vi": "ướt át, ẩm ướt",
       "example_en": "Be careful walking on the wet slippery floor.",
       "example_vi": "Hãy cẩn thận khi bước đi trên sàn nhà ướt trơn trượt.",
@@ -6432,8 +6432,8 @@
         "vi": "danh từ / động từ"
       },
       "topic": "Work & daily life",
-      "meaning_en": "activity involving mental or physical effort; or an occupation",
-      "meaning_vi": "công việc; làm việc",
+      "meaning_en": "activity involving mental or physical effort, or an occupation",
+      "meaning_vi": "công việc, làm việc",
       "example_en": "My mother works at a children's hospital in the city.",
       "example_vi": "Mẹ tôi làm việc tại một bệnh viện nhi trong thành phố.",
       "note": ""
@@ -6483,7 +6483,7 @@
         "vi": "tính từ / trạng từ"
       },
       "topic": "Comparisons",
-      "meaning_en": "most bad; poorest in quality",
+      "meaning_en": "most bad, poorest in quality",
       "meaning_vi": "tồi tệ nhất, kém nhất",
       "example_en": "That was the worst storm our coastal town experienced this year.",
       "example_vi": "Đó là cơn bão tồi tệ nhất mà thị trấn ven biển của chúng tôi trải qua năm nay.",
@@ -6517,7 +6517,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "incorrect; not in accordance with truth or facts",
+      "meaning_en": "incorrect, not in accordance with truth or facts",
       "meaning_vi": "sai, không đúng",
       "example_en": "That was the wrong answer to the math riddle.",
       "example_vi": "Đó là câu trả lời sai cho câu đố toán học.",
@@ -6551,7 +6551,7 @@
         "vi": "trạng từ"
       },
       "topic": "Time",
-      "meaning_en": "in the morning; before noon",
+      "meaning_en": "in the morning, before noon",
       "meaning_vi": "buổi sáng (trước 12h trưa)",
       "example_en": "Our school bus arrives at 7:15 a.m. sharp.",
       "example_vi": "Xe buýt trường học đến đúng 7 giờ 15 phút sáng.",
@@ -6619,7 +6619,7 @@
         "vi": "trạng từ"
       },
       "topic": "Discourse & conversation",
-      "meaning_en": "in fact or really; used to correct a statement",
+      "meaning_en": "in fact or really, used to correct a statement",
       "meaning_vi": "thực ra, thực sự thì",
       "example_en": "I thought it was difficult, but it is actually quite easy.",
       "example_vi": "Tôi tưởng bài này khó, nhưng thực ra lại khá dễ.",
@@ -6653,7 +6653,7 @@
         "vi": "trạng từ / liên từ"
       },
       "topic": "Time",
-      "meaning_en": "later than; subsequent in time or sequence",
+      "meaning_en": "later than, subsequent in time or sequence",
       "meaning_vi": "sau khi, sau đó",
       "example_en": "We can go cycling in the park after we finish lunch.",
       "example_vi": "Chúng ta có thể đi đạp xe ở công viên sau khi ăn trưa xong.",
@@ -6670,7 +6670,7 @@
         "vi": "trạng từ"
       },
       "topic": "Time",
-      "meaning_en": "in the past; before the present time",
+      "meaning_en": "in the past, before the present time",
       "meaning_vi": "cách đây, trước đây",
       "example_en": "We moved to this green neighborhood two years ago.",
       "example_vi": "Chúng tôi đã chuyển đến khu phố xanh này cách đây hai năm.",
@@ -6738,7 +6738,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "without any other people; by oneself",
+      "meaning_en": "without any other people, by oneself",
       "meaning_vi": "một mình, đơn độc",
       "example_en": "He sat quietly alone reading his favorite novel.",
       "example_vi": "Cậu ấy ngồi yên tĩnh một mình đọc cuốn tiểu thuyết yêu thích.",
@@ -6772,7 +6772,7 @@
         "vi": "trạng từ"
       },
       "topic": "Linking words",
-      "meaning_en": "in addition to; too; as well",
+      "meaning_en": "in addition to, too, as well",
       "meaning_vi": "cũng, hơn nữa",
       "example_en": "She speaks fluent English and she also studies Japanese.",
       "example_vi": "Cô ấy nói tiếng Anh lưu loát và cô ấy cũng học cả tiếng Nhật.",
@@ -6959,8 +6959,8 @@
         "vi": "trạng từ"
       },
       "topic": "General",
-      "meaning_en": "like, in the same way as; also used in phrases like \"as well as\" or \"as usual\"",
-      "meaning_vi": "như, giống như; cũng như (trong \"as well as\", \"as usual\")",
+      "meaning_en": "like, in the same way as, also used in phrases like \"as well as\" or \"as usual\"",
+      "meaning_vi": "như, giống như, cũng như (trong \"as well as\", \"as usual\")",
       "example_en": "She arrived early for class, as usual.",
       "example_vi": "Cô ấy đến lớp sớm, như thường lệ.",
       "note": "as well as, as usual"
@@ -7010,7 +7010,7 @@
         "vi": "trạng từ"
       },
       "topic": "Time",
-      "meaning_en": "at the present time; right now",
+      "meaning_en": "at the present time, right now",
       "meaning_vi": "vào thời điểm hiện tại, ngay bây giờ",
       "example_en": "She is busy doing research in the library at the moment.",
       "example_vi": "Hiện tại cô ấy đang bận nghiên cứu trong thư viện.",
@@ -7113,7 +7113,7 @@
       },
       "topic": "Places & directions",
       "meaning_en": "a business organization where people keep and borrow money",
-      "meaning_vi": "ngân hàng; bờ sông",
+      "meaning_vi": "ngân hàng, bờ sông",
       "example_en": "My mother went to the bank to deposit savings.",
       "example_vi": "Mẹ tôi đã đến ngân hàng để gửi tiết kiệm.",
       "note": ""
@@ -7367,7 +7367,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "damaged or separated into pieces; not working properly",
+      "meaning_en": "damaged or separated into pieces, not working properly",
       "meaning_vi": "bị vỡ, bị hỏng",
       "example_en": "My brother fixed my broken toy train.",
       "example_vi": "Anh trai tôi đã sửa chiếc tàu hỏa đồ chơi bị hỏng của tôi.",
@@ -7385,7 +7385,7 @@
       },
       "topic": "Hygiene & daily routine",
       "meaning_en": "a tool with bristles used for cleaning, hair, or painting",
-      "meaning_vi": "bàn chải, chổi; chải, quét",
+      "meaning_vi": "bàn chải, chổi, chải, quét",
       "example_en": "Don't forget to brush your hair before school.",
       "example_vi": "Đừng quên chải tóc trước khi đến trường nhé.",
       "note": ""
@@ -7571,7 +7571,7 @@
         "vi": "danh từ"
       },
       "topic": "Communication & games",
-      "meaning_en": "thick stiff paper; or a greeting card / playing card",
+      "meaning_en": "thick stiff paper, or a greeting card / playing card",
       "meaning_vi": "tấm thiệp, thẻ, quân bài",
       "example_en": "I made a handmade greeting card for Teacher's Day.",
       "example_vi": "Tôi đã tự làm một tấm thiệp chúc mừng nhân Ngày Nhà giáo.",
@@ -7707,7 +7707,7 @@
         "vi": "tính từ"
       },
       "topic": "Shopping",
-      "meaning_en": "costing little money; low in price; not expensive",
+      "meaning_en": "costing little money, low in price, not expensive",
       "meaning_vi": "rẻ, giá rẻ",
       "example_en": "Street food in Vietnam is delicious and surprisingly cheap.",
       "example_vi": "Ẩm thực đường phố ở Việt Nam vừa ngon vừa rẻ đến bất ngờ.",
@@ -7827,7 +7827,7 @@
       },
       "topic": "Hygiene & the body",
       "meaning_en": "a toothed strip of plastic used for untangling and arranging hair",
-      "meaning_vi": "cái lược; chải đầu",
+      "meaning_vi": "cái lược, chải đầu",
       "example_en": "Use a wide-tooth comb to gently untangle your hair.",
       "example_vi": "Hãy dùng lược răng thưa để chải gỡ rối tóc một cách nhẹ nhàng.",
       "note": ""
@@ -8064,7 +8064,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions & weather",
-      "meaning_en": "having little or no light; deep in shade",
+      "meaning_en": "having little or no light, deep in shade",
       "meaning_vi": "tối tăm, sẫm màu",
       "example_en": "It gets dark very early during winter evenings.",
       "example_vi": "Trời tối rất sớm vào những buổi tối mùa đông.",
@@ -8098,7 +8098,7 @@
         "vi": "tính từ"
       },
       "topic": "Communication",
-      "meaning_en": "regarded with affection; used as a polite greeting in letters",
+      "meaning_en": "regarded with affection, used as a polite greeting in letters",
       "meaning_vi": "thân mến, thân gửi",
       "example_en": "'Dear Teacher, thank you for your kind guidance.'",
       "example_vi": "'Thưa cô giáo kính mến, em cảm ơn cô vì sự chỉ bảo tận tình.'",
@@ -8166,7 +8166,7 @@
         "vi": "tính từ"
       },
       "topic": "Food & drink",
-      "meaning_en": "highly pleasant to the taste; tasty",
+      "meaning_en": "highly pleasant to the taste, tasty",
       "meaning_vi": "thơm ngon, ngon miệng",
       "example_en": "This bowl of homemade chicken pho smells and tastes delicious.",
       "example_vi": "Bát phở gà tự nấu này thơm phức và có vị ngon tuyệt vời.",
@@ -8201,7 +8201,7 @@
       },
       "topic": "Work & art",
       "meaning_en": "a plan or drawing made to show the look and function of something",
-      "meaning_vi": "bản thiết kế; thiết kế",
+      "meaning_vi": "bản thiết kế, thiết kế",
       "example_en": "She helped design the modern cover for our school yearbook.",
       "example_vi": "Cô ấy đã giúp thiết kế trang bìa hiện đại cho kỷ yếu trường tôi.",
       "note": ""
@@ -8285,7 +8285,7 @@
         "vi": "động từ"
       },
       "topic": "Actions",
-      "meaning_en": "to cease to be visible; vanish suddenly",
+      "meaning_en": "to cease to be visible, vanish suddenly",
       "meaning_vi": "biến mất, biến tan",
       "example_en": "The morning fog disappeared as the bright sun rose.",
       "example_vi": "Làn sương mù buổi sáng tan biến khi vầng thái dương rực rỡ ló rạng.",
@@ -8387,7 +8387,7 @@
         "vi": "danh từ"
       },
       "topic": "The world around us",
-      "meaning_en": "the planet on which human beings live; the third planet from the sun",
+      "meaning_en": "the planet on which human beings live, the third planet from the sun",
       "meaning_vi": "Trái Đất",
       "example_en": "We must protect Planet Earth by planting more green trees.",
       "example_vi": "Chúng ta phải bảo vệ Hành tinh Trái Đất bằng cách trồng thêm nhiều cây xanh.",
@@ -8438,7 +8438,7 @@
         "vi": "trạng từ"
       },
       "topic": "General",
-      "meaning_en": "in addition; besides; different",
+      "meaning_en": "in addition, besides, different",
       "meaning_vi": "khác, nữa",
       "example_en": "Would you like anything else to drink with your dessert?",
       "example_vi": "Bạn có muốn dùng thêm đồ uống gì khác cùng món tráng miệng không?",
@@ -8455,7 +8455,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "containing nothing; not filled or occupied",
+      "meaning_en": "containing nothing, not filled or occupied",
       "meaning_vi": "trống rỗng, rỗng không",
       "example_en": "The glass was completely empty after he drank all the water.",
       "example_vi": "Chiếc ly rỗng không hoàn toàn sau khi cậu ấy uống hết nước.",
@@ -8472,7 +8472,7 @@
         "vi": "động từ"
       },
       "topic": "Actions & time",
-      "meaning_en": "to bring or come to a finish; conclude",
+      "meaning_en": "to bring or come to a finish, conclude",
       "meaning_vi": "kết thúc, chấm dứt",
       "example_en": "Our English semester will end in late May.",
       "example_vi": "Học kỳ tiếng Anh của chúng tôi sẽ kết thúc vào cuối tháng Năm.",
@@ -8523,7 +8523,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "very large in size, quantity, or extent; huge",
+      "meaning_en": "very large in size, quantity, or extent, huge",
       "meaning_vi": "to lớn khổng lồ",
       "example_en": "The ancient temple was built with enormous granite blocks.",
       "example_vi": "Ngôi đền cổ được xây dựng bằng những khối đá hoa cương khổng lồ.",
@@ -8540,7 +8540,7 @@
         "vi": "tính từ / đại từ"
       },
       "topic": "Quantity",
-      "meaning_en": "as much or as many as required; sufficient",
+      "meaning_en": "as much or as many as required, sufficient",
       "meaning_vi": "đủ, đầy đủ",
       "example_en": "Do we have enough chairs for everyone to sit down comfortably?",
       "example_vi": "Chúng ta có đủ ghế để mọi người ngồi thoải mái không?",
@@ -8642,7 +8642,7 @@
         "vi": "trạng từ"
       },
       "topic": "Places & directions",
-      "meaning_en": "in or to all places; omnipresent",
+      "meaning_en": "in or to all places, omnipresent",
       "meaning_vi": "khắp mọi nơi, mọi chốn",
       "example_en": "Colorful wild flowers were blooming everywhere on the hill.",
       "example_vi": "Những bông hoa dại rực rỡ sắc màu đang nở rộ khắp nơi trên ngọn đồi.",
@@ -8659,7 +8659,7 @@
         "vi": "tính từ / thán từ, từ cảm thán"
       },
       "topic": "Descriptions",
-      "meaning_en": "extremely good; outstanding; of superior merit",
+      "meaning_en": "extremely good, outstanding, of superior merit",
       "meaning_vi": "xuất sắc, tuyệt vời",
       "example_en": "She earned an excellent grade on her final science project.",
       "example_vi": "Cô ấy đã đạt điểm xuất sắc trong dự án khoa học cuối kỳ.",
@@ -8710,7 +8710,7 @@
         "vi": "tính từ"
       },
       "topic": "Shopping",
-      "meaning_en": "costing a lot of money; dear; pricey",
+      "meaning_en": "costing a lot of money, dear, pricey",
       "meaning_vi": "đắt tiền, đắt đỏ",
       "example_en": "High-end sports cars are far too expensive for ordinary commuters.",
       "example_vi": "Những chiếc xe thể thao cao cấp thì quá đắt đỏ đối với người đi làm bình thường.",
@@ -8761,7 +8761,7 @@
         "vi": "tính từ"
       },
       "topic": "Animals & science",
-      "meaning_en": "no longer in existence; having no living members",
+      "meaning_en": "no longer in existence, having no living members",
       "meaning_vi": "tuyệt chủng",
       "example_en": "Dinosaurs became extinct millions of years before humans appeared.",
       "example_vi": "Khủng long đã tuyệt chủng hàng triệu năm trước khi con người xuất hiện.",
@@ -8999,7 +8999,7 @@
         "vi": "động từ"
       },
       "topic": "Actions & school",
-      "meaning_en": "to bring an activity to an end; complete",
+      "meaning_en": "to bring an activity to an end, complete",
       "meaning_vi": "hoàn thành, kết thúc",
       "example_en": "You must finish your test before the bell rings.",
       "example_vi": "Bạn phải hoàn thành bài thi trước khi chuông reo.",
@@ -9271,7 +9271,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "making someone feel afraid or anxious; scary",
+      "meaning_en": "making someone feel afraid or anxious, scary",
       "meaning_vi": "đáng sợ, ghê rợn",
       "example_en": "The loud thunder was quite frightening.",
       "example_vi": "Tiếng sấm lớn nghe thật đáng sợ.",
@@ -9305,7 +9305,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "holding as much as possible; containing a lot",
+      "meaning_en": "holding as much as possible, containing a lot",
       "meaning_vi": "đầy, no nê",
       "example_en": "The basket was full of ripe red apples.",
       "example_vi": "Chiếc giỏ đựng đầy những quả táo đỏ chín mọng.",
@@ -9611,7 +9611,7 @@
         "vi": "động từ"
       },
       "topic": "Events",
-      "meaning_en": "to take place; occur without deliberate intention",
+      "meaning_en": "to take place, occur without deliberate intention",
       "meaning_vi": "xảy ra, diễn ra",
       "example_en": "Accidents can happen if you do not pay attention.",
       "example_vi": "Tai nạn có thể xảy ra nếu bạn không chú ý.",
@@ -9628,8 +9628,8 @@
         "vi": "tính từ / trạng từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "solid and firm; or needing a lot of effort",
-      "meaning_vi": "cứng cáp; chăm chỉ, khó nhọc",
+      "meaning_en": "solid and firm, or needing a lot of effort",
+      "meaning_vi": "cứng cáp, chăm chỉ, khó nhọc",
       "example_en": "She worked hard to pass the Cambridge exam.",
       "example_vi": "Cô ấy đã học hành chăm chỉ để vượt qua kỳ thi Cambridge.",
       "note": ""
@@ -9679,7 +9679,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "of great weight; difficult to lift or carry",
+      "meaning_en": "of great weight, difficult to lift or carry",
       "meaning_vi": "nặng, nặng nề",
       "example_en": "This luggage is too heavy to carry alone.",
       "example_vi": "Hành lý này quá nặng để có thể mang một mình.",
@@ -9696,7 +9696,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "extending far upward; great in vertical height",
+      "meaning_en": "extending far upward, great in vertical height",
       "meaning_vi": "cao, trên cao",
       "example_en": "The eagle flew high above the mountain tops.",
       "example_vi": "Đại bàng bay lượn trên đỉnh núi cao.",
@@ -9798,7 +9798,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "causing horror; very unpleasant or disagreeable",
+      "meaning_en": "causing horror, very unpleasant or disagreeable",
       "meaning_vi": "kinh khủng, khủng khiếp",
       "example_en": "The soup had a horrible sour smell.",
       "example_vi": "Món súp có một mùi chua kinh khủng.",
@@ -9866,7 +9866,7 @@
         "vi": "động từ"
       },
       "topic": "Actions",
-      "meaning_en": "to move or act with great speed; rush",
+      "meaning_en": "to move or act with great speed, rush",
       "meaning_vi": "vội vã, khẩn trương",
       "example_en": "Hurry up or we will miss the school bus!",
       "example_vi": "Nhanh lên nếu không chúng ta sẽ lỡ xe buýt trường đấy!",
@@ -9900,7 +9900,7 @@
         "vi": "liên từ"
       },
       "topic": "Conjunctions",
-      "meaning_en": "introducing a conditional clause; on the condition that",
+      "meaning_en": "introducing a conditional clause, on the condition that",
       "meaning_vi": "nếu, giả sử",
       "example_en": "If it rains tomorrow, we will stay indoors.",
       "example_vi": "Nếu ngày mai trời mưa, chúng tôi sẽ ở trong nhà.",
@@ -9968,7 +9968,7 @@
         "vi": "thán từ, từ cảm thán"
       },
       "topic": "Time",
-      "meaning_en": "very soon; in a very short time",
+      "meaning_en": "very soon, in a very short time",
       "meaning_vi": "ngay bây giờ, một phút nữa",
       "example_en": "Dinner will be served in a minute.",
       "example_vi": "Bữa tối sẽ được dọn ra trong giây lát.",
@@ -10070,7 +10070,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "holding the attention; stimulating",
+      "meaning_en": "holding the attention, stimulating",
       "meaning_vi": "thú vị, hấp dẫn",
       "example_en": "This is an extraordinarily interesting science book.",
       "example_vi": "Đây là một cuốn sách khoa học cực kỳ thú vị.",
@@ -10155,7 +10155,7 @@
         "vi": "danh từ"
       },
       "topic": "Work",
-      "meaning_en": "a paid position of regular employment; occupation",
+      "meaning_en": "a paid position of regular employment, occupation",
       "meaning_vi": "công việc, nghề nghiệp",
       "example_en": "Her dream job is to become a marine biologist.",
       "example_vi": "Công việc mơ ước của cô ấy là trở thành nhà sinh vật học biển.",
@@ -10257,7 +10257,7 @@
         "vi": "trạng từ"
       },
       "topic": "Adverbs",
-      "meaning_en": "exactly; or very recently; only",
+      "meaning_en": "exactly, or very recently, only",
       "meaning_vi": "vừa mới, chỉ, đúng là",
       "example_en": "I have just received your email message.",
       "example_vi": "Tôi vừa mới nhận được tin nhắn email của bạn.",
@@ -10394,7 +10394,7 @@
       },
       "topic": "Transport & geography",
       "meaning_en": "to come down through the air onto the ground (airplane)",
-      "meaning_vi": "hạ cánh; đất đai",
+      "meaning_vi": "hạ cánh, đất đai",
       "example_en": "The flight landed smoothly at the international airport.",
       "example_vi": "Chuyến bay đã hạ cánh êm ái tại sân bay quốc tế.",
       "note": ""
@@ -10427,7 +10427,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "of considerable or relatively great size; big",
+      "meaning_en": "of considerable or relatively great size, big",
       "meaning_vi": "to lớn, rộng lớn",
       "example_en": "They live in a large house with a beautiful green garden.",
       "example_vi": "Họ sống trong một ngôi nhà lớn với khu vườn xanh mát tuyệt đẹp.",
@@ -10461,7 +10461,7 @@
         "vi": "trạng từ"
       },
       "topic": "Time",
-      "meaning_en": "at a time in the near future; afterwards",
+      "meaning_en": "at a time in the near future, afterwards",
       "meaning_vi": "sau đó, lát nữa",
       "example_en": "I will call you back ten minutes later.",
       "example_vi": "Tôi sẽ gọi lại cho bạn sau mười phút nữa.",
@@ -10478,7 +10478,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "unwilling to work or use energy; inactive",
+      "meaning_en": "unwilling to work or use energy, inactive",
       "meaning_vi": "lười biếng",
       "example_en": "The lazy cat slept peacefully in the warm sunlight all afternoon.",
       "example_vi": "Chú mèo lười biếng ngủ yên bình dưới ánh nắng ấm suốt cả buổi chiều.",
@@ -10614,8 +10614,8 @@
         "vi": "tính từ / danh từ"
       },
       "topic": "Descriptions & nature",
-      "meaning_en": "providing light; not dark; or not heavy",
-      "meaning_vi": "ánh sáng; sáng sủa, nhẹ nhàng",
+      "meaning_en": "providing light, not dark, or not heavy",
+      "meaning_vi": "ánh sáng, sáng sủa, nhẹ nhàng",
       "example_en": "The room was filled with natural light.",
       "example_vi": "Căn phòng tràn ngập ánh sáng tự nhiên.",
       "note": ""
@@ -10699,7 +10699,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "not high; close to the ground or bottom",
+      "meaning_en": "not high, close to the ground or bottom",
       "meaning_vi": "thấp, hạ thấp",
       "example_en": "The low wooden table is perfect for young children.",
       "example_vi": "Chiếc bàn gỗ thấp rất phù hợp cho các em nhỏ.",
@@ -10801,7 +10801,7 @@
         "vi": "tính từ"
       },
       "topic": "Family & friends",
-      "meaning_en": "joined in marriage; having a spouse",
+      "meaning_en": "joined in marriage, having a spouse",
       "meaning_vi": "đã kết hôn",
       "example_en": "They have been happily married for twenty years.",
       "example_vi": "Họ đã kết hôn hạnh phúc được hai mươi năm.",
@@ -10835,7 +10835,7 @@
         "vi": "danh từ"
       },
       "topic": "School",
-      "meaning_en": "mathematics; the study of numbers, quantities, and shapes",
+      "meaning_en": "mathematics, the study of numbers, quantities, and shapes",
       "meaning_vi": "môn toán, toán học",
       "example_en": "She is very good at solving difficult math problems.",
       "example_vi": "Cô ấy rất giỏi giải các bài toán khó.",
@@ -11005,7 +11005,7 @@
         "vi": "danh từ"
       },
       "topic": "Time",
-      "meaning_en": "the middle of the day; noon (12:00 PM)",
+      "meaning_en": "the middle of the day, noon (12:00 PM)",
       "meaning_vi": "buổi trưa, giữa trưa",
       "example_en": "The sun is at its highest point in the sky at midday.",
       "example_vi": "Mặt trời ở điểm cao nhất trên bầu trời vào lúc giữa trưa.",
@@ -11022,7 +11022,7 @@
         "vi": "danh từ / tính từ"
       },
       "topic": "Places & directions",
-      "meaning_en": "at an equal distance from the edges of something; central",
+      "meaning_en": "at an equal distance from the edges of something, central",
       "meaning_vi": "ở giữa, trung gian",
       "example_en": "She stood in the middle of the lively group.",
       "example_vi": "Cô ấy đứng ở vị trí chính giữa nhóm bạn sôi nổi.",
@@ -11124,7 +11124,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "not able to be found; absent or lost",
+      "meaning_en": "not able to be found, absent or lost",
       "meaning_vi": "bị mất, thất lạc, còn thiếu",
       "example_en": "Two jigsaw puzzle pieces are completely missing.",
       "example_vi": "Hai mảnh ghép hình đã bị thất lạc hoàn toàn.",
@@ -11345,7 +11345,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "making or given to making a lot of noise; loud",
+      "meaning_en": "making or given to making a lot of noise, loud",
       "meaning_vi": "ồn ào, huyên náo",
       "example_en": "The street market was full of noisy vendors and shoppers.",
       "example_vi": "Khu chợ đường phố ngập tràn tiếng người bán và người mua ồn ào.",
@@ -11362,7 +11362,7 @@
         "vi": "đại từ"
       },
       "topic": "People",
-      "meaning_en": "no person; not anyone",
+      "meaning_en": "no person, not anyone",
       "meaning_vi": "không có ai",
       "example_en": "No-one in the classroom knew the answer to the tricky puzzle.",
       "example_vi": "Không một ai trong lớp học biết câu trả lời cho câu đố hóc búa đó.",
@@ -11413,7 +11413,7 @@
         "vi": "trạng từ"
       },
       "topic": "Places & directions",
-      "meaning_en": "not in or to any place; nowhere at all",
+      "meaning_en": "not in or to any place, nowhere at all",
       "meaning_vi": "không ở đâu cả",
       "example_en": "There was nowhere to hide from the sudden pouring rain.",
       "example_vi": "Chẳng có nơi nào để trốn khỏi cơn mưa rào bất chợt.",
@@ -11600,7 +11600,7 @@
         "vi": "trạng từ / giới từ"
       },
       "topic": "Places & directions",
-      "meaning_en": "at a higher level than; above, or across",
+      "meaning_en": "at a higher level than, above, or across",
       "meaning_vi": "phía trên, qua",
       "example_en": "The athletic horse leaped gracefully over the wooden fence.",
       "example_vi": "Chú ngựa dũng mãnh đã nhảy qua hàng rào gỗ một cách duyên dáng.",
@@ -11617,7 +11617,7 @@
         "vi": "trạng từ"
       },
       "topic": "Time",
-      "meaning_en": "after midday; in the afternoon or evening",
+      "meaning_en": "after midday, in the afternoon or evening",
       "meaning_vi": "buổi chiều / tối (sau 12h trưa)",
       "example_en": "Our school day concludes at 4:30 p.m.",
       "example_vi": "Ngày học của chúng tôi kết thúc vào lúc 4 giờ 30 phút chiều.",
@@ -11668,8 +11668,8 @@
         "vi": "danh từ / giới từ"
       },
       "topic": "Time & directions",
-      "meaning_en": "gone by in time and no longer existing; or beyond",
-      "meaning_vi": "quá (giờ); quá khứ",
+      "meaning_en": "gone by in time and no longer existing, or beyond",
+      "meaning_vi": "quá (giờ), quá khứ",
       "example_en": "It is ten minutes past eight on the classroom clock.",
       "example_vi": "Đồng hồ lớp học đang chỉ tám giờ mười phút.",
       "note": ""
@@ -11719,7 +11719,7 @@
         "vi": "trạng từ"
       },
       "topic": "Adverbs",
-      "meaning_en": "used to express uncertainty or possibility; maybe",
+      "meaning_en": "used to express uncertainty or possibility, maybe",
       "meaning_vi": "có lẽ, có thể",
       "example_en": "Perhaps we can visit the water park this coming weekend.",
       "example_vi": "Có lẽ chúng ta có thể đến công viên nước vào cuối tuần tới này.",
@@ -11855,7 +11855,7 @@
         "vi": "tính từ"
       },
       "topic": "Feelings & emotions",
-      "meaning_en": "feeling or showing pleasure and satisfaction; happy",
+      "meaning_en": "feeling or showing pleasure and satisfaction, happy",
       "meaning_vi": "hài lòng, vui lòng",
       "example_en": "The teacher was remarkably pleased with our grammar test scores.",
       "example_vi": "Cô giáo rất hài lòng với điểm bài kiểm tra ngữ pháp của chúng tôi.",
@@ -11941,7 +11941,7 @@
       },
       "topic": "Descriptions",
       "meaning_en": "lacking sufficient money, or deserving pity and sympathy",
-      "meaning_vi": "nghèo khó; tội nghiệp",
+      "meaning_vi": "nghèo khó, tội nghiệp",
       "example_en": "The kind girl shared her lunch with the poor street puppy.",
       "example_vi": "Cô bé tốt bụng đã chia sẻ bữa trưa của mình cho chú cún tội nghiệp trên phố.",
       "note": ""
@@ -12110,7 +12110,7 @@
         "vi": "danh từ"
       },
       "topic": "Media & leisure",
-      "meaning_en": "a broadcast show on television or radio; a scheduled event",
+      "meaning_en": "a broadcast show on television or radio, a scheduled event",
       "meaning_vi": "chương trình (truyền hình, phát thanh, sự kiện)",
       "example_en": "The wildlife documentary program starts at seven o'clock.",
       "example_vi": "Chương trình phim tài liệu động vật hoang dã bắt đầu lúc bảy giờ.",
@@ -12229,8 +12229,8 @@
         "vi": "danh từ"
       },
       "topic": "Quantity & time",
-      "meaning_en": "each of four equal parts into which something is divided; 15 mins",
-      "meaning_vi": "một phần tư; 15 phút (giờ)",
+      "meaning_en": "each of four equal parts into which something is divided, 15 mins",
+      "meaning_vi": "một phần tư, 15 phút (giờ)",
       "example_en": "It is a quarter past three in the afternoon.",
       "example_vi": "Bây giờ là ba giờ mười lăm phút chiều.",
       "note": ""
@@ -12263,7 +12263,7 @@
         "vi": "trạng từ"
       },
       "topic": "Adverbs",
-      "meaning_en": "to a certain or fairly significant extent; fairly",
+      "meaning_en": "to a certain or fairly significant extent, fairly",
       "meaning_vi": "khá là, tương đối",
       "example_en": "The English reading comprehension test was quite easy.",
       "example_vi": "Bài kiểm tra đọc hiểu tiếng Anh tương đối dễ dàng.",
@@ -12298,7 +12298,7 @@
       },
       "topic": "Sports & leisure",
       "meaning_en": "a competition between runners, horses, or vehicles to see which is fastest",
-      "meaning_vi": "cuộc đua; chạy đua",
+      "meaning_vi": "cuộc đua, chạy đua",
       "example_en": "He trained rigorously every morning for the 200-meter race.",
       "example_vi": "Cậu ấy đã tập luyện nghiêm túc mỗi sáng cho cuộc đua 200 mét.",
       "note": ""
@@ -12318,7 +12318,7 @@
       "meaning_vi": "đua xe (ô tô, xe đạp)",
       "example_en": "Formula One is the most famous car racing championship.",
       "example_vi": "Công thức 1 là giải vô địch đua xe ô tô nổi tiếng nhất thế giới.",
-      "note": "car; bike"
+      "note": "car, bike"
     },
     {
       "id": 725,
@@ -12348,7 +12348,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "in a suitable state for an action; prepared",
+      "meaning_en": "in a suitable state for an action, prepared",
       "meaning_vi": "sẵn sàng",
       "example_en": "Are you ready to give your English presentation?",
       "example_vi": "Bạn đã sẵn sàng cho bài thuyết trình tiếng Anh của mình chưa?",
@@ -12433,7 +12433,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "having a great deal of money or assets; wealthy",
+      "meaning_en": "having a great deal of money or assets, wealthy",
       "meaning_vi": "giàu có, giàu sang",
       "example_en": "The generous rich businessman donated funds to build a village school.",
       "example_vi": "Vị doanh nhân giàu có và hào phóng đã quyên góp tiền xây trường học cho làng.",
@@ -12450,8 +12450,8 @@
         "vi": "tính từ"
       },
       "topic": "Places & directions",
-      "meaning_en": "on or towards the side of human body to the east; correct",
-      "meaning_vi": "bên phải, hướng phải; đúng đắn",
+      "meaning_en": "on or towards the side of human body to the east, correct",
+      "meaning_vi": "bên phải, hướng phải, đúng đắn",
       "example_en": "Turn right at the roundabout to reach the museum.",
       "example_vi": "Hãy rẽ phải ở bùng binh để đến bảo tàng.",
       "note": ""
@@ -12467,7 +12467,7 @@
         "vi": "danh từ"
       },
       "topic": "Places & directions",
-      "meaning_en": "the side or direction on your right side; opposite of left",
+      "meaning_en": "the side or direction on your right side, opposite of left",
       "meaning_vi": "phía bên phải, hướng bên phải (ngược với bên trái)",
       "example_en": "The library is on the right, just after the post office.",
       "example_vi": "Thư viện nằm ở phía bên phải, ngay sau bưu điện.",
@@ -12569,7 +12569,7 @@
         "vi": "tính từ"
       },
       "topic": "Comparisons",
-      "meaning_en": "identical; not different",
+      "meaning_en": "identical, not different",
       "meaning_vi": "giống nhau, tương tự",
       "example_en": "The two sisters wore the exact same pastel dress to the party.",
       "example_vi": "Hai chị em đã mặc chiếc váy màu phấn giống hệt nhau đến bữa tiệc.",
@@ -12586,8 +12586,8 @@
         "vi": "động từ"
       },
       "topic": "Actions",
-      "meaning_en": "to keep safe or rescue from harm; or keep money for future",
-      "meaning_vi": "cứu giúp; tiết kiệm",
+      "meaning_en": "to keep safe or rescue from harm, or keep money for future",
+      "meaning_vi": "cứu giúp, tiết kiệm",
       "example_en": "Save electricity by turning off unused room lights.",
       "example_vi": "Hãy tiết kiệm điện bằng cách tắt đèn trong những phòng không sử dụng.",
       "note": ""
@@ -12859,7 +12859,7 @@
       },
       "topic": "Sports & leisure",
       "meaning_en": "to travel over snow on long narrow strips of wood or plastic",
-      "meaning_vi": "trượt tuyết; ván trượt tuyết",
+      "meaning_vi": "trượt tuyết, ván trượt tuyết",
       "example_en": "Many tourists love to ski down the snowy slopes in Switzerland.",
       "example_vi": "Nhiều du khách rất thích trượt tuyết xuống những triền dốc phủ đầy tuyết ở Thụy Sĩ.",
       "note": ""
@@ -13011,8 +13011,8 @@
         "vi": "trạng từ / liên từ"
       },
       "topic": "Conjunctions & adverbs",
-      "meaning_en": "and for that reason; therefore; or to such a great extent",
-      "meaning_vi": "vì vậy, cho nên; đến mức",
+      "meaning_en": "and for that reason, therefore, or to such a great extent",
+      "meaning_vi": "vì vậy, cho nên, đến mức",
       "example_en": "It was pouring rain outside, so we stayed inside and played board games.",
       "example_vi": "Ngoài trời mưa như trút nước, vì vậy chúng tôi ở trong nhà và chơi cờ bàn.",
       "note": ""
@@ -13045,7 +13045,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "easy to mold, cut, or fold; not hard or firm to the touch",
+      "meaning_en": "easy to mold, cut, or fold, not hard or firm to the touch",
       "meaning_vi": "mềm mại, êm ái",
       "example_en": "The kitten has remarkably soft, fluffy white fur.",
       "example_vi": "Chú mèo con có bộ lông trắng muốt mềm mại và xù bông đến kinh ngạc.",
@@ -13062,7 +13062,7 @@
         "vi": "trạng từ"
       },
       "topic": "Places & directions",
-      "meaning_en": "in or to some place; at an unknown or unspecified location",
+      "meaning_en": "in or to some place, at an unknown or unspecified location",
       "meaning_vi": "ở một nơi nào đó",
       "example_en": "I left my blue fountain pen somewhere in this classroom.",
       "example_vi": "Tôi đã để quên chiếc bút mực màu xanh ở một nơi nào đó trong lớp học này.",
@@ -13079,7 +13079,7 @@
         "vi": "trạng từ"
       },
       "topic": "Time",
-      "meaning_en": "in or after a short time; before long",
+      "meaning_en": "in or after a short time, before long",
       "meaning_vi": "chẳng bao lâu nữa, sớm",
       "example_en": "Our long-awaited summer holiday will begin very soon.",
       "example_vi": "Kỳ nghỉ hè mà chúng ta mong đợi bấy lâu sẽ sớm bắt đầu thôi.",
@@ -13096,7 +13096,7 @@
         "vi": "tính từ"
       },
       "topic": "Health",
-      "meaning_en": "painful or aching; tender to touch",
+      "meaning_en": "painful or aching, tender to touch",
       "meaning_vi": "đau nhức, rát (cổ họng)",
       "example_en": "Drinking warm water with honey helps soothe a sore throat.",
       "example_vi": "Uống nước ấm với mật ong giúp làm dịu cơn đau rát cổ họng.",
@@ -13181,7 +13181,7 @@
         "vi": "động từ"
       },
       "topic": "Communication",
-      "meaning_en": "to say words aloud; converse in a language",
+      "meaning_en": "to say words aloud, converse in a language",
       "meaning_vi": "nói chuyện, phát biểu",
       "example_en": "Practice speaking English with confidence every single day.",
       "example_vi": "Hãy luyện nói tiếng Anh một cách tự tin mỗi ngày nhé.",
@@ -13215,8 +13215,8 @@
         "vi": "động từ"
       },
       "topic": "Actions & shopping",
-      "meaning_en": "to pay out money; or pass time in a specified way",
-      "meaning_vi": "tiêu (tiền); dành (thời gian)",
+      "meaning_en": "to pay out money, or pass time in a specified way",
+      "meaning_vi": "tiêu (tiền), dành (thời gian)",
       "example_en": "We love to spend our weekends reading books by the lake.",
       "example_vi": "Chúng tôi thích dành thời gian cuối tuần để đọc sách bên hồ.",
       "note": ""
@@ -13351,7 +13351,7 @@
         "vi": "động từ"
       },
       "topic": "Actions",
-      "meaning_en": "to remain in the same place; continue to be in a specified condition",
+      "meaning_en": "to remain in the same place, continue to be in a specified condition",
       "meaning_vi": "ở lại, lưu lại",
       "example_en": "Stay indoors during heavy tropical thunderstorms.",
       "example_vi": "Hãy ở yên trong nhà trong suốt những cơn giông bão nhiệt đới dữ dội.",
@@ -13369,7 +13369,7 @@
       },
       "topic": "The home & movement",
       "meaning_en": "an act or movement of lifting the foot and setting it down",
-      "meaning_vi": "bước chân; bậc thang",
+      "meaning_vi": "bước chân, bậc thang",
       "example_en": "Take careful steps when descending the wet stone staircase.",
       "example_vi": "Hãy bước từng bước cẩn thận khi đi xuống cầu thang đá trơn trượt.",
       "note": ""
@@ -13453,7 +13453,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "unusual, surprising, or unfamiliar; odd",
+      "meaning_en": "unusual, surprising, or unfamiliar, odd",
       "meaning_vi": "kỳ lạ, xa lạ",
       "example_en": "We heard a strange rustling sound coming from the deep bushes.",
       "example_vi": "Chúng tôi nghe thấy một âm thanh xào xạc kỳ lạ phát ra từ bụi rậm.",
@@ -13589,7 +13589,7 @@
         "vi": "từ hạn định"
       },
       "topic": "Determiners",
-      "meaning_en": "of the type previously mentioned; to so great a degree",
+      "meaning_en": "of the type previously mentioned, to so great a degree",
       "meaning_vi": "như vậy, đến thế",
       "example_en": "We had such a wonderful time exploring the sunny countryside.",
       "example_vi": "Chúng tôi đã có một khoảng thời gian tuyệt vời đến vậy khi khám phá miền quê ngập nắng.",
@@ -13606,7 +13606,7 @@
         "vi": "trạng từ"
       },
       "topic": "Adverbs",
-      "meaning_en": "quickly and unexpectedly; without prior warning",
+      "meaning_en": "quickly and unexpectedly, without prior warning",
       "meaning_vi": "đột nhiên, bất thình lình",
       "example_en": "Suddenly, the bright lights flickered and went out.",
       "example_vi": "Bất thình lình, những ngọn đèn sáng chập chờn rồi vụt tắt.",
@@ -13691,7 +13691,7 @@
         "vi": "tính từ"
       },
       "topic": "Mind & opinions",
-      "meaning_en": "completely confident in one's mind; certain",
+      "meaning_en": "completely confident in one's mind, certain",
       "meaning_vi": "chắc chắn, tin chắc",
       "example_en": "Are you sure you know the correct directions to the museum?",
       "example_vi": "Bạn có chắc chắn rằng mình biết đường chính xác đến bảo tàng không?",
@@ -13708,7 +13708,7 @@
         "vi": "danh từ"
       },
       "topic": "Personal info",
-      "meaning_en": "a hereditary name common to all members of a family; last name",
+      "meaning_en": "a hereditary name common to all members of a family, last name",
       "meaning_vi": "họ (trong tên họ)",
       "example_en": "Nguyen is the most common Vietnamese surname.",
       "example_vi": "Nguyễn là dòng họ phổ biến nhất của người Việt Nam.",
@@ -13760,7 +13760,7 @@
       },
       "topic": "Toys & leisure",
       "meaning_en": "a seat suspended by ropes or chains for swinging on for fun",
-      "meaning_vi": "xích đu; đung đưa",
+      "meaning_vi": "xích đu, đung đưa",
       "example_en": "Children queued up happily to take turns on the park swing.",
       "example_vi": "Bọn trẻ vui vẻ xếp hàng để lần lượt chơi chiếc xích đu trong công viên.",
       "note": ""
@@ -13794,7 +13794,7 @@
       },
       "topic": "Food & senses",
       "meaning_en": "the sensation of flavor perceived in the mouth and throat",
-      "meaning_vi": "nếm thử; hương vị",
+      "meaning_vi": "nếm thử, hương vị",
       "example_en": "Taste this delicious homemade chicken soup to check the seasoning.",
       "example_vi": "Hãy nếm thử món súp gà thơm ngon tự nấu này để kiểm tra gia vị nhé.",
       "note": ""
@@ -13946,7 +13946,7 @@
         "vi": "tính từ / động từ"
       },
       "topic": "The home & descriptions",
-      "meaning_en": "arranged neatly and in order; not messy",
+      "meaning_en": "arranged neatly and in order, not messy",
       "meaning_vi": "ngăn nắp, gọn gàng",
       "example_en": "Keep your study desk tidy so you can concentrate better.",
       "example_vi": "Hãy giữ bàn học luôn ngăn nắp để bạn có thể tập trung tốt hơn.",
@@ -14014,7 +14014,7 @@
         "vi": "trạng từ"
       },
       "topic": "Social & actions",
-      "meaning_en": "with or in proximity to another person or people; combined",
+      "meaning_en": "with or in proximity to another person or people, combined",
       "meaning_vi": "cùng nhau, chung với nhau",
       "example_en": "We worked together as a team to complete the science poster.",
       "example_vi": "Chúng tôi đã cùng nhau làm việc như một đội để hoàn thành tấm áp phích khoa học.",
@@ -14235,7 +14235,7 @@
         "vi": "trạng từ"
       },
       "topic": "Time & quantity",
-      "meaning_en": "two times; on two occasions",
+      "meaning_en": "two times, on two occasions",
       "meaning_vi": "hai lần",
       "example_en": "Brush your teeth thoroughly twice a day to prevent cavities.",
       "example_vi": "Hãy đánh răng kỹ lưỡng hai lần một ngày để ngăn ngừa sâu răng.",
@@ -14286,7 +14286,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "not friendly; cold, harsh, or hostile in demeanor",
+      "meaning_en": "not friendly, cold, harsh, or hostile in demeanor",
       "meaning_vi": "không thân thiện, khó gần",
       "example_en": "The barking guard dog had an intimidating and unfriendly look.",
       "example_vi": "Chú chó canh nhà đang sủa có một vẻ ngoài dữ dằn và không hề thân thiện.",
@@ -14303,7 +14303,7 @@
         "vi": "tính từ"
       },
       "topic": "Feelings & emotions",
-      "meaning_en": "not happy; sad, miserable, or depressed",
+      "meaning_en": "not happy, sad, miserable, or depressed",
       "meaning_vi": "buồn bã, không vui",
       "example_en": "He felt genuinely unhappy when his favorite toy robot broke.",
       "example_vi": "Cậu ấy cảm thấy thật sự buồn bã khi con robot đồ chơi yêu thích bị hỏng.",
@@ -14354,7 +14354,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "inconsiderate, cruel, or harsh in nature; not gentle",
+      "meaning_en": "inconsiderate, cruel, or harsh in nature, not gentle",
       "meaning_vi": "không tử tế, thô lỗ",
       "example_en": "It is exceptionally unkind to make fun of someone's mistakes.",
       "example_vi": "Thật là không tử tế khi chế giễu những lỗi lầm của người khác.",
@@ -14371,7 +14371,7 @@
         "vi": "tính từ"
       },
       "topic": "The home & descriptions",
-      "meaning_en": "not arranged neatly and in order; messy",
+      "meaning_en": "not arranged neatly and in order, messy",
       "meaning_vi": "lộn xộn, bừa bãi",
       "example_en": "His bedroom was so untidy that he could not locate his math notebook.",
       "example_vi": "Phòng ngủ của cậu ấy bừa bãi đến mức cậu không thể tìm thấy cuốn vở toán.",
@@ -14405,7 +14405,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "not habitually done or occurring; remarkable; unique",
+      "meaning_en": "not habitually done or occurring, remarkable, unique",
       "meaning_vi": "bất thường, khác thường, độc đáo",
       "example_en": "We observed an unusual glowing insect in the dark garden.",
       "example_vi": "Chúng tôi đã quan sát thấy một loài côn trùng phát sáng kỳ lạ trong khu vườn tối.",
@@ -14439,7 +14439,7 @@
         "vi": "trạng từ"
       },
       "topic": "Time & adverbs",
-      "meaning_en": "under normal conditions; generally; as a rule",
+      "meaning_en": "under normal conditions, generally, as a rule",
       "meaning_vi": "thường thường, thông thường",
       "example_en": "I usually finish all my daily homework before having dinner.",
       "example_vi": "Tôi thường hoàn thành tất cả bài tập về nhà trước khi dùng bữa tối.",
@@ -14541,7 +14541,7 @@
         "vi": "tính từ"
       },
       "topic": "Weather & feelings",
-      "meaning_en": "at a comfortable high temperature; or showing affection",
+      "meaning_en": "at a comfortable high temperature, or showing affection",
       "meaning_vi": "ấm áp, nồng ấm",
       "example_en": "Put on a cozy warm woolen sweater before venturing outside.",
       "example_vi": "Hãy mặc một chiếc áo len ấm cúng trước khi bước ra ngoài.",
@@ -14558,7 +14558,7 @@
         "vi": "danh từ"
       },
       "topic": "Places & directions",
-      "meaning_en": "a method, style, or manner of doing something; or road",
+      "meaning_en": "a method, style, or manner of doing something, or road",
       "meaning_vi": "con đường, cách thức",
       "example_en": "Can you show me the shortest way to the public library?",
       "example_vi": "Bạn có thể chỉ cho tôi con đường ngắn nhất đến thư viện công cộng được không?",
@@ -14609,7 +14609,7 @@
         "vi": "liên từ"
       },
       "topic": "Conjunctions",
-      "meaning_en": "during the time that; at the same time as",
+      "meaning_en": "during the time that, at the same time as",
       "meaning_vi": "trong khi, trong lúc",
       "example_en": "Listen to educational podcasts while doing light household chores.",
       "example_vi": "Hãy nghe các chương trình giáo dục trong khi làm các công việc nhà nhẹ nhàng.",
@@ -14694,7 +14694,7 @@
         "vi": "tính từ"
       },
       "topic": "Animals & nature",
-      "meaning_en": "living or growing in the natural environment; not domesticated",
+      "meaning_en": "living or growing in the natural environment, not domesticated",
       "meaning_vi": "hoang dã, tự nhiên",
       "example_en": "National parks protect endangered wild animals and their natural habitats.",
       "example_vi": "Các vườn quốc gia bảo vệ các loài động vật hoang dã nguy cấp cùng môi trường sống tự nhiên của chúng.",
@@ -14813,7 +14813,7 @@
         "vi": "giới từ"
       },
       "topic": "Prepositions",
-      "meaning_en": "in the absence of; not accompanied by",
+      "meaning_en": "in the absence of, not accompanied by",
       "meaning_vi": "không có, thiếu vắng",
       "example_en": "Do not venture out into deep waters without an approved lifejacket.",
       "example_vi": "Đừng mạo hiểm bơi ra vùng nước sâu mà không có áo phao cứu sinh đúng chuẩn.",
@@ -14830,7 +14830,7 @@
         "vi": "tính từ"
       },
       "topic": "Descriptions",
-      "meaning_en": "inspiring delight, pleasure, or admiration; extremely good",
+      "meaning_en": "inspiring delight, pleasure, or admiration, extremely good",
       "meaning_vi": "tuyệt vời, kỳ diệu",
       "example_en": "We had a wonderful and educational experience at the science camp.",
       "example_vi": "Chúng tôi đã có một trải nghiệm tuyệt vời và bổ ích tại trại hè khoa học.",
@@ -14915,7 +14915,7 @@
         "vi": "trạng từ"
       },
       "topic": "Time & adverbs",
-      "meaning_en": "up to the present time; as soon as now",
+      "meaning_en": "up to the present time, as soon as now",
       "meaning_vi": "chưa, còn chưa",
       "example_en": "Have you finished packing your travel suitcase yet?",
       "example_vi": "Bạn đã đóng gói xong va-li du lịch của mình chưa?",
@@ -14966,7 +14966,7 @@
         "vi": "danh từ"
       },
       "topic": "Numbers",
-      "meaning_en": "no quantity or number; the figure 0",
+      "meaning_en": "no quantity or number, the figure 0",
       "meaning_vi": "số không (0)",
       "example_en": "Water freezes into solid ice at zero degrees Celsius.",
       "example_vi": "Nước đóng băng thành đá rắn ở mức không độ C.",

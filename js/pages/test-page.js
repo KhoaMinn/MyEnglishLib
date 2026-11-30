@@ -4,7 +4,7 @@
 // ==========================================================================
 
 import { storage, updateHeaderStats } from '../core/storage.js';
-import { getStages, stageWordCounts } from '../core/practice/stages.js';
+import { visibleStages, stageWordCounts, baseWordsOnly } from '../core/practice/stages.js';
 import {
   parseSetup, parseCount, selectWords, resolveCount, scopeBadgeText, statusSuffix,
   statusHelp, isRankedWordRain, isDifferentTestRequest, setupToSearch
@@ -24,7 +24,7 @@ import { authManager } from '../core/auth.js';
 import { DuelLobby } from '../engines/duel-lobby.js';
 import { showNotificationModal, showToast } from '../components/notification-modal.js';
 import { mountAutoAdvanceSwitch } from '../components/auto-advance.js';
-import { TOTAL_STAGES, CHECKPOINT_QUESTION_COUNT, DEFAULT_QUESTION_COUNT } from '../core/progress/policy.js';
+import { CHECKPOINT_QUESTION_COUNT, DEFAULT_QUESTION_COUNT } from '../core/progress/policy.js';
 
 /** Đánh dấu nút đang chọn trong một nhóm: class active + aria-checked (nhóm là role=radiogroup) */
 function markActive(buttons, isActive) {
@@ -228,13 +228,14 @@ class TestPageApp {
       due: ' cần ôn', learned: ' đã học', unlearned: ' chưa học', mistakes: ' trong sổ sai'
     }[this.currentStatus] || '';
 
+    const stages = visibleStages(this.allWords);
     const totalLabel = loaded
-      ? `Tất cả ${TOTAL_STAGES} chặng (${baseWords.length} ${unit}${totalStatusText})`
-      : `Tất cả ${TOTAL_STAGES} chặng`;
+      ? `Tất cả ${stages.length} chặng (${baseWords.length} ${unit}${totalStatusText})`
+      : `Tất cả ${stages.length} chặng`;
 
     const optionsHtml = [`<option value="all">${totalLabel}</option>`];
 
-    getStages().forEach(stg => {
+    stages.forEach(stg => {
       const count = counts.get(stg.stage) || 0;
       const suffix = (this.currentType === 'scramble' ? `${count} câu` : `${count} từ`) + stageStatusText;
       const countPart = loaded ? ` (${suffix})` : '';
@@ -464,14 +465,18 @@ class TestPageApp {
       const solo = this.currentType === 'word-rain' && this.currentSubmode === 'solo';
       const match = this.currentType === 'match';
       rankNote.hidden = !solo && !match;
+      const allStages = `Tất cả ${visibleStages(this.allWords).length} chặng`;
+      // Đã mở A2 Nâng Cao: lượt xếp hạng vẫn chỉ dùng 880 từ A1/A2 (cùng bộ từ cho mọi người)
+      const baseCount = baseWordsOnly(this.allWords).length;
+      const rankedPool = this.allWords.length > baseCount ? ` (${baseCount} từ A1/A2)` : '';
       if (solo) {
         rankNote.textContent = isRankedWordRain(this.getSetup())
-          ? 'Lượt này được tính xếp hạng.'
-          : `Không tính xếp hạng. Muốn ghi điểm, chọn "Tất Cả" và "Tất cả ${TOTAL_STAGES} chặng".`;
+          ? `Lượt này được tính xếp hạng${rankedPool}.`
+          : `Không tính xếp hạng. Muốn ghi điểm, chọn "Tất Cả" và "${allStages}".`;
       } else if (match) {
         rankNote.textContent = isRankedMatch(this.getSetup())
-          ? 'Lượt này được tính xếp hạng riêng cho chế độ này.'
-          : `Không tính xếp hạng. Muốn ghi điểm, chọn "Tất Cả" và "Tất cả ${TOTAL_STAGES} chặng".`;
+          ? `Lượt này được tính xếp hạng riêng cho chế độ này${rankedPool}.`
+          : `Không tính xếp hạng. Muốn ghi điểm, chọn "Tất Cả" và "${allStages}".`;
       }
     }
 
@@ -716,7 +721,7 @@ class TestPageApp {
     if (matchBox) { matchBox.style.display = 'none'; matchBox.innerHTML = ''; }
 
     // Nhãn phạm vi cho badge Mưa Từ (3 dạng còn lại dùng scopeBadgeText)
-    const stageLabel = (this.currentStage === 'all' ? `Toàn bộ ${TOTAL_STAGES} chặng` : `Chặng ${this.currentStage}`)
+    const stageLabel = (this.currentStage === 'all' ? `Toàn bộ ${visibleStages(this.allWords).length} chặng` : `Chặng ${this.currentStage}`)
       + statusSuffix(this.currentStatus);
 
     const countNum = resolveCount(
@@ -736,7 +741,8 @@ class TestPageApp {
       this.currentEngine.onReconfigure = () => this.showSetupView();
       // Chỉ lượt chơi đủ (mọi từ, mọi chặng) mới lên bảng xếp hạng của chế độ đang chọn
       const ranked = isRankedMatch(this.getSetup());
-      this.currentEngine.start(matchingWords, { ranked, mode: normalizeMatchMode(this.currentSubmode) });
+      // Lượt có xếp hạng chỉ dùng 880 từ A1/A2: mọi người cùng một bộ từ dù đã mở A2 Nâng Cao
+      this.currentEngine.start(ranked ? baseWordsOnly(matchingWords) : matchingWords, { ranked, mode: normalizeMatchMode(this.currentSubmode) });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return; // Game thời gian thực: không lưu để khôi phục
     }
@@ -772,7 +778,8 @@ class TestPageApp {
       };
       // Chỉ lượt chơi toàn bộ từ vựng mới lên bảng xếp hạng (cùng độ khó cho mọi người)
       const ranked = isRankedWordRain(this.getSetup());
-      this.currentEngine.start(matchingWords, { ranked });
+      // Lượt có xếp hạng chỉ dùng 880 từ A1/A2: mọi người cùng một bộ từ dù đã mở A2 Nâng Cao
+      this.currentEngine.start(ranked ? baseWordsOnly(matchingWords) : matchingWords, { ranked });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return; // Game thời gian thực: không lưu để khôi phục
     }

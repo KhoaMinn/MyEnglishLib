@@ -40,8 +40,8 @@ service cloud.firestore {
                    && request.resource.data.badge.size() <= 40
                    && request.resource.data.learnedCount is int
                    && request.resource.data.learnedCount >= 0
-                   // 880 = tổng số từ vựng (vocabulary_cambridge_a1_a2.json) — cập nhật cùng dữ liệu
-                   && request.resource.data.learnedCount <= 880
+                   // 1835 = tổng số từ vựng (880 vocabulary_cambridge_a1_a2.json + 955 vocabulary_a2_advance.json) — cập nhật cùng dữ liệu
+                   && request.resource.data.learnedCount <= 1835
                    && request.resource.data.studyTimeSeconds is int
                    && request.resource.data.studyTimeSeconds >= 0
                    && request.resource.data.studyTimeSeconds <= 31536000

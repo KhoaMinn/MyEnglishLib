@@ -1,5 +1,5 @@
 // Practice Setup: URL parsing, word selection, count clamp, labels. Pure — safe in plain Node.
-import { wordsInStage } from './stages.js';
+import { wordsInStage, getStage, stageParam } from './stages.js';
 import {
   TOTAL_STAGES,
   CHECKPOINT_PASS_PERCENT,
@@ -29,10 +29,10 @@ export function parseCount(value, fallback = DEFAULT_QUESTION_COUNT) {
   return n === null ? fallback : n;
 }
 
-/** 'all' | 1..TOTAL_STAGES ; invalid/missing → 'all'. */
+/** 'all' | số chặng có trong lộ trình (nhận cả key, ví dụ 'a2_advance' → 11); sai/thiếu → 'all'. */
 export function parseStage(value) {
-  const n = toPositiveInt(value);
-  return n !== null && n <= TOTAL_STAGES ? n : 'all';
+  const stg = getStage(value);
+  return stg ? stg.stage : 'all';
 }
 
 function toParams(search) {
@@ -220,7 +220,7 @@ export function setupToSearch(setup) {
   const params = new URLSearchParams();
   params.set('type', s.isCheckpoint ? 'quiz' : (PRACTICE_TYPES.includes(s.type) ? s.type : 'quiz'));
   if (s.status && s.status !== 'all') params.set('status', s.status);
-  if (s.stage != null && s.stage !== 'all') params.set('stage', String(s.stage));
+  if (s.stage != null && s.stage !== 'all') params.set('stage', stageParam(s.stage) ?? String(s.stage));
   if (s.isCheckpoint) {
     params.set('mode', 'checkpoint');
   } else {

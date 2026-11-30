@@ -91,6 +91,12 @@ export const ICONS = {
     </svg>
   `.trim(),
 
+  check: (size = 18, strokeWidth = 3) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+  `.trim(),
+
   // Loa nhỏ một sóng — nút phát âm trong danh sách (màn kết quả)
   speakerSmall: (size = 16, strokeWidth = 2.2) => `
     <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">

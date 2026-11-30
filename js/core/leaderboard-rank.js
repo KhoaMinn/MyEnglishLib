@@ -7,7 +7,7 @@
 
 /** Giới hạn giá trị — PHẢI khớp block `leaderboard/{userId}` trong firestore.rules. */
 export const LEADERBOARD_LIMITS = Object.freeze({
-  learnedCount: 880,            // tổng số từ vựng (vocabulary_cambridge_a1_a2.json) — cập nhật cùng dữ liệu
+  learnedCount: 1835,           // tổng số từ vựng: 880 (vocabulary_cambridge_a1_a2.json) + 955 (vocabulary_a2_advance.json) — cập nhật cùng dữ liệu
   studyTimeSeconds: 31536000,   // 365 ngày
   completedTests: 100000,
   streak: 3650,

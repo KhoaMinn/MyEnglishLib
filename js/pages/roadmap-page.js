@@ -3,13 +3,18 @@
 // Manages index.html: Daily goals, 10-stage milestone trail (Clean SVG, No Emojis)
 // ==========================================================================
 
-import { getStages, stageOfWord, stageWordCounts } from '../core/practice/stages.js';
+import { visibleStages, stageOfWord, stageWordCounts, stageParam, baseWordsOnly } from '../core/practice/stages.js';
 import { storage, updateHeaderStats, invalidateProgressCache } from '../core/storage.js';
-import { getVocabularyWords, clearVocabularyCache } from '../utils/data-loader.js';
+import { getVocabularyWords, clearVocabularyCache, isA2AdvanceOpen, openA2Advance } from '../utils/data-loader.js';
 import { renderErrorBoundary } from '../components/error-boundary.js';
+import { ICONS } from '../utils/icons.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
 import { CHECKPOINT_PASS_PERCENT, CHECKPOINT_QUESTION_COUNT, TOTAL_STAGES } from '../core/progress/policy.js';
 import { DAILY_GOAL_OPTIONS, dailyGoalProgress } from '../core/progress/daily-goal.js';
+import { giftProgress, isA2AdvanceId } from '../core/progress/a2-advance.js';
+
+// Món Quà Bí Ẩn (mốc 880 từ): bấm "Mở Quà" là mở luôn chặng 11 A2 Nâng Cao (js/core/progress/a2-advance.js)
+const GIFT_SVG = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5" rx="1"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>';
 
 function percentOf(part, total) {
   return total > 0 ? Math.round((part / total) * 100) : 0;
@@ -61,7 +66,7 @@ class RoadmapApp {
 
     const howTo = document.getElementById('roadmapHowTo');
     if (howTo) {
-      howTo.innerHTML = `Mỗi chặng: <strong>Học Thẻ</strong> → <strong>Luyện Tập</strong> → <strong>Checkpoint</strong> (${CHECKPOINT_QUESTION_COUNT} câu, đạt ${CHECKPOINT_PASS_PERCENT}%).`;
+      howTo.innerHTML = `Mỗi chặng: <strong>Học Thẻ</strong> → <strong>Checkpoint</strong> (${CHECKPOINT_QUESTION_COUNT} câu, đạt ${CHECKPOINT_PASS_PERCENT}%).`;
       howTo.hidden = false;
     }
 
@@ -73,7 +78,9 @@ class RoadmapApp {
       if (s != null) learnedPerStage.set(s, (learnedPerStage.get(s) ?? 0) + 1);
     }
 
-    const allStages = getStages();
+    const allStages = visibleStages(this.allWords);
+    const title = document.getElementById('roadmapTitle');
+    if (title) title.textContent = `Bản Đồ ${allStages.length} Chặng Chinh Phục Cambridge`;
     const isStageDone = (n) => (stageTotals.get(n) ?? 0) > 0 && (learnedPerStage.get(n) ?? 0) >= (stageTotals.get(n) ?? 0);
     // Không còn khóa chặng: đánh dấu chặng đầu tiên chưa học xong để người học biết nên đi tiếp từ đâu
     const nextStageNum = allStages.find((s) => !isStageDone(s.stage))?.stage ?? null;
@@ -101,49 +108,25 @@ class RoadmapApp {
 
           <div class="roadmap-stage-content">
             <div class="stage-header-row">
-              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <div class="stage-tags">
+                <span class="stage-tag stage-num">Chặng ${stg.stage}</span>
                 <span class="stage-tag ${stg.level.toLowerCase()}">${stg.tier}</span>
                 <span class="stage-badge-name">${stg.badge}</span>
-                ${hasPassedCheckpoint ? `
-                  <span class="checkpoint-badge-pass">
-                    Checkpoint ${stageData.bestScore}%
-                  </span>
-                ` : ''}
-                ${isNext ? `
-                  <span class="stage-next-badge">Tiếp Theo</span>
-                ` : ''}
+                ${isNext ? '<span class="stage-next-badge">Đang Học</span>' : ''}
               </div>
-              <div style="font-size: 13px; font-weight: 700; color: ${isCompleted ? 'var(--accent-green)' : 'var(--secondary-text)'};">
-                ${isCompleted ? 'ĐÃ HOÀN THÀNH' : `${stageLearned}/${stageTotal} từ`}
-              </div>
+              ${isCompleted
+                ? `<span class="stage-status is-done">${ICONS.check(15, 3)} Hoàn Thành</span>`
+                : `<span class="stage-status">${stageLearned}/${stageTotal} từ</span>`}
             </div>
 
-            <h3 class="stage-title">${stg.title}</h3>
-            <p class="stage-desc">${stg.desc}</p>
-
-            <div class="stage-progress-text">
-              <span>Tiến độ chặng:</span>
-              <span>${percent}%</span>
-            </div>
-            <div class="progress-bar is-md stage-progress">
-              <div class="progress-bar-fill" style="width: ${percent}%;"></div>
+            <div class="progress-bar stage-progress">
+              <div class="progress-bar-fill${isCompleted ? ' is-success' : ''}" style="width: ${percent}%;"></div>
             </div>
 
             <div class="stage-actions-row">
-              <a href="flashcard.html?stage=${stg.stage}" class="btn-3d-primary" style="font-size: 14.5px; padding: 10px 22px;">
-                Học Thẻ
-              </a>
-
-              <a href="test.html?stage=${stg.stage}" class="btn-3d-secondary" style="font-size: 14.5px; padding: 10px 20px;">
-                Luyện Tập
-              </a>
-
-              <a href="test.html?mode=checkpoint&stage=${stg.stage}&autostart=1" class="btn-3d-checkpoint" style="font-size: 14px; padding: 10px 18px;" title="Bài ${CHECKPOINT_QUESTION_COUNT} câu trắc nghiệm: đạt ${CHECKPOINT_PASS_PERCENT}% để hoàn thành chặng">
-                ${hasPassedCheckpoint ? 'Làm Lại Checkpoint' : 'Checkpoint'}
-              </a>
-
-              <a href="dictionary.html?stage=${stg.stage}" class="btn-3d-secondary" style="font-size: 14.5px; padding: 10px 18px; color: var(--text-muted);">
-                Từ Điển
+              <a href="flashcard.html?stage=${stageParam(stg.stage)}" class="btn-3d-primary">Học Thẻ</a>
+              <a href="test.html?mode=checkpoint&stage=${stageParam(stg.stage)}&autostart=1" class="btn-3d-secondary" title="Bài ${CHECKPOINT_QUESTION_COUNT} câu trắc nghiệm: đạt ${CHECKPOINT_PASS_PERCENT}% để hoàn thành chặng">
+                ${hasPassedCheckpoint ? `${ICONS.check(15, 3)} Checkpoint <span class="stage-ck-score">${stageData.bestScore}%</span>` : 'Checkpoint'}
               </a>
             </div>
           </div>
@@ -151,11 +134,19 @@ class RoadmapApp {
       `;
     }).join('');
 
-    // Mystery Gift Milestone Card (Sau Chặng 10)
-    const grandTotal = this.allWords.length;
-    const learnedTotal = learnedList.length;
-    const isAllUnlocked = grandTotal > 0 && learnedTotal >= grandTotal;
-    const mysteryPercent = Math.min(100, percentOf(learnedTotal, grandTotal));
+    // Món Quà Bí Ẩn (sau Chặng 10): mở xong thì hộp biến mất, chặng 11 A2 Nâng Cao hiện ở chỗ đó
+    if (this.hasA2Advance()) {
+      container.innerHTML = stagesHtml;
+      return;
+    }
+    const gift = giftProgress(learnedList, baseWordsOnly(this.allWords));
+    const grandTotal = gift.total;
+    const learnedTotal = gift.learned;
+    const isAllUnlocked = gift.ready;
+    const mysteryPercent = gift.percent;
+    const giftAction = isAllUnlocked
+      ? '<button type="button" class="btn-3d-primary mystery-gift-btn" data-gift-open>Mở Quà</button>'
+      : '';
 
     const mysteryGiftHtml = `
       <div class="roadmap-stage-card mystery-stage-card ${isAllUnlocked ? 'completed' : ''}" id="stage-mystery-gift">
@@ -186,7 +177,7 @@ class RoadmapApp {
 
           <h3 class="stage-title">Món Quà Bí Ẩn</h3>
           <p class="stage-desc">
-            Học hết ${grandTotal} từ của ${TOTAL_STAGES} chặng để mở hộp quà.
+            ${isAllUnlocked ? `Bạn đã học hết ${grandTotal} từ A1/A2.` : `Học hết ${grandTotal} từ của ${TOTAL_STAGES} chặng để mở hộp quà.`}
           </p>
 
           <div class="stage-progress-text">
@@ -196,11 +187,63 @@ class RoadmapApp {
           <div class="progress-bar is-md">
             <div class="progress-bar-fill is-mystery" style="width: ${mysteryPercent}%;"></div>
           </div>
+          ${giftAction ? `<div class="stage-actions-row">${giftAction}</div>` : ''}
         </div>
       </div>
     `;
 
     container.innerHTML = stagesHtml + mysteryGiftHtml;
+    this.bindGift(container);
+  }
+
+  /** Bộ từ đang dùng đã có A2 Nâng Cao (đã mở quà)? */
+  hasA2Advance() {
+    return this.allWords.some(w => isA2AdvanceId(w.id));
+  }
+
+  /** Sync xong mà tài khoản đã mở A2 Nâng Cao ở máy khác (đã học từ A2 Nâng Cao): tải lại bộ từ. */
+  async refreshWordsIfUnlocked() {
+    if (this.hasA2Advance() || !isA2AdvanceOpen()) return;
+    clearVocabularyCache();
+    this.allWords = await getVocabularyWords();
+  }
+
+  /** Nút "Mở Quà": gắn một lần lên khung lộ trình (nội dung vẽ lại nhiều lần). */
+  bindGift(container) {
+    if (container.dataset.giftBound) return;
+    container.dataset.giftBound = '1';
+    container.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-gift-open]');
+      if (btn && !btn.disabled) this.openGift(btn);
+    });
+  }
+
+  /** Mở hộp: nhận luôn A2 Nâng Cao (không hỏi xác nhận), pháo giấy + lời chúc mừng, chặng 11 hiện ngay. */
+  async openGift(btn) {
+    btn.disabled = true;   // chạm đúp không mở hai lần
+    const [{ showNotificationModal }, { celebrate }] = await Promise.all([
+      import('../components/notification-modal.js'),
+      import('../components/confetti.js')
+    ]);
+    try {
+      this.allWords = await openA2Advance();
+    } catch (err) {
+      console.error('[Roadmap] Lỗi mở quà A2 Nâng Cao:', err);
+      showNotificationModal({ title: 'Chưa Mở Được Quà', message: 'Không tải được từ A2 Nâng Cao. Kiểm tra mạng rồi thử lại.', type: 'error' });
+      if (btn.isConnected) btn.disabled = false;
+      return;
+    }
+    this.renderRoadmapStages();
+    this.renderOverallSummary();
+    celebrate();
+    showNotificationModal({
+      title: 'Chúc Mừng Bạn!',
+      message: 'Bạn đã học tập rất chăm chỉ. Hãy tiếp tục học các từ vựng A2 Nâng Cao để giỏi hơn nhé!',
+      type: 'success',
+      iconHtml: GIFT_SVG,
+      iconClass: 'is-gift',
+      confirmText: 'Tiếp Tục Học'
+    });
   }
 
   /** Mục tiêu hôm nay: vòng tiến độ (từ đã luyện trong ngày / mục tiêu) và chọn mục tiêu (ẩn sẵn). */
@@ -293,7 +336,7 @@ class RoadmapApp {
           <p class="srs-today-desc">Bạn có <strong>${dueCount} từ</strong> đến hạn ôn lại.</p>
         </div>
         <div class="srs-today-actions">
-          <a href="test.html?mode=srs&autostart=1" class="btn-3d-primary" style="padding: 10px 20px; font-size: 14.5px;">
+          <a href="test.html?status=due&stage=all" class="btn-3d-primary" style="padding: 10px 20px; font-size: 14.5px;">
             Kiểm Tra (${dueCount})
           </a>
           <a href="flashcard.html?mode=srs" class="btn-3d-secondary" style="padding: 10px 18px; font-size: 14.5px;">
@@ -333,7 +376,8 @@ function bootRoadmapPage() {
   const app = new RoadmapApp();
 
   // Re-render sau khi auth + cloud sync xong
-  eventBus.on(EVENTS.AUTH_STATE_CHANGED, () => {
+  eventBus.on(EVENTS.AUTH_STATE_CHANGED, async () => {
+    await app.refreshWordsIfUnlocked();
     app.renderRoadmapStages();
     app.renderOverallSummary();
     app.updateHeaderStats();

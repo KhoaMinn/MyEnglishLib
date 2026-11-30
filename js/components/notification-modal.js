@@ -81,6 +81,7 @@ function getOrCreateModalElement() {
         <div class="app-notification-icon-wrap" id="appNotificationIconWrap"></div>
         <h3 class="app-notification-title" id="appNotificationTitle"></h3>
         <p class="app-notification-desc" id="appNotificationDesc"></p>
+        <div class="app-notification-content" id="appNotificationContent" hidden></div>
         <div class="app-notification-actions" id="appNotificationActions">
           <button type="button" class="btn-3d-secondary" id="btnAppNotificationSecondary" style="display: none;"></button>
           <button type="button" class="btn-primary-3d" id="btnAppNotificationPrimary">Đã Hiểu</button>
@@ -131,6 +132,10 @@ export function closeNotificationModal(confirmed = false) {
  * @param {Function} [options.onConfirm] - Callback on confirm
  * @param {string} [options.secondaryText] - Label for secondary button (if any)
  * @param {Function} [options.onSecondary] - Callback on secondary action
+ * @param {string} [options.iconHtml] - SVG thay icon theo `type` (icon trần; màu do `iconClass`)
+ * @param {string} [options.iconClass] - Class màu của icon riêng (ví dụ 'is-gift')
+ * @param {string} [options.contentHtml] - HTML đã escape, nằm giữa mô tả và nút (ví dụ wordListHtml)
+ * @param {(root: HTMLElement, target: EventTarget) => void} [options.onContentClick] - Bấm trong khối contentHtml
  * @returns {Promise<boolean>} Resolves true if confirmed, false if cancelled/closed.
  *   If another modal is showing, this one waits in a FIFO queue until it is closed.
  */
@@ -141,16 +146,26 @@ export function showNotificationModal({
   confirmText = 'Đã Hiểu',
   onConfirm = null,
   secondaryText = '',
-  onSecondary = null
+  onSecondary = null,
+  iconHtml = '',
+  iconClass = '',
+  contentHtml = '',
+  onContentClick = null
 }) {
-  return modalQueue.enqueue({ title, message, type, confirmText, onConfirm, secondaryText, onSecondary });
+  return modalQueue.enqueue({
+    title, message, type, confirmText, onConfirm, secondaryText, onSecondary,
+    iconHtml, iconClass, contentHtml, onContentClick
+  });
 }
 
 /**
  * Render one queued modal into the singleton DOM element (called by the queue
  * when it is this modal's turn).
  */
-function presentModal({ title, message, type, confirmText, onConfirm, secondaryText, onSecondary }, { queued }) {
+function presentModal({
+  title, message, type, confirmText, onConfirm, secondaryText, onSecondary,
+  iconHtml = '', iconClass = '', contentHtml = '', onContentClick = null
+}, { queued }) {
   const modal = getOrCreateModalElement();
   const iconWrap = modal.querySelector('#appNotificationIconWrap');
   const titleEl = modal.querySelector('#appNotificationTitle');
@@ -162,11 +177,20 @@ function presentModal({ title, message, type, confirmText, onConfirm, secondaryT
   const validTypes = ['warning', 'error', 'info', 'success'];
   const currentType = validTypes.includes(type) ? type : 'warning';
 
-  iconWrap.className = `app-notification-icon-wrap is-${currentType}`;
-  iconWrap.innerHTML = ICONS_MAP[currentType] || ICONS_MAP.warning;
+  iconWrap.className = `app-notification-icon-wrap ${iconHtml && iconClass ? iconClass : `is-${currentType}`}`;
+  iconWrap.innerHTML = iconHtml || ICONS_MAP[currentType] || ICONS_MAP.warning;
 
   titleEl.textContent = title;
   descEl.textContent = message;
+  descEl.hidden = !message;
+
+  // Khối nội dung tuỳ chọn (danh sách từ…): vẽ lại mỗi lần, modal kế không còn nội dung cũ
+  const contentEl = modal.querySelector('#appNotificationContent');
+  contentEl.innerHTML = contentHtml || '';
+  contentEl.hidden = !contentHtml;
+  contentEl.onclick = contentHtml && typeof onContentClick === 'function'
+    ? (e) => { if (Date.now() >= _ignoreInputUntil) onContentClick(contentEl, e.target); }
+    : null;
 
   // Primary action button
   primaryBtn.textContent = confirmText;
@@ -190,7 +214,9 @@ function presentModal({ title, message, type, confirmText, onConfirm, secondaryT
     secondaryBtn.onclick = null;
   }
 
-  _ignoreInputUntil = queued ? Date.now() + QUEUED_INPUT_GUARD_MS : 0;
+  // Modal có contentHtml thường mở từ một nút ngay dưới ngón tay: chạm thứ hai của cú chạm đúp
+  // không được bấm vào nút/danh sách vừa hiện (cùng khoảng chờ với modal xếp hàng)
+  _ignoreInputUntil = (queued || contentHtml) ? Date.now() + QUEUED_INPUT_GUARD_MS : 0;
 
   // Show modal
   modal.style.display = 'flex';

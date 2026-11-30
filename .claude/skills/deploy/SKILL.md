@@ -14,7 +14,7 @@ Deploy, merge or push to `main` only when the user asked for it in this conversa
 ## 1. Pre-flight (all green, else stop and report)
 
 1. `npm test`, `npm run shell:check`, `npm run check:data` — the same three CI runs (`.github/workflows/`).
-2. `git status`: clean, or only files the user intends to ship. Dirty with unrelated files → tell the user, wait.
+2. `git status` in the main checkout tells you what is *not* shipped: deploy always runs from a clean worktree of the commit (step 3), because `firebase deploy` uploads the working tree as it is, other sessions' uncommitted edits included.
 3. `git branch --show-current` and `gh pr view`: PR state, CI status, merged or not. Production should match what is reviewed.
 4. Read `firebase.json` and confirm each, **for both entries** of the `hosting` array:
    - `hosting.public` is `.`
@@ -31,7 +31,15 @@ Deploy, merge or push to `main` only when the user asked for it in this conversa
 
 ## 3. Deploy
 
-Run `npm run deploy`. Expect `✔ firestore: released rules firestore.rules to cloud.firestore`, `✔ hosting[myuyen-344fb]: release complete`, `✔ hosting[myuyen]: release complete`, and the hosting URLs `https://myuyen-344fb.web.app` and `https://myuyen.web.app`. Any error or login prompt → stop and report the output.
+Ship exactly the commit, from a throwaway worktree:
+
+```sh
+git worktree add --detach <scratchpad>/release HEAD
+cd <scratchpad>/release && npm test && npm run deploy
+cd - && git worktree remove <scratchpad>/release
+```
+
+Expect `✔ firestore: released rules firestore.rules to cloud.firestore`, `✔ hosting[myuyen-344fb]: release complete`, `✔ hosting[myuyen]: release complete`, and the hosting URLs `https://myuyen-344fb.web.app` and `https://myuyen.web.app`. Any error or login prompt → stop and report the output.
 
 ## 4. Post-deploy checks
 
@@ -53,7 +61,7 @@ Hard-refresh (Ctrl+Shift+R) before each browser check.
 ## Never
 
 - Force-push, `git reset --hard`, `git clean`, or delete untracked files.
-- Deploy from a dirty tree without telling the user which files differ.
+- Run `npm run deploy` in a checkout with uncommitted changes.
 - Commit `.env`/credentials, skip hooks, or merge a PR on the user's behalf.
 - Run deploy "to test" — use `npm start` (local, port 5173).
 

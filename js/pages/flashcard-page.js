@@ -6,7 +6,7 @@
 import { audioPlayer } from '../shared/audio.js';
 import { storage, updateHeaderStats } from '../core/storage.js';
 import { FlashcardController } from '../engines/flashcard.js';
-import { getStage, getStages, wordsInStage, stageWordCounts } from '../core/practice/stages.js';
+import { getStage, visibleStages, wordsInStage, stageWordCounts, stageParam } from '../core/practice/stages.js';
 import { getVocabularyWords } from '../utils/data-loader.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { eventBus, EVENTS } from '../utils/event-bus.js';
@@ -110,6 +110,11 @@ class FlashcardPageApp {
         onConfirm: () => window.location.reload()
       });
     }
+    // Link tới chặng chưa mở (A2 Nâng Cao trước khi mở quà) → Chặng 1
+    if (this.currentStage !== 'srs' && !visibleStages(this.allWords).some(s => String(s.stage) === this.currentStage)) {
+      this.currentStage = String(DEFAULT_FLASHCARD_STAGE);
+      this.syncUrlToStage();
+    }
   }
 
   populateStageSelector() {
@@ -119,7 +124,7 @@ class FlashcardPageApp {
     const srsOption = `<option value="srs">${this.srsOptionLabel()}</option>`;
 
     const counts = stageWordCounts(this.allWords);
-    const stagesOptions = getStages().map(stg => `
+    const stagesOptions = visibleStages(this.allWords).map(stg => `
       <option value="${stg.stage}">${escapeHtml(stg.title)} (${counts.get(stg.stage) ?? 0} từ)</option>
     `).join('');
 
@@ -181,7 +186,7 @@ class FlashcardPageApp {
     const url = new URL(window.location.href);
     ['mode', 'filter', 'stage'].forEach(k => url.searchParams.delete(k));
     if (this.currentStage === 'srs') url.searchParams.set('mode', 'srs');
-    else url.searchParams.set('stage', this.currentStage);
+    else url.searchParams.set('stage', stageParam(this.currentStage) ?? this.currentStage);
     history.replaceState(history.state, '', url);
   }
 

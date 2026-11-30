@@ -43,7 +43,7 @@ describe('parseStage', () => {
     assert.equal(parseStage(String(TOTAL_STAGES)), TOTAL_STAGES);
   });
   test("invalid/missing → 'all'", () => {
-    for (const v of ['all', 0, TOTAL_STAGES + 1, '11', -1, '2.5', 'abc', '', null, undefined]) {
+    for (const v of ['all', 0, TOTAL_STAGES + 2, '12', -1, '2.5', 'abc', '', null, undefined]) {
       assert.equal(parseStage(v), 'all', `parseStage(${String(v)})`);
     }
   });

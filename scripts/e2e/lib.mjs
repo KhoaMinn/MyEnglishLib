@@ -1,6 +1,7 @@
 // Headless Edge/Chrome driver over the DevTools Protocol. Plain Node 22+, no npm deps.
 //   const b = await launch(); await b.open('test.html'); ... await b.close();
-// Starts the static server (scripts/serve.mjs) when 127.0.0.1:5173 is down and stops it in close().
+// Starts the static server (scripts/serve.mjs) when 127.0.0.1:<port> is down and stops it in close().
+// Port 5173 by default; E2E_PORT=5181 serves this checkout on another port (parallel git worktrees).
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,8 +9,10 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 export const OUT_DIR = path.join(import.meta.dirname, 'out');
-export const BASE = 'http://127.0.0.1:5173/';
+const PORT = Number(process.env.E2E_PORT) || 5173;
+export const BASE = `http://127.0.0.1:${PORT}/`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const IOS_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
 // Browser-extension / tracking noise that is not an app error.
 const NOISE = /chrome-extension:|moz-extension:|Tracking Prevention|sider\.ai|favicon\.ico/i;
@@ -49,10 +52,10 @@ async function serverUp() {
 
 async function ensureServer() {
   if (await serverUp()) return null;
-  const child = spawn(process.execPath, ['scripts/serve.mjs', '.', '5173'], { cwd: ROOT, stdio: 'ignore' });
+  const child = spawn(process.execPath, ['scripts/serve.mjs', '.', String(PORT)], { cwd: ROOT, stdio: 'ignore' });
   for (let i = 0; i < 40; i++) { if (await serverUp()) return child; await sleep(150); }
   child.kill();
-  throw new Error('static server did not start on 127.0.0.1:5173');
+  throw new Error(`static server did not start on 127.0.0.1:${PORT}`);
 }
 
 function killTree(child) {
@@ -131,7 +134,7 @@ export async function launch({ width = 1200, height = 900 } = {}) {
       if (r.exceptionDetails) throw new Error('eval: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
       return r.result.value;
     },
-    /** Navigate (relative to http://127.0.0.1:5173/) and wait for the load event. Clears the error log. */
+    /** Navigate (relative to BASE) and wait for the load event. Clears the error log. */
     async open(url) {
       logs.length = 0;
       const loaded = new Promise((r) => loadWaiters.push(r));
@@ -181,6 +184,51 @@ export async function launch({ width = 1200, height = 900 } = {}) {
         ? { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }
         : { width, height, deviceScaleFactor: 1, mobile: false });
       await b.ev('await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))'); // let layout settle
+    },
+    /**
+     * Real phone: iPhone 13 (390x844, DPR 3, touch, iOS user agent). Call after open().
+     * Still Chromium, not WebKit: Safari-only behaviour (virtual keyboard, hyphenation) needs a real device.
+     * on=false returns to the 1200x900 desktop without touch.
+     */
+    async iphone13(on = true) {
+      await send('Emulation.setDeviceMetricsOverride', on
+        ? { width: 390, height: 844, deviceScaleFactor: 3, mobile: true }
+        : { width, height, deviceScaleFactor: 1, mobile: false });
+      await send('Emulation.setTouchEmulationEnabled', on ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
+      await send('Emulation.setUserAgentOverride', on ? { userAgent: IOS_UA, platform: 'iPhone' } : { userAgent: '' });
+      await b.ev('await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
+    },
+    /** Centre of the first match, scrolled into view; throws if missing. */
+    async centerOf(sel) {
+      const p = await b.ev(`const e=document.querySelector(${JSON.stringify(sel)}); if(!e) return null; e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2};`);
+      if (!p) throw new Error('not found: ' + sel);
+      return p;
+    },
+    /** Real touch tap (touchstart/touchend → click), like a finger. Unlike click(), goes through hit-testing. */
+    async tap(sel) {
+      const { x, y } = await b.centerOf(sel);
+      await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    },
+    /** Two real taps `gapMs` apart on the same spot: the double-tap check (the 2nd tap must not act on the new screen). */
+    async doubleTap(sel, gapMs = 120) {
+      const { x, y } = await b.centerOf(sel);
+      for (let i = 0; i < 2; i++) {
+        await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+        await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        if (i === 0) await sleep(gapMs);
+      }
+    },
+    /** Real mouse click at the element centre (desktop). */
+    async mouseClick(sel) {
+      const { x, y } = await b.centerOf(sel);
+      for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
+        await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+      }
+    },
+    /** Type into the focused element one character at a time (real input events). */
+    async type(text) {
+      for (const ch of text) await send('Input.insertText', { text: ch });
     },
     /** [scrollWidth, innerWidth]; scrollWidth > innerWidth means horizontal scroll. */
     hscroll: () => b.ev('return [document.documentElement.scrollWidth, innerWidth]'),

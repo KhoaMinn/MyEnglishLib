@@ -182,7 +182,7 @@ test('rules: giới hạn leaderboard >= LEADERBOARD_LIMITS và đúng giá tr�
   const cond = writeCondition(LB_PATH);
   const L = LEADERBOARD_LIMITS;
   const caps = {
-    learnedCount: [ruleCap(cond, 'learnedCount'), L.learnedCount, 880],
+    learnedCount: [ruleCap(cond, 'learnedCount'), L.learnedCount, 1835],
     studyTimeSeconds: [ruleCap(cond, 'studyTimeSeconds'), L.studyTimeSeconds, 31536000],
     completedTests: [ruleCap(cond, 'completedTests'), L.completedTests, 100000],
     streak: [ruleCap(cond, 'streak'), L.streak, 3650],
@@ -196,8 +196,9 @@ test('rules: giới hạn leaderboard >= LEADERBOARD_LIMITS và đúng giá tr�
   }
 });
 
-test('rules: trần learnedCount = số từ vựng thật (vocabulary_cambridge_a1_a2.json)', () => {
-  const total = JSON.parse(read('vocabulary_cambridge_a1_a2.json')).words.length;
+test('rules: trần learnedCount = số từ vựng thật (vocabulary_cambridge_a1_a2.json + vocabulary_a2_advance.json)', () => {
+  const total = JSON.parse(read('vocabulary_cambridge_a1_a2.json')).words.length
+    + JSON.parse(read('vocabulary_a2_advance.json')).words.length;
   const cap = ruleCap(writeCondition(LB_PATH), 'learnedCount');
   assert.equal(cap, total, `rules cho learnedCount <= ${cap} nhưng file từ vựng có ${total} từ — cập nhật firestore.rules (và LEADERBOARD_LIMITS.learnedCount) cùng dữ liệu`);
   assert.equal(LEADERBOARD_LIMITS.learnedCount, total, `LEADERBOARD_LIMITS.learnedCount=${LEADERBOARD_LIMITS.learnedCount} nhưng file từ vựng có ${total} từ`);
@@ -227,7 +228,7 @@ test('rules: leaderboard từ chối đúng các ca xấu (kiểm tra bộ chấ
   const good = buildLeaderboardPayload(USER, STATS, NOW);
   const { streak: _omit, ...withoutStreak } = good;
   const deny = {
-    'learnedCount 881': lbCtx({ data: { ...good, learnedCount: 881 } }),
+    'learnedCount 1836': lbCtx({ data: { ...good, learnedCount: 1836 } }),
     'learnedCount thập phân': lbCtx({ data: { ...good, learnedCount: 1.5 } }),
     'learnedCount âm': lbCtx({ data: { ...good, learnedCount: -1 } }),
     'studyTimeSeconds vượt trần': lbCtx({ data: { ...good, studyTimeSeconds: 31536001 } }),
@@ -246,7 +247,7 @@ test('rules: leaderboard từ chối đúng các ca xấu (kiểm tra bộ chấ
   for (const [label, ctx] of Object.entries(deny)) {
     assert.notDeepEqual(violatedClauses(cond, ctx), [], `rules cho phép ca xấu: ${label}`);
   }
-  const edge = { ...good, learnedCount: 880, streak: 3650, lastActive: NOW + 300000, photoURL: '' };
+  const edge = { ...good, learnedCount: 1835, streak: 3650, lastActive: NOW + 300000, photoURL: '' };
   assert.deepEqual(violatedClauses(cond, lbCtx({ data: edge })), [], 'giá trị sát trần phải được cho phép');
 });
 

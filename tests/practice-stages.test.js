@@ -12,9 +12,9 @@ const vocab = JSON.parse(readFileSync(new URL('../vocabulary_cambridge_a1_a2.jso
 const realWords = vocab.words;
 
 describe('stage catalog', () => {
-  test('stageCount() === TOTAL_STAGES', () => {
-    assert.equal(stageCount(), TOTAL_STAGES);
+  test('stageCount() = mọi chặng; TOTAL_STAGES = số chặng thường (không tính A2 Nâng Cao mở bằng quà)', () => {
     assert.equal(stageCount(), ROADMAP_STAGES.length);
+    assert.equal(ROADMAP_STAGES.filter(s => !s.gated).length, TOTAL_STAGES);
   });
 
   test('ranges start at 1, contiguous, non-overlapping, stages numbered 1..N', () => {
@@ -43,7 +43,7 @@ describe('getStage', () => {
     assert.equal(getStage(' 10 ').stage, 10);
   });
   test('invalid → null', () => {
-    for (const v of [0, 11, -1, 2.5, '2.5', 'abc', '3abc', '', 'all', null, undefined, NaN, {}, []]) {
+    for (const v of [0, 12, -1, 2.5, '2.5', 'abc', '3abc', '', 'all', null, undefined, NaN, {}, []]) {
       assert.equal(getStage(v), null, `getStage(${String(v)})`);
     }
   });
@@ -98,7 +98,7 @@ describe('stageWordCounts', () => {
   test('every stage present, counts by range', () => {
     const counts = stageWordCounts([{ id: 1 }, { id: 2 }, { id: 81 }, { id: 5000 }]);
     assert.ok(counts instanceof Map);
-    assert.equal(counts.size, TOTAL_STAGES);
+    assert.equal(counts.size, ROADMAP_STAGES.length);
     assert.equal(counts.get(1), 2);
     assert.equal(counts.get(2), 1);
     assert.equal(counts.get(3), 0);

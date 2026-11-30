@@ -872,7 +872,7 @@ describe('3. leaderboard: payload mới + doc cũ + luật', () => {
   /** Mỗi dòng: giá trị thật của người dùng cũ → payload mới đổi gì, luật có nhận không. */
   const cases = [
     { name: 'streak 5000 (> 3650)', user: USER, stats: { streak: 5000 }, altered: { streak: 3650 } },
-    { name: 'learnedCount 900 (> 880: id ngoài 1..880)', user: USER, stats: { learnedCount: 900 }, altered: { learnedCount: 880 } },
+    { name: 'learnedCount 1900 (> 1835: id ngoài 1..1835)', user: USER, stats: { learnedCount: 1900 }, altered: { learnedCount: 1835 } },
     { name: 'studyTime 40.000.000 s (> 1 năm)', user: USER, stats: { studyTimeSeconds: 40_000_000 }, altered: { studyTimeSeconds: 31_536_000 } },
     { name: 'studyTime 5.000.000 s (> trần luật cũ 999999, ≤ trần mới)', user: USER, stats: { studyTimeSeconds: 5_000_000 }, altered: {} },
     { name: 'completedTests 200000', user: USER, stats: { completedTests: 200000 }, altered: { completedTests: 100000 } },
@@ -924,7 +924,7 @@ describe('3. leaderboard: payload mới + doc cũ + luật', () => {
     const old = oldLeaderboardDoc({ learnedCount: 1000, studyTimeSeconds: 999999 });
     const payload = buildLeaderboardPayload(USER, { learnedCount: 880, studyTimeSeconds: 999999, completedTests: 3, streak: 4, badge: 'x' }, NOW);
     assert.deepEqual(leaderboardViolations(merged(old, payload)), []);
-    assert.equal(LEADERBOARD_LIMITS.learnedCount, 880);
+    assert.equal(LEADERBOARD_LIMITS.learnedCount, 1835);
   });
 
   test('đường ghi thật: engine ghi leaderboard lên doc cũ (merge) mà không bị luật từ chối', async () => {

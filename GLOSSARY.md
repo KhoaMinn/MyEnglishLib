@@ -4,7 +4,9 @@ Thuật ngữ của MyEnglishLib. Tên tiếng Anh là định danh trong code. 
 
 ## Lộ trình
 
-**Chặng (stage)**: một trong 10 đoạn từ vựng liên tiếp theo `id` (ví dụ chặng 1 = từ 1 đến 80, chặng 10 = từ 785 đến 880), định nghĩa trong `js/data/roadmap-data.js` (`wordRange`). Chặng 1 đến 5 thuộc A1, chặng 6 đến 10 thuộc A2. Mọi chặng luôn mở, học theo thứ tự nào cũng được: không có khóa chặng.
+**Chặng (stage)**: một trong 10 đoạn từ vựng liên tiếp theo `id` (ví dụ chặng 1 = từ 1 đến 80, chặng 10 = từ 785 đến 880), định nghĩa trong `js/data/roadmap-data.js` (`wordRange`). Chặng 1 đến 5 thuộc A1, chặng 6 đến 10 thuộc A2. Mọi chặng luôn mở, học theo thứ tự nào cũng được: không có khóa chặng. Ngoại lệ duy nhất là chặng 11 **A2 Nâng Cao**.
+
+**A2 Nâng Cao (a2_advance)**: chặng 11, 955 từ A2 Key chưa có trong bộ 880 (`vocabulary_a2_advance.json`, id 881–1835). URL dùng key `stage=a2_advance`. Ẩn hoàn toàn cho tới khi người học đủ 880 từ và bấm **Mở Quà** ở Món Quà Bí Ẩn (hoặc đã học từ A2 Nâng Cao ở máy khác); quy tắc ở `js/core/progress/a2-advance.js`, chỉ `getVocabularyWords()` trong `data-loader.js` quyết định có gộp file này. Lượt có xếp hạng (Mưa Từ, Ghép Cặp) vẫn chỉ dùng 880 từ.
 _Avoid_: "level" hay "bài" cho chặng. "Level" chỉ A1/A2 (`level`/`tier` của chặng).
 
 **Checkpoint**: bài kiểm tra cuối chặng (tùy chọn, không chặn chặng nào): 20 câu trắc nghiệm, đạt từ 80% thì chặng được ghi hoàn thành và lưu điểm cao nhất (`CHECKPOINT_QUESTION_COUNT`, `CHECKPOINT_PASS_PERCENT`). Chỉ lượt đầu (không phải làm lại) mới tính vào chặng. Phải có chặng cụ thể.

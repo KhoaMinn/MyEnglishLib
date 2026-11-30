@@ -5,9 +5,8 @@
 
 import { audioPlayer } from '../shared/audio.js';
 import { storage, updateHeaderStats } from '../core/storage.js';
-import { getStages, wordsInStage, stageWordCounts } from '../core/practice/stages.js';
+import { visibleStages, wordsInStage, stageWordCounts } from '../core/practice/stages.js';
 import { parseStage } from '../core/practice/setup.js';
-import { TOTAL_STAGES } from '../core/progress/policy.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { getVocabularyWords, clearVocabularyCache } from '../utils/data-loader.js';
 import { debounce } from '../utils/debounce.js';
@@ -95,8 +94,9 @@ class DictionaryPageApp {
     const stageSelect = document.getElementById('filterStage');
     if (stageSelect && this.allWords.length > 0) {
       const counts = stageWordCounts(this.allWords);
-      stageSelect.innerHTML = `<option value="all">Tất cả ${TOTAL_STAGES} chặng (${this.allWords.length} từ vựng)</option>`
-        + getStages().map(stg =>
+      const stages = visibleStages(this.allWords);
+      stageSelect.innerHTML = `<option value="all">Tất cả ${stages.length} chặng (${this.allWords.length} từ vựng)</option>`
+        + stages.map(stg =>
           `<option value="${stg.stage}">${escapeHtml(stg.title)} (${counts.get(stg.stage) ?? 0} từ)</option>`
         ).join('');
       if (this.currentStage !== 'all') {

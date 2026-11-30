@@ -226,6 +226,54 @@
   width: 100%;
 }
 
+/* Thẻ chặng gọn (mockup duyệt 2026-11-30): tag + trạng thái → thanh tiến độ → Học Thẻ, Checkpoint */
+.stage-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Số chặng chỉ hiện khi vòng tròn bên trái bị ẩn (≤900px) */
+.stage-tag.stage-num {
+  display: none;
+  background: var(--theme-chip-bg);
+  color: var(--secondary-text);
+}
+
+.stage-status {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--secondary-text);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stage-status.is-done {
+  color: #16a34a;
+}
+
+.roadmap-stage-content .stage-header-row {
+  margin-bottom: 14px;
+}
+
+.roadmap-stage-content .stage-actions-row a {
+  gap: 6px;
+  font-size: 14px;
+  padding: 10px 20px;
+}
+
+.stage-actions-row svg,
+.stage-status svg {
+  flex-shrink: 0;
+}
+
+.stage-ck-score {
+  font-weight: 600;
+}
+
 /* ==========================================================================
    MYSTERY GIFT MILESTONE (AFTER STAGE 10)
    ========================================================================== */
@@ -301,6 +349,11 @@
 
 .mystery-status-text.unlocked {
   color: var(--accent-green);
+}
+
+/* Nút Mở Quà (mở A2 Nâng Cao, js/core/progress/a2-advance.js) */
+.mystery-stage-card .stage-actions-row {
+  margin-top: 16px;
 }
 
 /* SRS Review Today Banner */
@@ -408,8 +461,30 @@
   .roadmap-stage-content {
     width: 100%;
   }
+  .roadmap-stage-card:not(.mystery-stage-card) .roadmap-stage-node {
+    display: none;
+  }
+  .stage-tag.stage-num {
+    display: inline-flex;
+  }
   .stage-actions-row {
     justify-content: center !important;
+  }
+  .roadmap-stage-content .stage-actions-row {
+    flex-wrap: nowrap;
+  }
+  .roadmap-stage-content .stage-actions-row a {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    padding: 10px 12px;
+  }
+  .roadmap-stage-content .stage-header-row {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .roadmap-stage-content .stage-status {
+    padding-top: 4px;
   }
   .srs-today-banner {
     flex-direction: column;

@@ -161,18 +161,66 @@ export function formatReport(result, { all = false, cap = DEFAULT_CAP, source = 
   return lines.join('\n');
 }
 
+/** Bộ từ app đọc: A1/A2 + A2 Nâng Cao (mở sau Món Quà Bí Ẩn). Kiểm tra chung để id và chữ không trùng giữa hai file. */
+export const DEFAULT_FILES = ['vocabulary_cambridge_a1_a2.json', 'vocabulary_a2_advance.json'];
+
+/** Chữ tiếng Anh so trùng: chữ thường, mỗi biến thể "a/b" một mục. */
+const headwordKeys = (word) => {
+  const w = String(word ?? '').toLowerCase();
+  // "wake (up)" → "wake" và "wake up"; "stair(s)" → "stair" và "stairs"
+  const forms = [w.replace(/\(.*?\)/g, ''), w.replace(/[()]/g, '')];
+  return [...new Set(forms.flatMap((f) => f.split('/')).map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean))];
+};
+
+/**
+ * Gộp nhiều file từ vựng thành một `{ metadata, words }` để validateVocabulary kiểm tra chung
+ * (total_count = tổng total_count từng file) + danh sách chữ trùng giữa các file.
+ * @param {Array<{ name: string, data: object }>} files
+ * @returns {{ data: object, crossDuplicates: string[] }}
+ */
+export function combineVocabularyFiles(files) {
+  const words = [];
+  let total = 0;
+  const owner = new Map();
+  const crossDuplicates = [];
+  for (const { name, data } of files) {
+    const list = Array.isArray(data?.words) ? data.words : [];
+    total += Number(data?.metadata?.total_count ?? NaN);
+    const seenHere = new Set();
+    for (const w of list) {
+      for (const key of headwordKeys(w?.word)) {
+        const prev = owner.get(key);
+        if (prev && prev.name !== name && !seenHere.has(key)) crossDuplicates.push(`"${key}": ${prev.label} (${prev.name}), #${w?.id} (${name})`);
+        if (!prev) owner.set(key, { name, label: `#${w?.id}` });
+        seenHere.add(key);
+      }
+      words.push(w);
+    }
+  }
+  return { data: { metadata: { total_count: Number.isFinite(total) ? total : undefined }, words }, crossDuplicates };
+}
+
 function main(argv) {
   const all = argv.includes('--all');
-  const file = resolve(argv.find((a) => !a.startsWith('--')) ?? 'vocabulary_cambridge_a1_a2.json');
-  let data;
-  try {
-    data = JSON.parse(readFileSync(file, 'utf8'));
-  } catch (err) {
-    console.error(`ERROR: cannot read/parse ${file}: ${err.message}`);
-    return 1;
+  const given = argv.filter((a) => !a.startsWith('--'));
+  const names = given.length ? given : DEFAULT_FILES;
+  const files = [];
+  for (const name of names) {
+    const file = resolve(name);
+    try {
+      files.push({ name, data: JSON.parse(readFileSync(file, 'utf8')) });
+    } catch (err) {
+      console.error(`ERROR: cannot read/parse ${file}: ${err.message}`);
+      return 1;
+    }
   }
+  const { data, crossDuplicates } = combineVocabularyFiles(files);
   const result = validateVocabulary(data);
-  console.log(formatReport(result, { all, source: file }));
+  if (crossDuplicates.length) {
+    result.errors.push({ code: 'cross-file-word', title: 'Same English headword in two vocabulary files', items: crossDuplicates });
+    result.errorCount += crossDuplicates.length;
+  }
+  console.log(formatReport(result, { all, source: names.join(' + ') }));
   return result.errorCount > 0 ? 1 : 0;
 }
 

@@ -204,7 +204,7 @@ async function pagesLoad(b) {
   return `${PAGES.length} pages: no console errors, no horizontal scroll at 390px`;
 }
 
-/** Stage locking is gone: every stage is open, one stage is marked "Tiếp Theo", no toggle button. */
+/** Stage locking is gone: every stage is open, one stage is marked "Đang Học", no toggle button. */
 async function roadmapAllOpen(b) {
   await b.resetStorage();
   await b.open('index.html');
@@ -223,9 +223,9 @@ async function roadmapAllOpen(b) {
   assert(r.cards === 10, `expected 10 stage cards, got ${r.cards}`);
   assert(r.badHref === 0, `${r.badHref} stage links without a real href`);
   assert(r.disabled === 0 && r.toggle === 0, `lock UI still present: ${JSON.stringify(r)}`);
-  assert(r.nextOn.length === 1 && r.nextOn[0] === 'stage-1', `"Tiếp Theo" should mark stage-1 only, got ${r.nextOn}`);
+  assert(r.nextOn.length === 1 && r.nextOn[0] === 'stage-1', `"Đang Học" should mark stage-1 only, got ${r.nextOn}`);
   assert(!b.errors().length, `console errors ${b.errors().join(' / ')}`);
-  return '10 stages all linked, no lock UI or toggle, "Tiếp Theo" on stage 1';
+  return '10 stages all linked, no lock UI or toggle, "Đang Học" on stage 1';
 }
 
 /** The header stays at the top of the viewport while scrolling (desktop and 390px). */

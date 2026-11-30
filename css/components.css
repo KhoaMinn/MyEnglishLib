@@ -2470,6 +2470,22 @@ html.has-active-test #testSetupView {
 .app-notification-icon-wrap.is-error { color: #dc2626; }
 .app-notification-icon-wrap.is-info { color: #0284c7; }
 .app-notification-icon-wrap.is-success { color: #16a34a; }
+.app-notification-icon-wrap.is-gift { color: #d97706; }
+
+/* Modal dài (có contentHtml): thẻ tự cuộn trong màn hình, không cuộn lồng bên trong danh sách */
+.app-notification-card {
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.app-notification-content {
+  width: 100%;
+  margin: 0 0 20px;
+  text-align: left;
+}
+.app-notification-content[hidden] { display: none; }
+.app-notification-desc[hidden] { display: none; }
+.app-notification-content .rs-list { margin-top: 6px; }
 
 .app-notification-title {
   font-size: 21px;
