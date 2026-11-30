@@ -5,7 +5,7 @@ description: Use when shipping MyEnglishLib to production (Firebase Hosting + Fi
 
 # Deploy to production
 
-Project `myuyen-344fb`. `npm run deploy` = `firebase deploy --project myuyen-344fb` and ships hosting **and** `firestore.rules` together. Hosting has two sites with the same config (`firebase.json` `hosting` is an array; targets in `.firebaserc`): `main` → `myuyen-344fb.web.app` and `short` → `myenglishlib.web.app`. Keep the two entries identical when you change one.
+Project `myuyen-344fb`. `npm run deploy` = `firebase deploy --project myuyen-344fb` and ships hosting **and** `firestore.rules` together. Hosting has two sites with the same config (`firebase.json` `hosting` is an array; targets in `.firebaserc`): `main` → `myuyen-344fb.web.app` and `short` → `myuyen.web.app`. Keep the two entries identical when you change one.
 
 ## Gate
 
@@ -31,13 +31,13 @@ Deploy, merge or push to `main` only when the user asked for it in this conversa
 
 ## 3. Deploy
 
-Run `npm run deploy`. Expect `✔ firestore: released rules firestore.rules to cloud.firestore`, `✔ hosting[myuyen-344fb]: release complete`, `✔ hosting[myenglishlib]: release complete`, and the hosting URLs `https://myuyen-344fb.web.app` and `https://myenglishlib.web.app`. Any error or login prompt → stop and report the output.
+Run `npm run deploy`. Expect `✔ firestore: released rules firestore.rules to cloud.firestore`, `✔ hosting[myuyen-344fb]: release complete`, `✔ hosting[myuyen]: release complete`, and the hosting URLs `https://myuyen-344fb.web.app` and `https://myuyen.web.app`. Any error or login prompt → stop and report the output.
 
 ## 4. Post-deploy checks
 
 Hard-refresh (Ctrl+Shift+R) before each browser check.
 
-1. `https://myuyen-344fb.web.app/` and `https://myenglishlib.web.app/` load, theme and header render.
+1. `https://myuyen-344fb.web.app/` and `https://myuyen.web.app/` load, theme and header render.
 2. `curl -sI https://myuyen-344fb.web.app/.git/config`, `/.gitignore`, `/.github/workflows/ci.yml` and `/.claude/skills/deploy/SKILL.md` → `404`.
 3. `curl -sI "https://myuyen-344fb.web.app/quiz.html?stage=3"` → `301` with `location` on `/test.html?type=quiz`. Whether `&stage=3` survives the redirect is unverified; read the `location` header and report what you see.
 4. Sign in on two tabs, finish a quiz, navigate away at once, reopen: progress and score persist.
