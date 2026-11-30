@@ -7,6 +7,7 @@
     {
       "target": "main",
       "public": ".",
+      "predeploy": ["npm run offline"],
       "ignore": [
         "firebase.json",
         "*.md",
@@ -58,6 +59,7 @@
     {
       "target": "short",
       "public": ".",
+      "predeploy": ["npm run offline"],
       "ignore": [
         "firebase.json",
         "*.md",

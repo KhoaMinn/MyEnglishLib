@@ -8,6 +8,7 @@
     "shell": "node scripts/sync-shell.mjs",
     "shell:check": "node scripts/sync-shell.mjs --check",
     "deploy": "firebase deploy --project myuyen-344fb",
-    "e2e": "node scripts/e2e/smoke.mjs"
+    "e2e": "node scripts/e2e/smoke.mjs",
+    "offline": "node scripts/offline-manifest.mjs"
   }
 }

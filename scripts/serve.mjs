@@ -4,6 +4,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { buildOfflineManifest, MANIFEST_FILE } from './offline-manifest.mjs';
 const args = process.argv.slice(2);
 const openBrowser = args.includes('--open');
 const [rootArg, portArg] = args.filter((a) => !a.startsWith('--'));
@@ -20,6 +21,12 @@ function open(url) {
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
+  // Danh sách tải sẵn cho offline (sw.js) dựng mới mỗi lần hỏi, khỏi phải chạy `npm run offline`
+  if (url.pathname === '/' + MANIFEST_FILE) {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+    res.end(JSON.stringify(buildOfflineManifest(root)));
+    return;
+  }
   let file = path.join(root, decodeURIComponent(url.pathname));
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');

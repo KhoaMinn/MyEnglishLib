@@ -28,7 +28,7 @@ Web học từ vựng Cambridge A1/A2 (tiếng Việt). HTML/CSS/JS thuần (ES 
 
 - `npm start` — chạy thử ở http://127.0.0.1:5173 (mở `file://` trực tiếp không chạy vì ES modules).
 - `npm test` — toàn bộ test Node (`tests/`) · `npm run check:data` — kiểm tra file từ vựng · `npm run shell` / `shell:check` — đồng bộ / kiểm tra partials.
-- `npm run deploy` — deploy Hosting + Firestore rules (cần Firebase CLI đăng nhập).
+- `npm run deploy` — deploy Hosting + Firestore rules (cần Firebase CLI đăng nhập). `predeploy` tự chạy `npm run offline` (dựng `offline-files.json` cho `sw.js` tải sẵn dùng offline, ADR 0010).
 - Link cũ `quiz.html`, `fill-blank.html`, `scramble.html` được chuyển hướng sang `test.html?type=…` bằng `redirects` trong `firebase.json`.
 
 ## Quy tắc làm việc

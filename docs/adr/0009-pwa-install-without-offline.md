@@ -1,6 +1,6 @@
 # 0009. Cài được như app, nhưng không offline và không push từ server
 
-Status: Accepted
+Status: Accepted, phần không cache/không offline đã được thay bằng [0010](0010-offline-network-first.md)
 
 ## Context
 Người dùng muốn cài web lên màn hình chính và nhận thông báo (có người vào phòng Mưa Từ, nhắc ôn). Cài đặt cần manifest + service worker. Service worker cache file sẽ lấn quyền header `no-cache` (ADR 0003) và buộc phải có cơ chế đổi phiên bản cache, tức gần như kéo theo build step (ADR 0001). Thông báo khi app đã đóng cần Web Push: FCM, lưu token, và Cloud Function chạy theo lịch, mà Cloud Functions bắt buộc gói Blaze và là backend đầu tiên của site.

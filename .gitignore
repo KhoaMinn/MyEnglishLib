@@ -27,3 +27,6 @@ d.ps1
 .claude/settings.local.json
 *.log
 scratch/
+
+# Danh sách tải sẵn offline, dựng lúc deploy (npm run offline)
+offline-files.json
